@@ -89,7 +89,9 @@ def main() -> int:
                     label = voices.get(roles[rid]["voice"][var], {}).get("label")
                     used.setdefault(label, []).append(rid)
                 for label, rids in used.items():
-                    if len(rids) > 1:
+                    if len(rids) > 1 and L.get("status") == "published":
+                        errors.append(f"{s['id']} ({var}): roles {rids} share voice {label}; a published lesson must give each role its own voice")
+                    elif len(rids) > 1:
                         warns.append(f"{s['id']} ({var}): roles {rids} share voice {label}; learners cannot tell them apart")
             for i, ln in enumerate(s["lines"], 1):
                 where = f"{s['id']} line {i}"
