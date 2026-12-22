@@ -4,4 +4,5 @@ UI text that is not final. Rule (redesign work): UI strings come from existing s
 
 | Placeholder | Where | Why | Owner action |
 | --- | --- | --- | --- |
-| (none yet) | | Slice 1 (tokens, type scale, contrast) adds no text. | Later slices append rows here. |
+| `[placeholder]` Settings legend "Pictures" | `web/src/index.html` (Settings, `fieldset.toggles`) | Slice 2: group label for the hide-pictures switch. No existing string fits. | Owner and Hindi reviewers to confirm or replace (a Hindi label may be wanted). |
+| `[placeholder]` Settings switch "Hide pictures" | `web/src/index.html`, `web/src/js/app.js` (`hidePictures`) | Slice 2: switch that hides the decorative scene backdrops (also off under Save-Data). | Same. |

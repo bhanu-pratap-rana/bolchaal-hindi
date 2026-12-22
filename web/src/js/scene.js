@@ -4,8 +4,8 @@ import { ScenePlayer, mediaSession } from './player.js';
 import { buildQuestions } from './check.js';
 import { Recorder, micErrorMessage, recordSupported } from './record.js';
 import { mark, marks, reviewOn, reviewer, setReviewer } from './review.js';
-import { markScene, onSettings, progress, setLastPlace, setSetting, settings, words } from './state.js';
-import { announce, fmtTime, h, initial, roleColors, toast } from './util.js';
+import { markScene, onSettings, picturesHidden, progress, setLastPlace, setSetting, settings, words } from './state.js';
+import { announce, fmtTime, h, markEl, roleColors, roleMarks, toast } from './util.js';
 import { loadFailed, loading, notFound, playWord } from './views.js';
 import { openGloss } from './gloss.js';
 import { currentRoute } from './route.js';
@@ -57,6 +57,7 @@ class SceneView {
     this.startLine = params.has('line') ? Number(params.get('line')) : null;
     this.seen = new Set(); // lines that became active while audio was playing
     this.colors = roleColors(lesson);
+    this.marks = roleMarks(lesson);
     this.learner = Object.keys(lesson.roles).find((r) => lesson.roles[r].learner);
     this.heard = new Set();
     this.review = reviewOn();
@@ -72,6 +73,7 @@ class SceneView {
       if (k === 'variant') this.loadAudio(true);
       if (['variant', 'listenFirst'].includes(k)) this.renderBody();
       if (k === 'speed') this.player.setRate(settings.speed);
+      if (k === 'hidePictures' || k === 'theme') this.paintBackdrop();
     });
   }
 
@@ -91,8 +93,8 @@ class SceneView {
     this.castEls = {};
     const cast = h('ul.cast', { 'aria-label': 'Who speaks in this scene', tabindex: '0' }, sceneRoles.map((r) => {
       const el = h('li.who', { class: r === this.learner ? 'who you' : 'who', style: { '--c': this.colors[r] } },
-        h('span.av', { 'aria-hidden': 'true' }, initial(lesson.roles[r].en)),
-        h('span', {}, this.roleName(r)), h('span.vn', {}, this.voiceLabel(r)));
+        markEl(this.marks[r], r === this.learner),
+        h('span.nm', {}, this.roleName(r)), h('span.vn', {}, this.voiceLabel(r)));
       this.castEls[r] = el;
       return el;
     }));
@@ -111,7 +113,7 @@ class SceneView {
         h('span', {}, `Scene ${this.idx + 1} of ${lesson.scenes.length}`)),
       h('div.scene', {},
         h('div', {},
-          h('header.scene-head', {},
+          this.sceneHead = h('header.scene-head', {},
             h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
             h('h1', { tabindex: '-1', id: 'scene-title' }, scene.title_en),
             scene.situation ? h('p.situation', {}, scene.situation) : null,
@@ -125,6 +127,31 @@ class SceneView {
     this.buildPlayer();
     this.renderBody();
     this.renderAside();
+    this.paintBackdrop();
+  }
+
+  /** Decorative backdrop for scenes mapped in content/scene-settings.json: aria-hidden, lazy, off when pictures are hidden */
+  paintBackdrop() {
+    this.backdropEl?.remove();
+    this.backdropEl = null;
+    if (this.backdropUrl) URL.revokeObjectURL(this.backdropUrl);
+    this.backdropUrl = null;
+    const name = this.scene.backdrop;
+    if (!name || picturesHidden()) return;
+    const img = h('img', { src: `art/${name}.svg`, alt: '', 'aria-hidden': 'true', width: '1600', height: '700', loading: 'lazy', decoding: 'async' });
+    this.backdropEl = h('div.backdrop', { 'aria-hidden': 'true' }, img);
+    this.sceneHead.prepend(this.backdropEl);
+    // An <img> follows the system colour scheme, not a theme chosen in Settings. When they differ, restyle a copy.
+    const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    if (settings.theme !== 'system' && (settings.theme === 'dark') !== sysDark) {
+      const mine = this.backdropEl;
+      fetch(`art/${name}.svg`).then((r) => r.text()).then((svgText) => {
+        if (this.backdropEl !== mine) return;
+        const dark = svgText.replace(/@media\s*\(prefers-color-scheme:\s*dark\)/g, settings.theme === 'dark' ? '@media all' : '@media not all');
+        this.backdropUrl = URL.createObjectURL(new Blob([dark], { type: 'image/svg+xml' }));
+        img.src = this.backdropUrl;
+      }).catch(() => {});
+    }
   }
 
   buildPlayer() {
@@ -267,18 +294,18 @@ class SceneView {
       `Scene: ${this.scene.id} (${this.scene.title_en})\nLine: ${i + 1}\nLearner: ${this.v === 'f' ? 'woman' : 'man'}\nHindi: ${t.hi}\nRoman: ${t.roman}\nEnglish: ${t.en}\n\nWhat's wrong (text, translation, or how the voice says it):\n`)}`;
     const li = h('li.ln', { style: { '--c': this.colors[ln.role] }, 'data-you': String(you), 'data-i': String(i),
       'data-hidden': 'false' },
-    h('span.av', { 'aria-hidden': 'true' }, initial(role.en)),
+    h('div.spk', {},
+      h('div.who-l', {}, markEl(this.marks[ln.role], you), h('span.nm', {}, h('b', {}, this.roleName(ln.role)), h('span.dot', { 'aria-hidden': 'true' }, ' · '),
+        h('span.role', { lang: 'hi', 'data-hi-only': '' }, role.hi), t.fem ? h('span.fem', {}, 'woman\'s form') : null)),
+      h('div.tools', {},
+        h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: () => this.replay(i) }, svg('replay')),
+        h('button.icon-btn', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`,
+          onclick: () => openReport({ scene: this.scene, i, t, v: this.v, githubUrl: report }) }, svg('flag')))),
     h('div.txt', {},
-      h('div.who-l', {}, h('b', {}, this.roleName(ln.role)), h('span', { lang: 'hi', 'data-hi-only': '' }, ` ${role.hi}`),
-        t.fem ? h('span.fem', {}, 'woman\'s form') : null),
       h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, h('span.rekha', { 'aria-hidden': 'true' }), this.linkWords(t.hi.replace(/(\d)।/g, '$1 ।'))),
       h('p.t-ro', { 'data-ro-only': '' }, t.roman),
       h('p.t-en', {}, t.en),
       this.review && spoken ? h('p.spoken', {}, `The voice was given: ${spoken}`) : null),
-    h('div.tools', {},
-      h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: () => this.replay(i) }, svg('replay')),
-      h('button.icon-btn', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`,
-        onclick: () => openReport({ scene: this.scene, i, t, v: this.v, githubUrl: report }) }, svg('flag'))),
     review ? this.reviewBox(i, review) : null);
     if (settings.script === 'roman') li.querySelector('.t-ro').prepend(h('span.rekha', { 'aria-hidden': 'true' }));
     if (hideTurn) this.setHidden(li, true, 'turn'); else if (hideFirst) this.setHidden(li, true, 'first');
@@ -592,6 +619,7 @@ class SceneView {
     document.removeEventListener('keydown', this.keys);
     this.offMedia?.();
     this.offSettings?.();
+    if (this.backdropUrl) URL.revokeObjectURL(this.backdropUrl);
   }
 }
 

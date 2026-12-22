@@ -57,6 +57,7 @@ function initSettings() {
     }
     form.english.checked = settings.english;
     form.listenFirst.checked = settings.listenFirst;
+    form.hidePictures.checked = settings.hidePictures;
   };
   form.addEventListener('change', (e) => {
     const t = e.target;

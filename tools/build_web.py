@@ -7,7 +7,9 @@
 Combines content/lessons/*.json with media/manifest.json (audio + cues from
 build_audio.py), writes dist/data/course.json (small index) and
 dist/data/lessons/<id>.json (loaded on demand), copies only the audio the
-included lessons use, and stamps the service worker with a build version.
+included lessons use, and stamps the service worker with a build version. Scenes mapped in content/scene-settings.json get a
+`backdrop` name in their lesson data; the SVGs in web/src/art are copied with the rest of web/src and are part of
+the service worker shell.
 """
 from __future__ import annotations
 
@@ -36,6 +38,8 @@ def main() -> int:
     out: Path = args.out
 
     manifest = json.loads((MEDIA / "manifest.json").read_text())
+    settings_path = ROOT / "content/scene-settings.json"
+    backdrops = json.loads(settings_path.read_text())["scenes"] if settings_path.exists() else {}
     lexicon = json.loads((ROOT / "content/pronunciation.json").read_text())["replace"]
     lessons = [json.loads(p.read_text()) for p in sorted((ROOT / "content/lessons").glob("*.json"))]
     keep = [L for L in lessons if L.get("status") in LEVELS[args.only]]
@@ -62,6 +66,12 @@ def main() -> int:
                 print(f"ERROR {s['id']}: audio is out of date with the text; rebuild audio", file=sys.stderr)
                 return 1
             s["variants"], s["spoken"] = a["variants"], a.get("spoken", {})
+            back = backdrops.get(s["id"])  # decorative backdrop (read-only use of content/scene-settings.json)
+            if back:
+                if not (SRC / "art" / f"{back}.svg").exists():
+                    print(f"ERROR {s['id']}: backdrop '{back}' has no file in web/src/art", file=sys.stderr)
+                    return 1
+                s["backdrop"] = back
             used |= {v["audio"] for v in a["variants"].values()}
             scenes_idx.append({"id": s["id"], "title_hi": s["title_hi"], "title_en": s["title_en"],
                                "lines": len(s["lines"]), "duration": a["variants"]["m"]["duration"]})

@@ -90,6 +90,27 @@ export function roleColors(lesson) {
   return Object.fromEntries(order.map((r, i) => [r, SPEAKER_COLORS[i % SPEAKER_COLORS.length]]));
 }
 
+const MARK_SHAPES = ['circle', 'square', 'diamond', 'triangle'];
+/** Mark shape per role, in cast order (learner first), so identity never rests on colour alone */
+export function roleMarks(lesson) {
+  const ids = Object.keys(lesson.roles);
+  const learner = ids.find((r) => lesson.roles[r].learner);
+  const order = [learner, ...ids.filter((r) => r !== learner)];
+  return Object.fromEntries(order.map((r, i) => [r, MARK_SHAPES[i % MARK_SHAPES.length]]));
+}
+const MARK_PATHS = {
+  circle: '<circle cx="8" cy="8" r="6"/>', square: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>',
+  diamond: '<path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/>', triangle: '<path d="M8 2 14.5 13.5H1.5z" stroke-linejoin="round"/>',
+};
+/** Speaker mark: filled in the speaker colour; the learner's mark is Hartal with a Syahi outline */
+export function markEl(shape, you) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  s.setAttribute('class', you ? 'mk you' : 'mk');
+  s.innerHTML = MARK_PATHS[shape] || MARK_PATHS.circle;
+  return s;
+}
+
 const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('hi', { granularity: 'grapheme' }) : null;
 /** First visible character, safe for Devanagari conjuncts */
 export function initial(text) {

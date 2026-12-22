@@ -1,0 +1,112 @@
+import { test, expect, Page } from '@playwright/test';
+
+// Slice 2: ruled dialogue rows, speaker row, cast strip and the decorative scene backdrop.
+
+async function openScene(page: Page, id: string) {
+  await page.goto(`./#/scene/${id}`);
+  await expect(page.locator('.lines .ln').first()).toBeVisible();
+  await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+}
+
+test.describe('dialogue rows', () => {
+  test('the first line fits the 375x640 viewport, between the header and the player', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 640 });
+    await openScene(page, 'd17s1'); // longest first line in the course (98 Hindi characters)
+    const first = page.locator('.ln').first();
+    const bar = (await page.locator('.bar').boundingBox())!;
+    await first.evaluate((el, barH) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -barH); }, bar.height);
+    const box = (await first.boundingBox())!;
+    const player = (await page.locator('.player').boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+    expect(box.y).toBeGreaterThanOrEqual(bar.height - 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(player.y);
+    // nothing inside the row is clipped
+    const clipped = await first.evaluate((li) => [...li.querySelectorAll('.t-hi, .t-ro, .t-en, .who-l')]
+      .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > li.getBoundingClientRect().right + 1).length);
+    expect(clipped).toBe(0);
+  });
+
+  for (const [name, w, h] of [['phone', 375, 640], ['wide phone', 412, 915], ['laptop', 1280, 800]] as const) {
+    test(`d17s1 has no horizontal overflow (${name}), for both learner variants`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const variant of ['m', 'f']) {
+        await page.addInitScript((v) => localStorage.setItem('bch:settings', JSON.stringify({ variant: v })), variant);
+        await openScene(page, 'd17s1');
+        const over = await page.evaluate(() => ({
+          page: document.documentElement.scrollWidth - innerWidth,
+          rows: [...document.querySelectorAll('.ln')].filter((r) => r.scrollWidth > r.clientWidth + 1).length,
+        }));
+        expect(over.page).toBeLessThanOrEqual(0);
+        expect(over.rows).toBe(0);
+      }
+    });
+  }
+
+  test('speaker row: mark, name, and visible 44 px play-line and report buttons with the same names', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openScene(page, 'd01s1');
+    const row = page.locator('.ln').first();
+    await expect(row.locator('.spk .mk')).toHaveAttribute('aria-hidden', 'true');
+    await expect(row.locator('.who-l b')).toHaveText('You (Traveller)');
+    for (const name of ['Play line 1', 'Report a problem with line 1']) {
+      const b = row.getByRole('button', { name });
+      await expect(b).toBeVisible();
+      const box = (await b.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    // two roles never share a mark shape
+    const shapes = await page.locator('.cast .mk').evaluateAll((els) => els.map((e) => e.innerHTML));
+    expect(new Set(shapes).size).toBe(shapes.length);
+    // cast strip keeps the "<voice>, AI voice" label
+    await expect(page.locator('.cast .vn').first()).toContainText('AI voice');
+  });
+
+  test('the active line gets a left bar in the speaker colour', async ({ page }) => {
+    await openScene(page, 'd01s1');
+    await page.locator('.play').click();
+    const active = page.locator('.ln[data-active="true"]');
+    await expect(active).toHaveAttribute('data-i', '0');
+    const shadow = await active.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(shadow).toContain('inset');
+    expect(shadow).toMatch(/3px/);
+  });
+});
+
+test.describe('scene backdrop', () => {
+  test('a mapped scene shows a decorative, lazy, aria-hidden picture; an unmapped one shows none', async ({ page }) => {
+    await openScene(page, 'd01s1');
+    const img = page.locator('.scene-head .backdrop img');
+    await expect(img).toHaveCount(1);
+    await expect(img).toHaveAttribute('aria-hidden', 'true');
+    await expect(img).toHaveAttribute('alt', '');
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(page.locator('.scene-head .backdrop')).toHaveAttribute('aria-hidden', 'true');
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await openScene(page, 'd17s1'); // not mapped yet in content/scene-settings.json
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+  });
+
+  test('"Hide pictures" in Settings removes it at once and is remembered', async ({ page }) => {
+    await openScene(page, 'd01s1');
+    await expect(page.locator('.backdrop img')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByLabel('Hide pictures').check();
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(page.locator('body')).toHaveAttribute('data-pictures', 'off');
+    await page.reload();
+    await expect(page.locator('.lines .ln').first()).toBeVisible();
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByLabel('Hide pictures')).toBeChecked();
+    await page.getByLabel('Hide pictures').uncheck();
+    await expect(page.locator('.backdrop img')).toHaveCount(1);
+  });
+
+  test('Save-Data hides the picture without a setting', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
+    await openScene(page, 'd01s1');
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+  });
+});

@@ -219,37 +219,62 @@ main.has-player{padding-bottom:calc(var(--player-h) + 40px)}
 .modes button{min-height:44px;padding:0 var(--sp-4);border:0;background:transparent;border-radius:var(--r-full);cursor:pointer;font-weight:600;color:var(--syahi-2)}
 .modes button[aria-pressed="true"]{background:var(--neel);color:var(--on-action)}
 .modes .hi-ui{margin-right:var(--sp-1)}
-.cast{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:14px;list-style:none;padding:0}
-.who{display:inline-flex;align-items:center;gap:var(--sp-2);padding:6px 12px 6px 6px;border-radius:var(--r-ctl);border:1px solid var(--rekha);font-size:.9375rem}
-.who .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--on-action);font:600 .95rem/1 var(--f-ui);background:var(--c)}
-.who.you{border-color:var(--c);border-width:1.5px}
-.who .vn{color:var(--syahi-3)}
-.who[data-speaking="true"]{box-shadow:0 0 0 2px var(--c)}
+.backdrop{height:72px;margin:0 0 var(--sp-4);overflow:hidden;border-radius:var(--r-ctl);border-bottom:1px solid var(--rekha-ui);background:var(--kaagaz)}
+.backdrop img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+@media (min-width:768px){.backdrop{height:168px}}
+body[data-pictures="off"] .backdrop{display:none}
 
+/* cast strip: a ruled list, mark + name + voice. Identity is the mark shape and the name; colour only repeats it. */
+.cast{display:flex;flex-wrap:wrap;gap:0 var(--sp-5);margin:var(--sp-4) 0 0;padding:0;list-style:none;border-top:1px solid var(--rekha);border-bottom:1px solid var(--rekha)}
+.who{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;font-size:.9375rem;box-shadow:inset 0 -3px 0 transparent;transition:box-shadow .2s}
+.who .nm{font-weight:600}
+.who .vn{color:var(--syahi-3)}
+.who[data-speaking="true"]{box-shadow:inset 0 -3px 0 var(--c)}
+.mk{flex:none;width:16px;height:16px;fill:var(--c);stroke:none}
+.mk.you{fill:var(--hartal);stroke:var(--syahi);stroke-width:1.75}
+
+/* a dialogue line is a ruled row: speaker row (44 px), then Hindi, Roman, English */
 .lines{list-style:none;margin:0;padding:0}
-.ln{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-1) var(--sp-3);padding:14px 14px 14px var(--sp-3);
+.ln{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 var(--sp-3) var(--sp-4);
   border-top:1px solid var(--rekha);transition:background-color .2s}
 .lines>li:last-child{border-bottom:1px solid var(--rekha)}
-.ln .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--on-action);font:600 .95rem/1 var(--f-ui);background:var(--c);margin-top:var(--sp-1)}
-.ln .who-l{font-size:var(--fs-meta);line-height:1.4;color:var(--syahi-3)}
-.ln .who-l b{color:var(--c);font-weight:600}
-.ln .t-hi{position:relative;font:400 var(--fs-hi)/var(--lh-hi) var(--f-hi);padding-top:6px}
-.ln .t-ro{position:relative;font-size:var(--fs-roman);line-height:1.5;color:var(--syahi);font-weight:400}
+.ln[data-you="true"]{margin-left:var(--sp-4)}
+.ln .spk{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:44px}
+.ln .who-l{display:flex;align-items:center;gap:var(--sp-2);min-width:0;font-size:var(--fs-meta);line-height:1.4;color:var(--syahi-3)}
+.ln .who-l .nm{min-width:0;overflow-wrap:anywhere}
+.ln .who-l b{color:var(--c);font-weight:600;font-size:.9375rem}
+.ln .t-hi{position:relative;font:400 var(--fs-hi)/var(--lh-hi) var(--f-hi);padding-top:6px;overflow-wrap:anywhere}
+.ln .t-ro{position:relative;font-size:var(--fs-roman);line-height:1.5;color:var(--syahi);font-weight:400;overflow-wrap:anywhere}
 body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-only)}
-.ln .t-en{color:var(--syahi-2);font-size:var(--fs-en);line-height:1.5}
-.ln .fem{display:inline-block;margin-left:6px;font-size:var(--fs-meta);line-height:1.4;color:var(--s3);border:1px solid currentColor;border-radius:var(--r-ctl);padding:0 8px;vertical-align:2px;font-family:var(--f-ui);font-weight:600}
+.ln .t-en{color:var(--syahi-2);font-size:var(--fs-en);line-height:1.5;overflow-wrap:anywhere}
+.ln .fem{display:inline-block;margin-left:var(--sp-2);font-size:var(--fs-meta);line-height:1.4;color:var(--s3);border:1px solid currentColor;border-radius:var(--r-ctl);padding:0 8px;vertical-align:1px;font-family:var(--f-ui);font-weight:600}
 /* the signature: shirorekha progress along the top of the Hindi (or Roman) text */
 .ln .rekha{position:absolute;left:0;top:2px;height:3px;width:100%;background:var(--rekha);opacity:0;transition:opacity .2s}
 .ln .rekha::after{content:"";position:absolute;inset:0;background:var(--c);transform-origin:left;transform:scaleX(var(--p,0))}
 .ln[data-active="true"]{background:var(--panna-active);box-shadow:inset 3px 0 0 var(--c)}
 .ln[data-active="true"] .rekha{opacity:1}
 .ln[data-heard="true"] .rekha{opacity:0}
-.ln .tools{display:flex;flex-direction:column;gap:2px}
+.ln .tools{display:flex;flex:none;gap:0}
 .ln .tools .icon-btn{width:44px;height:44px;color:var(--syahi-2)}
 .ln[data-hidden="first"] .txt{filter:blur(7px);user-select:none}
 .ln[data-hidden="turn"] .t-hi,.ln[data-hidden="turn"] .t-ro{filter:blur(8px);user-select:none}
 .ln[data-hidden="turn"] .t-en{font-weight:600;color:var(--syahi)}
 .ln.found{outline:3px solid var(--neel);outline-offset:-3px}
+/* 768 and up: speaker names sit in a 136 px left gutter, play and report stay on the right */
+@media (min-width:768px){
+  .ln{grid-template-columns:136px minmax(0,1fr) auto;column-gap:var(--sp-4);padding:0 var(--sp-3) var(--sp-4) var(--sp-4)}
+  .ln .spk{display:contents}
+  .ln .who-l{grid-column:1;grid-row:1 / span 2;align-self:start;min-height:44px;padding-top:var(--sp-1)}
+  .ln .txt{grid-column:2;grid-row:1 / span 2;padding-top:var(--sp-2)}
+  .ln .tools{grid-column:3;grid-row:1}
+  .ln .who-l{align-items:flex-start}
+  .ln .who-l .mk{margin-top:3px}
+  .ln .who-l .dot{display:none}
+  .ln .who-l .role{display:block}
+  .ln .turn,.ln .review-box{grid-column:2 / -1}
+  .ln[data-you="true"]{margin-left:0}
+  .ln[data-you="true"] .who-l{padding-left:var(--sp-4)}
+}
 .end-card{margin-top:var(--sp-4);padding:20px;border-radius:var(--r-surf);background:var(--panna-active);display:grid;gap:var(--sp-2)}
 .end-card h2{font-size:var(--fs-section)}
 .turn{scroll-margin-bottom:calc(var(--player-h) + 24px)}
@@ -258,12 +283,12 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 .w{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-bottom:2px dotted var(--neel);line-height:inherit}
 .w:hover{background:var(--panna-active)}
 .spoken{font-size:var(--fs-meta);color:var(--warn);margin-top:var(--sp-1)}
-.review-box{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-top:6px;padding:10px;border-radius:var(--r-ctl);background:var(--kaagaz);border:1px dashed var(--rekha-ui)}
+.review-box{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-top:6px;padding:10px;border-radius:var(--r-ctl);background:var(--kaagaz);border:1px dashed var(--rekha-ui)}
 .review-box .seg.mini button{min-height:44px}
 .review-box input{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;border:1.5px solid var(--rekha-ui);border-radius:var(--r-ctl);padding:0 10px;background:var(--panna)}
 
 /* your turn: a hartal band with a 2 px Rekha-ui rule above and below. The fill alone is not a cue (1.02:1 in light). */
-.turn{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:var(--sp-2);padding:var(--sp-3);background:var(--hartal-soft);
+.turn{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:var(--sp-2);padding:var(--sp-3);background:var(--hartal-soft);
   border-top:2px solid var(--rekha-ui);border-bottom:2px solid var(--rekha-ui)}
 .turn p{flex:1 1 100%;font-weight:600}
 .rec-dot{width:12px;height:12px;border-radius:50%;background:var(--hingul);animation:pulse 1s infinite}
@@ -330,10 +355,9 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
   .words-tools select{flex:1 1 40%;min-width:0}
   .situation{font-size:.98rem}
   .modes{margin-top:var(--sp-3)}
-  .cast{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-top:10px;padding-bottom:2px}
-  .who{flex:none;padding:4px 10px 4px 4px}
-  .who .av{width:26px;height:26px}
-  .ln{padding:10px var(--sp-2);gap:2px 10px}
+  .cast{flex-wrap:nowrap;overflow-x:auto;gap:0 var(--sp-4);margin-top:var(--sp-3)}
+  .who{flex:none}
+  .ln{padding:0 var(--sp-3) var(--sp-3)}
   .crumbs{margin-bottom:var(--sp-1)}
 }
 
