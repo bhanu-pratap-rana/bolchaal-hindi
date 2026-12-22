@@ -10,8 +10,7 @@ blocks differ.
 KNOWN_FAILURES lists pairs that fail today. They are tolerated so the check is
 green now, but a NEW failure is reported, and a listed pair that starts passing
 is reported too ("remove from KNOWN_FAILURES") so the list cannot go stale.
-All of them are fixed by docs/redesign-plan.md step 14 (new tokens, --rekha-ui
-borders); that step must empty this list.
+The list is empty since docs/redesign-plan.md step 14 (new tokens, --rekha-ui borders).
 """
 from __future__ import annotations
 
@@ -24,33 +23,36 @@ CSS = Path(__file__).resolve().parents[1] / "web" / "src" / "css" / "app.css"
 TEXT, NONTEXT = 4.5, 3.0
 
 # (label, foreground token, background token, minimum ratio)
-_TEXT_FG = ["ink", "ink-2", "ink-3", "teal", "plum", "brick", "ok", "warn",
-            "s1", "s2", "s3", "s4"]
+# Token names are the plan 3.1 names: kaagaz (page), panna (surface), panna-active (active line),
+# syahi / syahi-2 / syahi-3 (text), neel (action), hingul, hartal, hartal-soft, rekha-ui, focus, s1-s4.
+_TEXT_FG = ["syahi", "syahi-2", "syahi-3", "neel", "hingul", "ok", "warn", "s1", "s2", "s3", "s4"]
+_SURFACES = ("kaagaz", "panna", "panna-active")
 PAIRS: list[tuple[str, str, str, float]] = []
-for _bg in ("paper", "card"):
+for _bg in _SURFACES:
     for _fg in _TEXT_FG:
         PAIRS.append((f"text {_fg} on {_bg}", _fg, _bg, TEXT))
+for _fg in ("syahi", "syahi-2", "syahi-3", "neel", "hingul", "s2", "s4"):
+    PAIRS.append((f"text {_fg} on hartal-soft", _fg, "hartal-soft", TEXT))
 PAIRS += [
-    ("text on-c on teal", "on-c", "teal", TEXT),
-    ("text ink on marigold-soft", "ink", "marigold-soft", TEXT),
-    ("text ink on teal-soft", "ink", "teal-soft", TEXT),
-    # non-text (WCAG 1.4.11)
-    ("ui line on paper (border)", "line", "paper", NONTEXT),
-    ("ui line on card (border)", "line", "card", NONTEXT),
-    ("ui focus on paper", "focus", "paper", NONTEXT),
-    ("ui focus on card", "focus", "card", NONTEXT),
-    ("ui active-line tint (card on paper)", "card", "paper", NONTEXT),
+    ("text on-action on neel", "on-action", "neel", TEXT),
+    ("text on-action on ok", "on-action", "ok", TEXT),
+    # non-text (WCAG 1.4.11): control borders, track, your-turn band edge, focus ring
+    *[(f"ui rekha-ui on {_bg}", "rekha-ui", _bg, NONTEXT) for _bg in (*_SURFACES, "hartal-soft")],
+    *[(f"ui focus on {_bg}", "focus", _bg, NONTEXT) for _bg in _SURFACES],
+    *[(f"ui neel on {_bg}", "neel", _bg, NONTEXT) for _bg in _SURFACES],
+]
+# Pairs that only make sense in one theme: (theme, label, fg, bg, min).
+# Light: the learner marker (hartal) needs a syahi outline because hartal on the page is 1.27:1.
+# Dark: hartal on the page is a plain 3:1 non-text pair and needs no outline.
+THEME_PAIRS: list[tuple[str, str, str, str, float]] = [
+    ("light", "ui marker outline syahi on hartal", "syahi", "hartal", NONTEXT),
+    ("light", "ui marker outline syahi on kaagaz", "syahi", "kaagaz", NONTEXT),
+    ("dark", "ui marker hartal on kaagaz", "hartal", "kaagaz", NONTEXT),
 ]
 
-# (theme, label) pairs that fail today. Remove each as plan step 14 fixes it.
-KNOWN_FAILURES: set[tuple[str, str]] = {
-    ("light", "ui line on paper (border)"),
-    ("light", "ui line on card (border)"),
-    ("light", "ui active-line tint (card on paper)"),
-    ("dark", "ui line on paper (border)"),
-    ("dark", "ui line on card (border)"),
-    ("dark", "ui active-line tint (card on paper)"),
-}
+# (theme, label) pairs that fail today. Empty since plan step 14: every text pair is 4.5:1 and every
+# non-text pair 3:1 in both themes. A new entry here needs a written reason.
+KNOWN_FAILURES: set[tuple[str, str]] = set()
 
 
 def parse_tokens(body: str) -> dict[str, str]:
@@ -107,7 +109,7 @@ def evaluate(blocks: dict[str, dict[str, str]]):
         problems.append("dark blocks differ: " + ", ".join(diff))
     rows = []
     for theme, toks in (("light", blocks["light"]), ("dark", blocks["dark-attr"])):
-        for label, fg, bg, need in PAIRS:
+        for label, fg, bg, need in PAIRS + [(l, f, b, n) for t, l, f, b, n in THEME_PAIRS if t == theme]:
             if fg not in toks or bg not in toks:
                 problems.append(f"{theme}: missing token for '{label}' ({fg}/{bg})")
                 continue
@@ -131,11 +133,11 @@ def evaluate(blocks: dict[str, dict[str, str]]):
 def main(argv: list[str]) -> int:
     path = Path(argv[1]) if len(argv) > 1 else CSS
     rows, problems = evaluate(load_blocks(path.read_text(encoding="utf-8")))
-    print(f"{'theme':6} {'pair':40} {'ratio':>7} {'min':>5}  status")
+    print(f"{'theme':6} {'pair':42} {'ratio':>7} {'min':>5}  status")
     for theme, label, r, need, status in rows:
-        print(f"{theme:6} {label:40} {r:7.2f} {need:5.1f}  {status}")
+        print(f"{theme:6} {label:42} {r:7.2f} {need:5.1f}  {status}")
     known = sum(1 for r in rows if r[4] == "known")
-    print(f"\n{len(rows)} pairs, {known} known failures (plan step 14), {len(problems)} problems")
+    print(f"\n{len(rows)} pairs, {known} known failures, {len(problems)} problems")
     for p in problems:
         print("PROBLEM:", p)
     return 1 if problems else 0
