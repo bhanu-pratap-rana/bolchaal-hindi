@@ -31,16 +31,30 @@ export function renderHome(main, course) {
   const totalScenes = course.days.reduce((n, d) => n + d.scenes.length, 0);
   const heard = Object.values(progress).filter((p) => p.heard).length;
 
-  const route = h('ol.route', { 'aria-label': 'The 20 days of the course' }, course.days.map((d) => {
+  // The route: one vertical rekha, day rows hanging from it, days gathered in ranges of five (details[name]: one open at a time).
+  // The group holding the day to continue is open. Group labels are ranges ("Days 1-5"), not new copy about content.
+  const stopRow = (d) => {
     const pr = dayProgress(d);
     return h('li.stop', { 'data-state': pr.state },
-      h('span.stop-dot', { 'aria-hidden': 'true' }, pr.state === 'done' ? '✓' : d.day),
+      h('span.stop-dot', { 'aria-hidden': 'true' }, pr.state === 'done' ? '✓' : ''),
       h('a.stop-link', { href: `#/day/${d.id}` },
         h('div.stop-hi', { lang: 'hi', 'data-hi-only': '' }, d.title_hi),
         h('div.stop-en', {}, `Day ${d.day}. ${d.title_en}`),
-        h('div.stop-meta', {}, `${d.scenes.length} scenes, about ${Math.max(1, Math.round(d.minutes))} min of listening`,
+        h('div.stop-meta', {}, `${d.scenes.length} ${d.scenes.length === 1 ? 'scene' : 'scenes'}, about ${Math.max(1, Math.round(d.minutes))} min of listening`,
           pr.heard ? `. ${pr.heard} of ${pr.total} heard` : ''),
         pr.heard ? h('span.meter', { style: { '--v': `${(pr.heard / pr.total) * 100}%` } }, h('i')) : null));
+  };
+  const GROUP = 5;
+  const groups = [];
+  for (let i = 0; i < course.days.length; i += GROUP) groups.push(course.days.slice(i, i + GROUP));
+  const route = h('div.route', { role: 'group', 'aria-label': `The ${course.days.length} days of the course` }, groups.map((g) => {
+    const first = g[0].day, lastN = g[g.length - 1].day;
+    const heardIn = g.reduce((n, d) => n + dayProgress(d).heard, 0), totalIn = g.reduce((n, d) => n + dayProgress(d).total, 0);
+    const label = g.length === 1 ? `Day ${first}` : `Days ${first}\u2013${lastN}`;
+    return h('details.grp', { name: 'route-group', open: g.includes(next) },
+      h('summary', {}, h('span.grp-dot', { 'aria-hidden': 'true' }), h('span.grp-name', {}, label),
+        heardIn ? h('span.grp-meta', {}, `${heardIn} of ${totalIn} heard`) : null),
+      h('ol.stops', {}, g.map(stopRow)));
   }));
 
   const daysDone = course.days.filter((d) => dayProgress(d).state === 'done').length;
@@ -231,6 +245,7 @@ export async function renderWords(main, course, dayId) {
     }));
     if (q && !hits.length && !items.length) phrases.replaceChildren(h('li.hint', {}, 'Nothing matches. Try a shorter word, in English or Roman letters.'));
     phraseHead.hidden = phrases.hidden = !q;
+    wordHead.hidden = list.hidden = !items.length;
     list.replaceChildren(...items.map((w) => {
       const known = words[w.hi] === 'known';
       return h('li.word', { 'data-know': words[w.hi] || '' },

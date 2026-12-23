@@ -34,3 +34,15 @@ No new UI strings and no `[placeholder]`. The hero line itself is lesson text, r
 | "Hindi verbs change with the speaker, so your lines change too." + "You can change these any time in Settings." | two hint lines in the form | one paragraph directly under "Start day 1" | None. |
 | "Preview. Lessons drafted with AI help, …" | top banner on every route | on home: directly under "Start day 1" (the banner opens there only from the header "Preview" control); other routes unchanged | Confirm. |
 | "<voice>, AI voice", "You (<role>)", "woman's form" | scene cast strip and line rows | also in the home hero's speaker row | None. |
+
+## Slice 6 (course route, polish, plan step 22 and 3.3)
+
+No new lesson text and no Hindi. Strings composed from existing pieces, for the owner to confirm or reword:
+
+| Composed text | Where | Pieces | Owner action |
+| --- | --- | --- | --- |
+| `[placeholder]` "Days 1\u20135", "Days 6\u201310", "Days 11\u201315", "Days 16\u201320" (range headings of the course route groups) | `web/src/js/views.js` (`details.grp > summary`) | the existing word "Day"/"Days" and the day numbers; no theme or title, so no copy about content | Confirm, or give themed group names (a Hindi pair may be wanted). |
+| "N of M heard" in a group heading | `web/src/js/views.js` | the existing per-day "N of M heard" pattern, summed over the group | None. |
+| "1 scene" (was "1 scenes") in a route row | `web/src/js/views.js` | existing string, singular fixed | None. |
+
+Layout changes with no text: the scene side column, glossary chips, Check card, end card and empty or error state are now ruled sections instead of boxes; empty Words results hide the empty "Words" heading.
