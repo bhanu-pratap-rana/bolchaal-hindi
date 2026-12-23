@@ -16,3 +16,7 @@ One announcement is composed from existing pieces, listed here so the owner can 
 | Composed text | Where | Pieces | Owner action |
 | --- | --- | --- | --- |
 | "Paused. <role>: <English line>" (or "Paused. Line N of M: <role>" while the line is still hidden) | `web/src/js/scene.js` (`announceLine`, `role="status"`) | the existing "Paused" label plus the existing per-line announcement | Confirm or reword. Per-line announcements now happen only on pause, step and replay (finding 7). |
+
+## Slice 4 (the rekha passes the turn, plan step 18 and section 7)
+
+No new UI strings and no new announcements. The handoff is visual only (CSS transitions on `data-active` / `data-heard`); the player's now-speaking line reuses the Slice 3 strings.

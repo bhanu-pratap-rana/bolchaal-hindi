@@ -13,7 +13,6 @@ import { openReport } from './report.js';
 import { PlayerBar, svg } from './scene-player-ui.js';
 
 const SPEEDS = [0.6, 0.8, 1, 1.2];
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let active = null; // the scene currently on screen, so the router can tear it down
 
@@ -55,6 +54,15 @@ class SceneView {
     this.player.setRate(settings.speed);
     this.recorder = recordSupported ? new Recorder() : null;
     this.vocab = [...(lesson.vocab || [])].sort((a, b) => b.hi.length - a.hi.length);
+    // Reduced motion (plan 7) is read live: flipping it mid-scene takes the static path at once (a full rekha, no --p writes)
+    this.motionMq = matchMedia('(prefers-reduced-motion: reduce)');
+    this.still = this.motionMq.matches;
+    this.onMotion = () => {
+      this.still = this.motionMq.matches;
+      if (this.still) for (const r of this.body.querySelectorAll('.rekha')) r.style.removeProperty('--p');
+      else this.player.tick(); // repaint the fill at the current position
+    };
+    this.motionMq.addEventListener('change', this.onMotion);
     setLastPlace({ day: lesson.id, scene: this.scene.id });
     this.build();
     this.bind();
@@ -463,7 +471,7 @@ class SceneView {
       const el = this.lineEls[i];
       const r = el.getBoundingClientRect();
       if (r.bottom > innerHeight - this.bar.coverHeight() - 16 || r.top < this.topCover() + 8)
-        el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+        el.scrollIntoView({ block: 'center', behavior: this.still ? 'auto' : 'smooth' });
     }
   }
 
@@ -476,7 +484,8 @@ class SceneView {
   onProgress({ t, i, p }) {
     const d = this.player.duration || this.variant.duration;
     this.bar.progress({ t, d, i, p, n: this.scene.lines.length });
-    const el = this.lineEls?.[i];
+    // the rekha fill follows the audio clock; with reduced motion the active line shows a static full rekha instead
+    const el = this.still ? null : this.lineEls?.[i];
     if (el) for (const r of el.querySelectorAll('.rekha')) r.style.setProperty('--p', p.toFixed(3));
   }
 
@@ -594,7 +603,7 @@ class SceneView {
     announce('Your turn. Say the line, then press Hear it or Next line.');
     turn.querySelector('.btn.accent').focus({ preventScroll: true });
     // keep the whole turn band, including Next line, clear of the player bar (html scroll-padding-bottom)
-    turn.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    turn.scrollIntoView({ block: 'nearest', behavior: this.still ? 'auto' : 'smooth' });
   }
 
   renderCheck(attempt = 0) {
@@ -664,6 +673,7 @@ class SceneView {
   destroy() {
     this.player.destroy();
     this.recorder?.discard();
+    this.motionMq.removeEventListener('change', this.onMotion);
     this.offCover?.();
     document.removeEventListener('focusin', this.onFocus);
     this.playerEl.remove();

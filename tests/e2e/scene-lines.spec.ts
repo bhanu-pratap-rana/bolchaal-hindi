@@ -68,9 +68,15 @@ test.describe('dialogue rows', () => {
     await page.locator('.play').click();
     const active = page.locator('.ln[data-active="true"]');
     await expect(active).toHaveAttribute('data-i', '0');
-    const shadow = await active.evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(shadow).toContain('inset');
-    expect(shadow).toMatch(/3px/);
+    // Slice 4: the bar is a 3 px ::after layer (it grows by transform in the handoff), no longer an inset box-shadow
+    const bar = () => active.evaluate((el) => {
+      const b = getComputedStyle(el, '::after');
+      const probe = document.createElement('i'); probe.style.color = 'var(--c)'; el.append(probe);
+      const c = getComputedStyle(probe).color; probe.remove();
+      return { w: b.width, left: b.left, full: ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(b.transform), color: b.backgroundColor === c,
+        tall: Math.abs(parseFloat(b.height) - (el.getBoundingClientRect().height - 1)) <= 1 };
+    });
+    await expect.poll(bar).toEqual({ w: '3px', left: '0px', full: true, color: true, tall: true });
   });
 });
 
