@@ -16,7 +16,7 @@ async function firstRun(page: Page, size = { width: 375, height: 640 }) {
 }
 
 test.describe('first run', () => {
-  for (const size of [{ width: 375, height: 640 }, { width: 375, height: 812 }]) {
+  for (const size of [{ width: 375, height: 640 }, { width: 375, height: 812 }, { width: 320, height: 568 }]) {
     test(`the Start button is fully inside the first screen (${size.width}x${size.height})`, async ({ page }) => {
       await firstRun(page, size);
       expect(await page.evaluate(() => scrollY)).toBe(0);

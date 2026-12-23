@@ -6,7 +6,7 @@ import { svg } from './scene-player-ui.js';
 /** Cast strip: mark, name and the "<voice>, AI voice" label per role, the learner first. Returns the list and its rows. */
 export function castStrip(roles, { learner, colors, marks, name, voice }) {
   const items = {};
-  const el = h('ul.cast', { 'aria-label': 'Who speaks in this scene', tabindex: '0' }, roles.map((r) => {
+  const el = h('ul.cast', { 'aria-label': 'Who speaks in this scene' }, roles.map((r) => {
     const li = h('li.who', { class: r === learner ? 'who you' : 'who', style: { '--c': colors[r] } },
       markEl(marks[r], r === learner), h('span.nm', {}, name(r)), h('span.vn', {}, voice(r)));
     items[r] = li;

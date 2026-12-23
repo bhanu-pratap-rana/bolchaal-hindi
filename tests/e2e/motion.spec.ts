@@ -73,7 +73,7 @@ const layers = (page: Page, sel: string) => page.locator(sel).evaluate((li) => {
   const r = li.querySelector('.rekha')!;
   const cs = (el: Element, p?: string) => getComputedStyle(el, p);
   return { tint: cs(li, '::before').opacity, bar: cs(li, '::after').transform, barW: cs(li, '::after').width, barH: cs(li, '::after').height,
-    barColor: cs(li, '::after').backgroundColor, color: (() => { const d = document.createElement('i'); d.style.color = 'var(--c)'; li.append(d); const c = cs(d).color; d.remove(); return c; })(),
+    rule: parseFloat(cs(li).borderTopWidth), barColor: cs(li, '::after').backgroundColor, color: (() => { const d = document.createElement('i'); d.style.color = 'var(--c)'; li.append(d); const c = cs(d).color; d.remove(); return c; })(),
     liH: li.getBoundingClientRect().height, track: cs(r).transform, fill: cs(r, '::after').transform, fillOpacity: cs(r, '::after').opacity,
     ink: cs(r, '::before').opacity, p: (r as HTMLElement).style.getPropertyValue('--p') };
 });
@@ -131,7 +131,7 @@ test.describe('the rekha passes the turn', () => {
     expect(now.tint).toBe('1');
     expect(FULL).toContain(now.bar);
     expect(now.barW).toBe('3px');
-    expect(parseFloat(now.barH)).toBeCloseTo(now.liH - 1, 0); // full height inside the 1 px top rule
+    expect(parseFloat(now.barH)).toBeCloseTo(now.liH - now.rule, 0); // full height of the row inside its border, if it has one
     expect(now.barColor).toBe(now.color);
     expect(FULL).toContain(now.track);
     expect(Number(now.p)).toBeGreaterThan(0);

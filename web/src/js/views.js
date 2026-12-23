@@ -68,8 +68,12 @@ export function renderHome(main, course) {
     h('h2#start-title.sr-only', {}, 'Before you start'),
     h('div.choose-row', {},
       h('p.q#learn-as', {}, 'I am learning as'),
-      h('div.seg.mini.choose', { role: 'group', 'aria-labelledby': 'learn-as' }, choice('variant', 'm', 'A man'), choice('variant', 'f', 'A woman'))),
-    h('a.btn.primary.big.go', { href: `#/scene/${course.days[0].scenes[0].id}`, onclick: () => { store.set('setupDone', true); setLanding('play'); } },
+      h('div.seg.choose', { role: 'group', 'aria-labelledby': 'learn-as' }, choice('variant', 'm', 'A man'), choice('variant', 'f', 'A woman'))),
+    h('a.btn.primary.big.go', { href: `#/scene/${course.days[0].scenes[0].id}`, onclick: () => {
+      store.set('setupDone', true);
+      store.set('previewSeen', true); // the full sentence is right under this button; the scene does not repeat it
+      setLanding('play');
+    } },
       playIcon(), 'Start day 1'))
     : h('section.start.back', { 'aria-labelledby': 'start-title' },
       h('h2#start-title', {}, heard ? 'Pick up where you left off' : `Start with day ${next.day}`),
@@ -183,23 +187,26 @@ export async function renderDay(main, course, dayId) {
   const known = (lesson.vocab || []).filter((w) => words[w.hi] === 'known').length;
   main.replaceChildren(
     h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Course'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, `Day ${day.day}`)),
-    h('header.day-head', {},
+    h('div.day', {}, h('header.day-head', {},
       h('p.day-hi', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
       h('h1', {}, `Day ${day.day}. ${lesson.title_en}`),
       pr.state === 'done' ? h('p.day-done', {}, `Day ${day.day} complete: you've heard every scene.`) : null,
-      h('p.hint', {}, `${pr.heard} of ${pr.total} scenes heard. ${known} of ${(lesson.vocab || []).length} words marked as known.`),
       h('div.day-actions', {},
-        h('a.btn.primary', { href: `#/scene/${(day.scenes.find((s) => !progress[s.id]?.heard) || day.scenes[0]).id}` }, pr.heard ? 'Next scene' : 'Start day ' + day.day),
+        h('a.btn.primary', { href: `#/scene/${(day.scenes.find((s) => !progress[s.id]?.heard) || day.scenes[0]).id}` }, pr.heard ? 'Next scene' : 'Start day ' + day.day))),
+    h('div.day-side', {},
+      h('p.hint', {}, `${pr.heard} of ${pr.total} scenes heard. ${known} of ${(lesson.vocab || []).length} words marked as known.`),
+      h('span.meter', { 'aria-hidden': 'true', style: { '--v': `${(pr.heard / pr.total) * 100}%` } }, h('i')),
+      h('div.day-actions', {},
         h('a.btn', { href: `#/words/${dayId}` }, 'Words for this day'),
         saveBtn, saveHint),
       review ? reviewPanel(lesson) : null),
-    h('h2.section-title', {}, 'Scenes'),
+    h('div.day-scenes', {}, h('h2.section-title', {}, 'Scenes'),
     h('ol.scene-list', {}, lesson.scenes.map((s, i) => h('li', {},
       h('a.scene-card', { href: `#/scene/${s.id}`, 'data-done': String(!!progress[s.id]?.heard) },
         h('span.scene-n', { 'aria-hidden': 'true' }, progress[s.id]?.heard ? '✓' : i + 1),
         h('span.t-hi', { lang: 'hi', 'data-hi-only': '' }, s.title_hi),
         h('span.t-en', {}, s.title_en),
-        h('span.t-meta', {}, `${s.lines.length} lines${progress[s.id]?.best != null ? `, best check ${progress[s.id].best} of ${progress[s.id].total}` : ''}`))))),
+        h('span.t-meta', {}, `${s.lines.length} lines${progress[s.id]?.best != null ? `, best check ${progress[s.id].best} of ${progress[s.id].total}` : ''}`))))))),
   );
 }
 
@@ -269,7 +276,7 @@ export async function renderWords(main, course, dayId) {
     h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Course'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, 'Words and phrases')),
     h('header.day-head', {}, h('h1', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
       h('p.hint', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.')),
-    h('div.words-tools', {}, search, daySel, sel, count), phraseHead, phrases, wordHead, list);
+    h('div.words-tools', {}, search, daySel, sel), count, phraseHead, phrases, wordHead, list);
   paint();
   if (query) search.focus();
 }

@@ -44,6 +44,8 @@
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px;
   --r-ctl:4px; --r-surf:10px; --r-full:999px;
   --gutter:16px; --col-gap:12px; --measure:640px;
+  /* the page frame: header, banner, content, footer and player all start and end on the same two edges */
+  --page:100%; --edge:max(var(--gutter),env(safe-area-inset-left),calc((100% - var(--page))/2));
   --fs-hero:1.625rem; --lh-hero:1.55;     /* hero Hindi line, Tiro 400 */
   --fs-hero-name:1.625rem; --hero-hi-lines:2; --hero-ro-lines:2; --hero-en-lines:2; /* home title Hindi name; lines the hero slot reserves */
   --fs-hi:1.375rem; --lh-hi:1.55;         /* dialogue Hindi, Tiro 400 */
@@ -56,11 +58,11 @@
   --top-cover:0px; --player-h:0px;
 }
 @media (min-width:768px){:root{
-  --gutter:24px; --col-gap:16px; --bar-h:64px;
+  --gutter:24px; --col-gap:16px; --bar-h:64px; --page:var(--measure);
   --fs-hero:2.25rem; --lh-hero:1.5; --fs-hi:1.5rem; --lh-hi:1.6; --fs-hero-name:1.875rem; --hero-hi-lines:1; --hero-ro-lines:1; --hero-en-lines:1;
   --fs-title:1.875rem; --lh-title:1.2; --fs-section:1.3125rem}}
 @media (min-width:768px) and (min-height:480px){:root{--top-cover:var(--bar-h)}}
-@media (min-width:1280px){:root{--gutter:32px; --col-gap:24px}}
+@media (min-width:1280px){:root{--gutter:32px; --col-gap:24px; --page:1056px}}
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -96,7 +98,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* top bar: sticky from 768 px; on phones and short viewports it scrolls away, so the player is the only fixed chrome */
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--sp-3);height:var(--bar-h);
-  padding:0 max(var(--gutter),env(safe-area-inset-left));background:color-mix(in srgb,var(--kaagaz) 92%,transparent);
+  padding:0 var(--edge);background:color-mix(in srgb,var(--kaagaz) 92%,transparent);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--rekha)}
 @media (max-width:767px),(max-height:479px){.bar{position:relative}}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;min-width:44px}
@@ -108,7 +110,9 @@ button,input,select{font:inherit;color:inherit}
 .brand-en{font-size:var(--fs-meta);color:var(--syahi-2)}
 .bar-nav{margin-left:auto;display:flex;gap:var(--sp-1)}
 .bar-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-ctl);text-decoration:none;color:var(--syahi-2);font-weight:600}
-.bar-nav a[aria-current="page"]{color:var(--syahi);box-shadow:inset 0 -3px 0 var(--neel)}
+.bar-nav a{position:relative}
+.bar-nav a[aria-current="page"]{color:var(--syahi)}
+.bar-nav a[aria-current="page"]::after{content:"";position:absolute;left:var(--nav-x,14px);right:var(--nav-x,14px);bottom:6px;height:3px;background:var(--neel)}
 .icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--r-ctl);border:0;background:transparent;cursor:pointer;color:var(--syahi)}
 .icon-btn:hover{background:var(--panna-active)}
 .settings-btn{width:auto;min-width:44px;gap:6px;padding:0 10px;display:inline-flex;align-items:center;font-weight:600}
@@ -121,25 +125,26 @@ button,input,select{font:inherit;color:inherit}
 .preview-chip:hover{background:var(--panna-active)}
 .preview-chip[aria-expanded="true"]{text-decoration-color:var(--hingul)}
 .preview-chip+.bar-nav{margin-left:var(--sp-2)}
-@media (max-width:420px){.bar-nav a{padding:0 10px}}
+@media (max-width:420px){.bar-nav{--nav-x:10px}.bar-nav a{padding:0 10px}}
 /* 320 px (and 400% zoom): brand mark, Preview, Course, Words and Settings still fit on one row, each 44 px or more */
 @media (max-width:380px){
   .bar{gap:var(--sp-2);padding:0 max(12px,env(safe-area-inset-left))}
-  .bar-nav{gap:0}
+  .bar-nav{gap:var(--sp-1);--nav-x:4px}
   .bar-nav a{padding:0 var(--sp-1);min-width:44px;justify-content:center}
   .preview-chip{padding:0 var(--sp-2)}
-  .preview-chip+.bar-nav{margin-left:var(--sp-1)}
+  .preview-chip+.bar-nav{margin-left:var(--sp-2)}
 }
 .icon-btn svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.banner{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);align-items:center;padding:var(--sp-2) var(--gutter);font-size:.9375rem;line-height:1.45;background:var(--hartal-soft);color:var(--syahi);border-bottom:1.5px solid var(--rekha-ui)}
-.banner p{flex:1 1 320px;max-width:90ch}
+.banner{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);align-items:center;padding:var(--sp-2) var(--edge);font-size:.9375rem;line-height:1.45;background:var(--panna-active);color:var(--syahi);border-bottom:1px solid var(--rekha-ui)}
+#preview-banner{box-shadow:inset 0 3px 0 var(--hartal)}
+.banner p{flex:1 1 320px}
 .review-tools{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
 .review-tools input{min-height:44px;border:1.5px solid var(--rekha-ui);border-radius:var(--r-ctl);padding:0 12px;background:var(--panna);max-width:180px}
 .banner.review{background:var(--panna-active)}
 .banner a,.banner button{font-weight:600}
 .banner a{color:var(--neel)}
 
-main{max-width:1120px;margin:0 auto;padding:var(--sp-5) var(--gutter) var(--sp-7)}
+main{padding:var(--sp-5) var(--edge) var(--sp-7)}
 main:focus,h1[tabindex="-1"]:focus{outline:none}
 main.has-player{padding-bottom:calc(var(--player-h) + var(--sp-6))}
 
@@ -149,6 +154,8 @@ main.has-player{padding-bottom:calc(var(--player-h) + var(--sp-6))}
 .btn:hover{border-color:var(--syahi-3)}
 .btn.primary,.btn.accent{background:var(--neel);color:var(--on-action);border-color:var(--neel)}
 .btn.small{min-height:44px;padding:0 14px;font-size:.95rem}
+.btn.quiet{border-color:transparent;background:none;padding:0 var(--sp-2);text-decoration:underline;text-decoration-color:var(--rekha-ui);text-underline-offset:5px}
+.btn.quiet:hover{background:var(--panna-active);text-decoration-color:currentColor}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .link-btn{background:none;border:0;padding:10px 4px;min-height:44px;min-width:44px;color:var(--syahi-2);text-decoration:underline;cursor:pointer}
 
@@ -192,6 +199,7 @@ body[data-english="false"] .hero .t-en{display:none}
 .preview-note{position:relative;padding-left:var(--sp-4);font-size:var(--fs-meta);line-height:1.45;color:var(--syahi-2)}
 .preview-note::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;background:var(--hingul)}
 .preview-note b{color:var(--syahi)}
+@media (max-width:360px){.home[data-first="true"]{row-gap:var(--sp-1)}}
 .lede{color:var(--syahi-2);max-width:60ch;margin-top:var(--sp-2)}
 /* How it works and the AI-voice note on home: ruled sections, not boxes */
 .home .side{gap:0}
@@ -207,7 +215,6 @@ body[data-english="false"] .hero .t-en{display:none}
 .find label{font-weight:600}
 .find-row{display:flex;gap:var(--sp-2)}
 .find input,.words-tools input[type=search]{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--rekha-ui);border-radius:var(--r-ctl);padding:0 var(--sp-4);background:var(--panna);font-size:1rem}
-.words-tools input[type=search]{flex:1 1 100%;max-width:560px}
 .phrase-list{list-style:none;padding:0;margin:0 0 var(--sp-2)}
 .phrase{display:grid;gap:2px;padding:var(--sp-3) var(--sp-1);border-top:1px solid var(--rekha);text-decoration:none}
 .phrase-list>li:last-child .phrase{border-bottom:1px solid var(--rekha)}
@@ -216,8 +223,9 @@ body[data-english="false"] .hero .t-en{display:none}
 .ph-ro{font-weight:600}
 .ph-en{color:var(--syahi-2)}
 .ph-where{font-size:var(--fs-meta);color:var(--syahi-3)}
-.know-btn{min-height:44px;padding:0 14px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background:var(--kaagaz);font-weight:600;cursor:pointer}
-.know-btn[aria-pressed="true"]{background:var(--neel);border-color:var(--neel);color:var(--on-action)}
+.know-btn{min-height:44px;padding:0 14px;border-radius:var(--r-ctl);border:0;background:none;color:var(--neel);font-weight:600;cursor:pointer}
+.know-btn:hover{background:var(--panna-active)}
+.know-btn[aria-pressed="true"]{color:var(--syahi)}
 .day-done{font-weight:600;color:var(--ok)}
 /* course route: one vertical rekha at x=11; ranges of days are details[name] groups, day rows hang from the rule */
 .route{margin:var(--sp-4) 0 0;padding:0;position:relative}
@@ -287,14 +295,10 @@ body[data-english="false"] .hero .t-en{display:none}
 .situation{color:var(--syahi-2);margin-top:var(--sp-2);max-width:65ch}
 /* scene header tools: practice mode, then the script choice (moved here from the first-run form, plan 4.2) */
 .head-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-4);margin-top:var(--sp-4)}
-.modes{display:inline-flex;gap:var(--sp-1);padding:var(--sp-1);border:1.5px solid var(--rekha-ui);border-radius:var(--r-full)}
-.modes button{min-height:44px;padding:0 var(--sp-4);border:0;background:transparent;border-radius:var(--r-full);cursor:pointer;font-weight:600;color:var(--syahi-2)}
-.modes button[aria-pressed="true"]{background:var(--neel);color:var(--on-action)}
 .modes .hi-ui{margin-right:var(--sp-1)}
-@media (max-width:360px){.modes{gap:2px}.modes button{padding:0 6px}}
-.backdrop{height:72px;margin:0 0 var(--sp-4);overflow:hidden;border-radius:var(--r-ctl);border-bottom:1px solid var(--rekha-ui);background:var(--kaagaz)}
+.backdrop{height:168px;margin:0 0 var(--sp-4);overflow:hidden;border-radius:var(--r-ctl);border-bottom:1px solid var(--rekha-ui);background:var(--kaagaz)}
 .backdrop img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-@media (min-width:768px){.backdrop{height:168px}}
+@media (max-height:860px){.backdrop{height:120px}.backdrop img{object-position:50% 28%}} /* a laptop screen: keep the first line above the player */
 body[data-pictures="off"] .backdrop{display:none}
 
 /* cast strip: a ruled list, mark + name + voice. Identity is the mark shape and the name; colour only repeats it. */
@@ -306,17 +310,16 @@ body[data-pictures="off"] .backdrop{display:none}
 .mk{flex:none;width:16px;height:16px;fill:var(--c);stroke:none}
 .mk.you{fill:var(--hartal);stroke:var(--syahi);stroke-width:1.75}
 
+.aside .cast{margin:0 0 var(--sp-3);border-bottom:0}
 /* a dialogue line is a ruled row: speaker row (44 px), then Hindi, Roman, English */
 .lines{list-style:none;margin:0;padding:0}
-.ln{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 var(--sp-3) var(--sp-4);
-  border-top:1px solid var(--rekha)}
-.lines>li:last-child{border-bottom:1px solid var(--rekha)}
+.ln{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 var(--sp-3) var(--sp-4)}
 .ln[data-you="true"]{margin-left:var(--sp-4)}
 .ln .spk{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:44px}
 .ln .who-l{display:flex;align-items:center;gap:var(--sp-2);min-width:0;font-size:var(--fs-meta);line-height:1.4;color:var(--syahi-3)}
 .ln .who-l .nm{min-width:0;overflow-wrap:anywhere}
 .ln .who-l b{color:var(--c);font-weight:600;font-size:.9375rem}
-.ln .t-hi{position:relative;font:400 var(--fs-hi)/var(--lh-hi) var(--f-hi);padding-top:6px;overflow-wrap:anywhere}
+.ln .t-hi{position:relative;font:400 var(--fs-hi)/var(--lh-hi) var(--f-hi);padding-top:6px;overflow-wrap:anywhere;text-wrap:pretty;z-index:1}
 .ln .t-ro{position:relative;font-size:var(--fs-roman);line-height:1.5;color:var(--syahi);font-weight:400;overflow-wrap:anywhere}
 body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-only)}
 .ln .t-en{color:var(--syahi-2);font-size:var(--fs-en);line-height:1.5;overflow-wrap:anywhere}
@@ -324,7 +327,7 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 /* the rekha over the Hindi (or Roman): unheard, a thin rule; active, a 3 px track filled by --p from the audio; heard, thin ink */
 .ln .rekha{position:absolute;left:0;top:2px;height:3px;width:100%;background:var(--rekha);transform-origin:top;transform:scaleY(.3334)}
 .ln .rekha::before,.ln .rekha::after{content:"";position:absolute;inset:0}
-.ln .rekha::before{background:var(--syahi-3);opacity:0}
+.ln .rekha::before{background:color-mix(in srgb,var(--syahi-3) 60%,var(--rekha));opacity:0}
 .ln .rekha::after{background:var(--c);transform-origin:left;transform:scaleX(0)}
 .ln[data-active="true"] .rekha{transform:none}
 .ln[data-active="true"] .rekha::after{transform:scaleX(var(--p,0))}
@@ -341,23 +344,27 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 .ln[data-hidden="turn"] .t-hi,.ln[data-hidden="turn"] .t-ro{filter:blur(8px);user-select:none}
 .ln[data-hidden="turn"] .t-en{font-weight:600;color:var(--syahi)}
 .ln.found{outline:3px solid var(--neel);outline-offset:-3px}
-/* 768 and up: speaker names sit in a 136 px left gutter, play and report stay on the right */
+/* 768 and up: name, then play and report, sit in a 128 px left gutter, so the text runs to the row's right edge */
 @media (min-width:768px){
-  .ln{grid-template-columns:136px minmax(0,1fr) auto;column-gap:var(--sp-4);padding:0 var(--sp-3) var(--sp-4) var(--sp-4)}
+  .ln{grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:var(--sp-4);padding:var(--sp-2) var(--sp-2) var(--sp-4) var(--sp-3)}
   .ln .spk{display:contents}
-  .ln .who-l{grid-column:1;grid-row:1 / span 2;align-self:start;min-height:44px;padding-top:var(--sp-1)}
-  .ln .txt{grid-column:2;grid-row:1 / span 2;padding-top:var(--sp-2)}
-  .ln .tools{grid-column:3;grid-row:1}
-  .ln .who-l{align-items:flex-start}
-  .ln .who-l .mk{margin-top:3px}
+  .ln .who-l{grid-column:1;grid-row:1;align-items:flex-start;gap:6px}
+  .ln .who-l .nm{text-wrap:balance}
+  .ln .who-l b{font-size:var(--fs-meta)}
+  .ln .who-l .mk{width:14px;height:14px;margin-top:3px}
   .ln .who-l .dot{display:none}
   .ln .who-l .role{display:block}
-  .ln .turn,.ln .review-box{grid-column:2 / -1}
+  .ln .who-l .fem{margin-left:0}
+  .ln .tools{grid-column:1;grid-row:2;align-self:start;margin-left:-11px}
+  .ln .txt{grid-column:2;grid-row:1 / span 2}
+  .ln .turn,.ln .review-box{grid-column:1 / -1}
   .ln[data-you="true"]{margin-left:0}
-  .ln[data-you="true"] .who-l{padding-left:var(--sp-4)}
 }
+@media (max-width:359px){.script-row .script-q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ln .who-l :is(.dot,.role){display:none}}
 .end-card{margin-top:var(--sp-4);padding:var(--sp-4) 0;border-top:2px solid var(--syahi);display:grid;gap:var(--sp-2)}
 .end-card h2{font-size:var(--fs-section)}
+/* while the end card is up it carries the way onward, so the plain Next scene links step back */
+.scene:has(.end-card) :is(.onward,.done-card .day-actions){display:none}
 .turn,.end-card{scroll-margin-bottom:var(--sp-4)}
 .txt{position:relative;display:grid;gap:2px}
 /* a glossary word (and a short breadcrumb link) keeps its text box; a centred pseudo-element gives it a 44 px hit area */
@@ -366,25 +373,36 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 .w:hover{background:var(--panna-active)}
 .spoken{font-size:var(--fs-meta);color:var(--warn);margin-top:var(--sp-1)}
 .review-box{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-top:6px;padding:10px;border-radius:var(--r-ctl);background:var(--kaagaz);border:1px dashed var(--rekha-ui)}
-.review-box .seg.mini button{min-height:44px}
 .review-box input{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;border:1.5px solid var(--rekha-ui);border-radius:var(--r-ctl);padding:0 10px;background:var(--panna)}
 
-/* your turn: a hartal band with a 2 px Rekha-ui rule above and below. The fill alone is not a cue (1.02:1 in light). */
-.turn{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:var(--sp-2);padding:var(--sp-3);background:var(--hartal-soft);
-  border-top:2px solid var(--rekha-ui);border-bottom:2px solid var(--rekha-ui)}
-.turn p{flex:1 1 100%;font-weight:600}
+/* your turn: 2 px Rekha-ui rules (3:1, so the band never rests on colour) with a Hartal edge, the learner's colour.
+   One primary button at a time; the optional steps are quiet. Phones: two columns. */
+.turn{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);align-items:center;margin-top:var(--sp-3);padding:var(--sp-4) 0 var(--sp-3);
+  border-top:2px solid var(--rekha-ui);border-bottom:2px solid var(--rekha-ui);box-shadow:inset 0 4px 0 var(--hartal)}
+.turn p,.turn .compare{grid-column:1 / -1}
+.turn p{font-weight:600;text-wrap:pretty}
+.turn .btn{min-height:48px;padding:0 var(--sp-3)}
+@media (min-width:768px){.turn{display:flex;flex-wrap:wrap}.turn p{flex:1 1 100%}.turn .compare{order:1}}
 .rec-dot{width:12px;height:12px;border-radius:50%;background:var(--hingul)}
 @keyframes pulse{50%{opacity:.3}}
 
 /* side column */
-.aside{display:grid;gap:var(--sp-4)}
+.aside{display:grid}
 @media (min-width:1280px) and (min-height:480px){.aside{position:sticky;top:calc(var(--bar-h) + 20px)}}
 /* the side column is ruled sections, not boxes */
 .aside{gap:0}
 .aside .panel{background:none;border:0;border-radius:0;border-top:1px solid var(--rekha);padding:var(--sp-4) 0}
 .aside .panel:first-child{border-top:2px solid var(--syahi)}
 .aside .panel h2{font-size:1.0625rem}
-@media (min-width:768px){main>.day-head,main>.section-title,main>.scene-list{max-width:var(--measure)}}
+/* day page: the same 7 + 4 columns as home and the scene from 1280 */
+.day-side{display:grid;gap:var(--sp-2);border-top:2px solid var(--syahi);padding-top:var(--sp-3)}
+.day-side .meter{margin:0;max-width:none}
+@media (min-width:1280px){
+  .day{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:start}
+  .day-head,.day-scenes{grid-column:1 / span 7}
+  .day-side{grid-column:9 / -1;grid-row:1 / span 2}
+  .day-side .day-actions .btn{flex:1 1 100%}
+}
 .done-card{text-align:left}
 .done-card h2{font-size:var(--fs-section)}
 
@@ -415,8 +433,8 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
    Below 480 px of height (which covers 400% zoom) it is static, in the page flow under the scene title. */
 /* 8 px under row 2 keeps Play off the screen edge where there is no safe area (+8 px on the plan's 100) */
 .player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panna);border-top:1px solid var(--rekha-ui);
-  padding:0 max(var(--gutter),env(safe-area-inset-right)) max(var(--sp-2),env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left))}
-.player-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+  padding:0 var(--edge) max(var(--sp-2),env(safe-area-inset-bottom))}
+.player-in{display:grid;grid-template-columns:minmax(0,1fr)}
 .timeline{position:relative;height:44px;display:grid;grid-template-rows:20px 4px;align-content:center;row-gap:var(--sp-2);container-type:inline-size}
 .timeline input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:none}
 .timeline input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:44px}
@@ -448,8 +466,9 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 .play{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--neel);color:var(--on-action);display:grid;place-items:center;cursor:pointer}
 .play svg{width:24px;height:24px;fill:currentColor;stroke:none}
 .play[disabled]{opacity:.55;cursor:progress}
-.speed{flex:none;min-width:48px;min-height:44px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background:transparent;padding:0 10px;cursor:pointer;
+.speed{flex:none;min-width:48px;min-height:44px;border-radius:var(--r-ctl);border:0;background:transparent;padding:0 10px;cursor:pointer;
   font-weight:600;font-size:var(--fs-meta);font-variant-numeric:tabular-nums}
+.speed:hover{background:var(--panna-active)}
 .time{display:none;font-variant-numeric:tabular-nums;color:var(--syahi-2);font-size:var(--fs-meta);min-width:84px;text-align:right}
 .keys{display:none;font-size:var(--fs-meta);line-height:1.4;color:var(--syahi-3);margin:0}
 @media (min-width:768px) and (min-height:480px){
@@ -471,20 +490,22 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 @media (max-width:420px){.brand-text{display:none}}
 @media (max-width:640px){
   main{padding-top:var(--sp-4)}
-  .banner{padding:6px var(--gutter);font-size:.9375rem}
+  .banner{padding-block:6px}
   .banner p{flex-basis:200px}
-  .words-tools select{flex:1 1 40%;min-width:0}
   .situation{font-size:.98rem}
-  .head-tools{margin-top:var(--sp-3)}
-  .cast{flex-wrap:nowrap;overflow-x:auto;gap:0 var(--sp-4);margin-top:var(--sp-3)}
-  .who{flex:none}
+  .head-tools{margin-top:var(--sp-3);gap:var(--sp-2)}
   .ln{padding:0 var(--sp-3) var(--sp-3)}
   .crumbs{margin-bottom:var(--sp-1)}
 }
 
 /* words page */
-.words-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:var(--sp-4) 0}
-.words-tools select{min-height:44px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background:var(--panna);padding:0 14px}
+/* form fields: one look for inputs and selects, with our own chevron */
+.words-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin:var(--sp-4) 0 var(--sp-2)}
+.words-tools input{grid-column:1 / -1}
+@media (min-width:768px){.words-tools{grid-template-columns:minmax(0,1fr) 200px 150px}.words-tools input{grid-column:auto}}
+.words-tools select{min-width:0;min-height:44px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background-color:var(--panna);padding:0 36px 0 14px;text-overflow:ellipsis;
+  -webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--syahi-2) 50%),linear-gradient(-45deg,transparent 50%,var(--syahi-2) 50%);
+  background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
 .word-list{list-style:none;padding:0;margin:0}
 @media (min-width:760px){.word-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-5)}
   .word-list>li:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--rekha)}}
@@ -495,32 +516,27 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 .word .we{color:var(--syahi-2);font-size:.95rem}
 .word[data-know="known"]{box-shadow:inset 3px 0 0 var(--neel)}
 
-/* segmented controls */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.seg.seg-3{grid-template-columns:repeat(3,1fr)}
-.seg label{position:relative}
-.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+/* one control for every single choice: a ruled pill, the chosen option filled with Neel. .script is the quieter size. */
+.seg{display:inline-flex;max-width:100%;gap:2px;padding:3px;border:1.5px solid var(--rekha-ui);border-radius:27px;background:var(--panna)}
+.seg button,.seg label>span{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 var(--sp-4);border:0;border-radius:22px;
+  background:transparent;color:var(--syahi-2);font-weight:600;line-height:1.3;text-align:center;cursor:pointer}
+.seg button:hover,.seg label:hover>span{background:var(--panna-active)}
+.seg button[aria-pressed="true"],.seg input:checked+span{background:var(--neel);color:var(--on-action)}
+.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .seg label>span .hi-ui{margin-left:.3em}
-.seg label>span{display:flex;gap:0;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 10px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background:var(--kaagaz);font-weight:600;line-height:1.35}
-.seg input:checked+span{border-color:var(--neel);background:var(--neel);color:var(--on-action)}
 .seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
-.seg.mini{display:inline-flex;gap:var(--sp-1)}
-.seg.mini button{min-height:44px;padding:0 12px;border-radius:var(--r-full);border:1.5px solid var(--rekha-ui);background:var(--kaagaz);cursor:pointer;font-weight:600}
-.seg.mini button[aria-pressed="true"]{background:var(--neel);color:var(--on-action);border-color:var(--neel)}
-/* one ruled pill with the chosen segment in Neel, like the practice-mode switch: the learner choice and the script choice */
-.seg.mini.choose{gap:var(--sp-1);padding:var(--sp-1);border:1.5px solid var(--rekha-ui);border-radius:var(--r-full)}
-.seg.mini.choose button{min-width:104px;border-color:transparent;background:transparent;color:var(--syahi-2);padding:0 var(--sp-4)}
-.seg.mini.choose button[aria-pressed="true"]{background:var(--neel);border-color:var(--neel);color:var(--on-action)}
-/* the script choice is a display preference, quieter than the practice mode: a labelled tab pair, the chosen one underlined in Neel */
-.script-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-2)}
+.seg.choose button{min-width:104px}
+fieldset .seg{display:flex}
+fieldset .seg label>span{padding:0 6px;font-size:.9375rem}
+@media (max-width:360px){.seg button{padding:0 9px}fieldset .seg label>span{padding:0 4px;font-size:.875rem}}
+.script-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-3)}
 .script-q{font-size:var(--fs-meta);line-height:1.4;color:var(--syahi-3)}
-.seg.mini.script{gap:var(--sp-1)}
-.seg.mini.script button{min-height:44px;padding:0 var(--sp-2);border:0;border-radius:var(--r-ctl) var(--r-ctl) 0 0;background:transparent;
-  color:var(--syahi-2);font-size:.9375rem;box-shadow:inset 0 -1px 0 var(--rekha-ui)}
-.seg.mini.script button:hover{background:var(--panna-active)}
-.seg.mini.script button[aria-pressed="true"]{background:transparent;color:var(--syahi);box-shadow:inset 0 -3px 0 var(--neel)}
-.seg.mini button[data-st="OK"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-action)}
-.seg.mini button[data-st="FIX"][aria-pressed="true"]{background:var(--hartal-soft);border-color:var(--syahi);color:var(--syahi);box-shadow:inset 0 0 0 1px var(--syahi)}
+.seg.script{padding:0;border-color:var(--rekha-ui);background:none}
+.seg.script button{font-size:.875rem;padding:0 var(--sp-3)}
+.seg.script button[aria-pressed="true"]{background:var(--panna-active);color:var(--syahi);box-shadow:inset 0 0 0 2px var(--neel)}
+.seg button[data-st="OK"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-action)}
+.seg button[data-st="FIX"][aria-pressed="true"]{background:var(--hartal-soft);border-color:var(--syahi);color:var(--syahi);box-shadow:inset 0 0 0 1px var(--syahi)}
 
 /* dialogs */
 dialog{border:0;padding:0;color:var(--syahi);background:var(--panna)}
@@ -533,7 +549,10 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:var(--sp-2)}
 legend{font-weight:600;margin-bottom:6px;padding:0}
 .hint{color:var(--syahi-3);font-size:.9375rem}
 .switch{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;cursor:pointer}
-.switch input{width:22px;height:22px;accent-color:var(--neel)}
+.switch input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--neel)}
+.switch input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:26px;margin:0;border:1.5px solid var(--rekha-ui);border-radius:13px;cursor:pointer;
+  background:radial-gradient(circle,var(--rekha-ui) 8px,transparent 8.5px) -9px center/100% 100% no-repeat}
+.switch input[type=checkbox]:checked{border-color:var(--neel);background:radial-gradient(circle,var(--on-action) 8px,transparent 8.5px) 9px center/100% 100% no-repeat var(--neel)}
 .about-voices h3,#storage-title{font-size:1rem;margin-bottom:6px}
 .about-voices ul{margin:var(--sp-2) 0 0;padding-left:18px;color:var(--syahi-2);font-size:.9375rem}
 .pop{width:min(380px,calc(100vw - 32px));border-radius:var(--r-surf);margin:auto}
@@ -546,7 +565,7 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .state{padding:var(--sp-5) 0;max-width:var(--measure);border-top:2px solid var(--syahi);display:grid;gap:var(--sp-3);justify-items:start}
 .toast{position:fixed;left:50%;bottom:calc(var(--player-h) + 24px);transform:translateX(-50%);background:var(--syahi);color:var(--kaagaz);padding:10px var(--sp-4);border-radius:var(--r-ctl);z-index:40;font-weight:600;max-width:calc(100vw - 32px)}
 .noscript{padding:24px}
-.foot{max-width:1120px;margin:0 auto;padding:0 var(--gutter) var(--sp-6);color:var(--syahi-3);font-size:var(--fs-meta)}
+.foot{padding:0 var(--edge) var(--sp-6);color:var(--syahi-3);font-size:var(--fs-meta)}
 .foot a{color:var(--neel)}
 
 /* roman-only / hindi-only display */

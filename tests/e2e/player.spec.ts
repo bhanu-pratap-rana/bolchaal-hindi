@@ -150,6 +150,49 @@ test.describe('header and targets', () => {
   }
 });
 
+test.describe('glossary words', () => {
+  for (const width of [375, 1280]) {
+    test(`a click anywhere in the 44 px hit area opens the word, also below its text (${width})`, async ({ page }) => {
+      await openScene(page, 'd07s3', { width, height: 800 });
+      const w = page.locator('.ln button.w').first();
+      await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0); // the route cross-fade takes clicks while it runs
+      for (const dy of [-20, 0, 20]) {
+        await w.scrollIntoViewIfNeeded();
+        await w.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        const b = (await w.boundingBox())!;
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + dy);
+        await expect(page.locator('#gloss'), `offset ${dy}`).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#gloss')).toBeHidden();
+      }
+    });
+  }
+});
+
+test.describe('one next step at a time', () => {
+  test('a Speak turn has one primary button: Hear it, then Next line', async ({ page }) => {
+    await openScene(page, 'd07s1?mode=speak');
+    await page.locator('.play').click();
+    const turn = page.getByRole('group', { name: 'Your turn' });
+    await expect(turn).toBeVisible({ timeout: 15_000 });
+    await expect(turn.locator('.btn.primary')).toHaveText(['Hear it']);
+    await turn.getByRole('button', { name: 'Hear it' }).click();
+    await expect(turn.locator('.btn.primary')).toHaveText(['Next line']);
+  });
+
+  test('at the end of a scene there is one visible Next scene link; Check shows no "heard" card', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('bch:progress', JSON.stringify({ d07s1: { heard: true } })));
+    await openScene(page, 'd07s1');
+    await page.locator('.timeline input').evaluate((el: HTMLInputElement) => { el.value = '960'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.locator('.play').click();
+    await expect(page.locator('.end-card')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('link', { name: 'Next scene' })).toHaveCount(1);
+    await page.getByRole('button', { name: 'Check my listening' }).click();
+    await expect(page.locator('.done-card')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Next scene' })).toHaveCount(1);
+  });
+});
+
 test.describe('nothing hides under the player or the header', () => {
   for (const size of [{ width: 375, height: 640 }, { width: 1280, height: 800 }]) {
     test(`keyboard focus in the lines stays clear of fixed chrome (${size.width}x${size.height})`, async ({ page }) => {

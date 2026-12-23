@@ -27,6 +27,39 @@ test.describe('dialogue rows', () => {
     expect(clipped).toBe(0);
   });
 
+  test('arriving from Start at 375x640, the first Hindi line is on screen above the player, with no banner', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 640 });
+    await page.goto('./');
+    await page.getByRole('link', { name: 'Start day 1' }).click();
+    await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+    await expect(page.locator('#preview-banner')).toBeHidden();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    const hi = (await page.locator('.ln .t-hi').first().boundingBox())!;
+    expect(hi.y + hi.height).toBeLessThanOrEqual((await page.locator('.player').boundingBox())!.y);
+  });
+
+  test('on phones the cast strip, with every AI-voice label, sits in the voice note; from 768 px it is under the title', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openScene(page, 'd01s1');
+    const cast = page.locator('.cast');
+    await expect(page.locator('.aside .cast')).toBeVisible();
+    for (const v of await cast.locator('.vn').all()) await expect(v).toContainText('AI voice');
+    expect(await cast.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator('.scene-head .cast')).toBeVisible();
+    await expect(cast).toHaveCount(1);
+  });
+
+  test('at 1280 the Hindi has at least 440 px, and the first line is above the player', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page, 'd01s1');
+    const hi = (await page.locator('.ln .t-hi').first().boundingBox())!;
+    expect(hi.width).toBeGreaterThanOrEqual(440);
+    if (await page.locator('#preview-banner').isVisible()) await page.getByRole('button', { name: 'Got it' }).click();
+    const en = (await page.locator('.ln .t-hi').first().boundingBox())!;
+    expect(en.y + en.height).toBeLessThanOrEqual((await page.locator('.player').boundingBox())!.y);
+  });
+
   for (const [name, w, h] of [['phone', 375, 640], ['wide phone', 412, 915], ['laptop', 1280, 800]] as const) {
     test(`d17s1 has no horizontal overflow (${name}), for both learner variants`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
@@ -74,14 +107,26 @@ test.describe('dialogue rows', () => {
       const probe = document.createElement('i'); probe.style.color = 'var(--c)'; el.append(probe);
       const c = getComputedStyle(probe).color; probe.remove();
       return { w: b.width, left: b.left, full: ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(b.transform), color: b.backgroundColor === c,
-        tall: Math.abs(parseFloat(b.height) - (el.getBoundingClientRect().height - 1)) <= 1 };
+        tall: Math.abs(parseFloat(b.height) - (el.getBoundingClientRect().height - parseFloat(getComputedStyle(el).borderTopWidth))) <= 1 };
     });
     await expect.poll(bar).toEqual({ w: '3px', left: '0px', full: true, color: true, tall: true });
   });
 });
 
 test.describe('scene backdrop', () => {
+  test('phones show no picture and never request one; it appears from 768 px', async ({ page }) => {
+    const art: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/art/') && !r.serviceWorker()) art.push(r.url()); });
+    await page.setViewportSize({ width: 375, height: 640 });
+    await openScene(page, 'd01s1');
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+    expect(art).toEqual([]);
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.locator('.scene-head .backdrop img')).toHaveCount(1);
+  });
+
   test('a mapped scene shows a decorative, lazy, aria-hidden picture; an unmapped one shows none', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await openScene(page, 'd01s1');
     const img = page.locator('.scene-head .backdrop img');
     await expect(img).toHaveCount(1);
@@ -95,6 +140,7 @@ test.describe('scene backdrop', () => {
   });
 
   test('"Hide pictures" in Settings removes it at once and is remembered', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await openScene(page, 'd01s1');
     await expect(page.locator('.backdrop img')).toHaveCount(1);
     await page.getByRole('button', { name: 'Settings' }).click();
@@ -111,6 +157,7 @@ test.describe('scene backdrop', () => {
   });
 
   test('Save-Data hides the picture without a setting', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
     await openScene(page, 'd01s1');
     await expect(page.locator('.backdrop')).toHaveCount(0);
