@@ -47,18 +47,19 @@
   --r-ctl:4px; --r-surf:10px; --r-full:999px;
   --gutter:16px; --col-gap:12px; --measure:640px;
   --fs-hero:1.625rem; --lh-hero:1.55;     /* hero Hindi line, Tiro 400 */
+  --fs-hero-name:1.625rem; --hero-hi-lines:2; --hero-ro-lines:2; --hero-en-lines:2; /* home title Hindi name; lines the hero slot reserves */
   --fs-hi:1.375rem; --lh-hi:1.55;         /* dialogue Hindi, Tiro 400 */
   --fs-title:1.5rem; --lh-title:1.25; --lh-title-hi:1.5;
   --fs-section:1.1875rem; --lh-section:1.3;
   --fs-roman:1.0625rem; --fs-roman-only:1.1875rem; --fs-en:1rem; --fs-body:1.0625rem;
   --fs-meta:.875rem;                      /* 14 px floor: nothing is smaller */
-  --bar-h:56px;
+  --bar-h:52px;
   /* what fixed chrome covers: the header only where it is sticky; the player height is measured by scene.js (0 when static) */
   --top-cover:0px; --player-h:0px;
 }
 @media (min-width:768px){:root{
   --gutter:24px; --col-gap:16px; --bar-h:64px;
-  --fs-hero:2.25rem; --lh-hero:1.5; --fs-hi:1.5rem; --lh-hi:1.6;
+  --fs-hero:2.25rem; --lh-hero:1.5; --fs-hi:1.5rem; --lh-hi:1.6; --fs-hero-name:1.875rem; --hero-hi-lines:1; --hero-ro-lines:1; --hero-en-lines:1;
   --fs-title:1.875rem; --lh-title:1.2; --fs-section:1.3125rem}}
 @media (min-width:768px) and (min-height:480px){:root{--top-cover:var(--bar-h)}}
 @media (min-width:1280px){:root{--gutter:32px; --col-gap:24px}}
@@ -114,7 +115,12 @@ button,input,select{font:inherit;color:inherit}
 .settings-btn{width:auto;min-width:44px;gap:6px;padding:0 10px;display:inline-flex;align-items:center;font-weight:600}
 .settings-label{font-size:.95rem}
 @media (max-width:560px){.settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
-.preview-chip{min-height:44px;padding:0 12px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background:var(--hartal-soft);color:var(--syahi);font-weight:600;font-size:var(--fs-meta);cursor:pointer;margin-left:auto}
+.preview-chip{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;min-width:44px;padding:0 var(--sp-2);margin-left:auto;border:0;border-radius:var(--r-ctl);
+  background:transparent;color:var(--syahi);font-weight:600;font-size:var(--fs-meta);cursor:pointer;
+  text-decoration:underline;text-decoration-color:var(--rekha-ui);text-decoration-thickness:1px;text-underline-offset:5px}
+.preview-chip::before{content:"";flex:none;width:7px;height:7px;background:var(--hingul)}
+.preview-chip:hover{background:var(--panna-active)}
+.preview-chip[aria-expanded="true"]{text-decoration-color:var(--hingul)}
 .preview-chip+.bar-nav{margin-left:var(--sp-2)}
 @media (max-width:420px){.bar-nav a{padding:0 10px}}
 /* 320 px (and 400% zoom): brand mark, Preview, Course, Words and Settings still fit on one row, each 44 px or more */
@@ -147,17 +153,57 @@ main.has-player{padding-bottom:calc(var(--player-h) + var(--sp-6))}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .link-btn{background:none;border:0;padding:10px 4px;min-height:44px;min-width:44px;color:var(--syahi-2);text-decoration:underline;cursor:pointer}
 
-/* home: the route */
-.home{display:grid;gap:var(--sp-5)}
-@media (min-width:960px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"intro start" "course side";align-items:start;column-gap:40px}
-  .home .intro{grid-area:intro}.home .start{grid-area:start}.home .course{grid-area:course}.home .side{grid-area:side}}
-.start{display:grid;gap:10px;justify-items:start;border-top:2px solid var(--syahi);padding-top:var(--sp-4)}
-.start h2{margin:0}
-.start .q{font-weight:600;margin-top:var(--sp-1)}
-.start .btn{margin-top:6px}
-.btn.big{min-height:52px;padding:0 26px;font-size:1.05rem}
-.seg.mini.choose{flex-wrap:wrap}
-.seg.mini.choose button{min-height:44px;padding:0 16px}
+/* home (plan 4.2, 3.3). First run: title, the hero line (the first line of Day 1 Scene 1), the learner choice and Start,
+   all on the first phone screen; the preview sentence, hint and intro directly under Start; then the course route.
+   Phones and 768-1279: one column, measure 640. 1280 and up: 12 columns, the hero in 7, the route in the last 5. */
+.home{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-3);max-width:var(--measure);align-items:start}
+.home>.course{margin-top:var(--sp-5)}
+.intro h1{display:grid;max-width:none}
+.intro h1 .hi-ui{font-size:var(--fs-hero-name);line-height:var(--lh-title-hi);color:var(--syahi)}
+.intro h1 .headline{font-size:var(--fs-body);line-height:1.4;font-weight:600;color:var(--syahi-2);max-width:30ch}
+/* the hero: hangs from its rekha like a dialogue row; the slot keeps its height whatever the font is doing */
+.hero{position:relative;margin:0;padding-top:var(--sp-2);display:grid;align-content:start;--c:var(--s1);
+  padding-bottom:var(--sp-3);border-bottom:1px solid var(--rekha);
+  min-height:calc(var(--sp-2) + 44px + var(--hero-hi-lines) * var(--fs-hero) * var(--lh-hero) + var(--hero-ro-lines) * var(--fs-roman) * 1.5
+    + var(--hero-en-lines) * var(--fs-en) * 1.5 + var(--sp-3) + 1px)}
+.hero .rekha{position:absolute;left:0;right:0;top:0;height:2px;background:var(--syahi)}
+.hero .spk{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-2);min-height:44px;min-width:0;font-size:var(--fs-meta);line-height:1.4}
+.hero .nm{font-weight:600;font-size:.9375rem;color:var(--c)}
+.hero .vn{margin-left:auto;color:var(--syahi-3);white-space:nowrap}
+.hero .fem{font-size:var(--fs-meta);line-height:1.4;color:var(--s3);border:1px solid currentColor;border-radius:var(--r-ctl);padding:0 8px;font-weight:600}
+.hero .t-hi{font:400 var(--fs-hero)/var(--lh-hero) var(--f-hi);color:var(--syahi);overflow-wrap:anywhere;text-wrap:balance}
+.hero .t-ro{font-size:var(--fs-roman);line-height:1.5;color:var(--syahi);overflow-wrap:anywhere;text-wrap:balance}
+body[data-script="roman"] .hero .t-ro{font-size:var(--fs-roman-only)}
+.hero .t-en{font-size:var(--fs-en);line-height:1.5;color:var(--syahi-2);overflow-wrap:anywhere}
+body[data-english="false"] .hero .t-en{display:none}
+.start{display:grid;gap:var(--sp-3);justify-items:start;min-width:0}
+.start.back{gap:var(--sp-2);border-top:2px solid var(--syahi);padding-top:var(--sp-3)}
+.start.back h2{margin:0}
+.resume-day{color:var(--syahi-2)}
+.resume-scene{display:grid}
+.resume-scene .t-hi{font:400 var(--fs-hi)/var(--lh-hi) var(--f-hi)}
+.resume-scene .t-en{font-weight:600}
+.start .go{margin-top:var(--sp-1)}
+.choose-row{display:grid;gap:var(--sp-1)}
+.start .q{font-size:var(--fs-meta);line-height:20px;font-weight:600;color:var(--syahi-2)}
+.btn.big{min-height:56px;padding:0 28px 0 22px;font-size:1.0625rem}
+.btn .glyph{width:18px;height:18px;fill:currentColor;stroke:none}
+.after{display:grid;gap:var(--sp-2);padding-top:var(--sp-1)}
+.after .hint{font-size:var(--fs-meta);line-height:1.45}
+.preview-note{position:relative;padding-left:var(--sp-4);font-size:var(--fs-meta);line-height:1.45;color:var(--syahi-2)}
+.preview-note::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;background:var(--hingul)}
+.preview-note b{color:var(--syahi)}
+.lede{color:var(--syahi-2);max-width:60ch;margin-top:var(--sp-2)}
+/* How it works and the AI-voice note on home: ruled sections, not boxes */
+.home .side{gap:0}
+.home .side .panel{background:none;border:0;border-radius:0;border-top:1px solid var(--rekha);padding:var(--sp-4) 0}
+.home .side .panel h2{font-size:1.0625rem}
+@media (min-width:768px){.intro h1 .headline{max-width:none;font-size:1.1875rem}}
+@media (min-width:1280px){
+  .home{max-width:none;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(5,auto) 1fr;column-gap:var(--col-gap);row-gap:var(--sp-4)}
+  .home>*{grid-column:1 / span 7}
+  .home>.course{grid-column:8 / -1;grid-row:1 / -1;margin-top:0;padding-left:var(--sp-5);border-left:1px solid var(--rekha)}
+}
 .find{display:grid;gap:6px;margin:0 0 var(--sp-2);max-width:520px}
 .find label{font-weight:600}
 .find-row{display:flex;gap:var(--sp-2)}
@@ -174,9 +220,6 @@ main.has-player{padding-bottom:calc(var(--player-h) + var(--sp-6))}
 .know-btn{min-height:44px;padding:0 14px;border-radius:var(--r-ctl);border:1.5px solid var(--rekha-ui);background:var(--kaagaz);font-weight:600;cursor:pointer}
 .know-btn[aria-pressed="true"]{background:var(--neel);border-color:var(--neel);color:var(--on-action)}
 .day-done{font-weight:600;color:var(--ok)}
-.intro h1{font-size:var(--fs-title);line-height:var(--lh-title);letter-spacing:0;max-width:22ch}
-.intro h1 [lang="hi"]{display:block;font-weight:400;color:var(--neel);font-size:1.2em;line-height:var(--lh-title-hi);margin-bottom:var(--sp-1)}
-.intro p{color:var(--syahi-2);max-width:60ch;margin-top:var(--sp-3)}
 .route{list-style:none;margin:20px 0 0;padding:0;position:relative}
 .route::before{content:"";position:absolute;left:24px;top:24px;bottom:24px;width:2px;background:var(--rekha-ui)}
 .stop{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr);gap:14px;padding:6px 0}
@@ -192,7 +235,6 @@ main.has-player{padding-bottom:calc(var(--player-h) + var(--sp-6))}
 .meter{display:block;height:4px;background:var(--rekha);margin-top:var(--sp-2);max-width:240px;overflow:hidden}
 .meter>i{display:block;height:100%;background:var(--neel);width:var(--v,0%)}
 .side{display:grid;gap:var(--sp-4)}
-@media (min-width:960px){.side{position:sticky;top:calc(var(--bar-h) + 24px)}}
 .panel{background:var(--panna);border:1px solid var(--rekha);border-radius:var(--r-surf);padding:20px}
 .panel h2{margin-bottom:var(--sp-2)}
 .panel p{color:var(--syahi-2)}
@@ -229,7 +271,9 @@ main.has-player{padding-bottom:calc(var(--player-h) + var(--sp-6))}
 @media (min-width:1000px){.scene{grid-template-columns:minmax(0,1fr) 300px;align-items:start}}
 .scene-head .t-hi{font:400 var(--fs-hi)/var(--lh-title-hi) var(--f-hi);color:var(--neel);margin-bottom:var(--sp-1)}
 .situation{color:var(--syahi-2);margin-top:var(--sp-2);max-width:65ch}
-.modes{display:inline-flex;gap:var(--sp-1);padding:var(--sp-1);border:1.5px solid var(--rekha-ui);border-radius:var(--r-full);margin-top:var(--sp-4)}
+/* scene header tools: practice mode, then the script choice (moved here from the first-run form, plan 4.2) */
+.head-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-4);margin-top:var(--sp-4)}
+.modes{display:inline-flex;gap:var(--sp-1);padding:var(--sp-1);border:1.5px solid var(--rekha-ui);border-radius:var(--r-full)}
 .modes button{min-height:44px;padding:0 var(--sp-4);border:0;background:transparent;border-radius:var(--r-full);cursor:pointer;font-weight:600;color:var(--syahi-2)}
 .modes button[aria-pressed="true"]{background:var(--neel);color:var(--on-action)}
 .modes .hi-ui{margin-right:var(--sp-1)}
@@ -407,12 +451,11 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 @media (max-width:420px){.brand-text{display:none}}
 @media (max-width:640px){
   main{padding-top:var(--sp-4)}
-  .intro p{margin-top:var(--sp-2)}
   .banner{padding:6px var(--gutter);font-size:.9375rem}
   .banner p{flex-basis:200px}
   .words-tools select{flex:1 1 40%;min-width:0}
   .situation{font-size:.98rem}
-  .modes{margin-top:var(--sp-3)}
+  .head-tools{margin-top:var(--sp-3)}
   .cast{flex-wrap:nowrap;overflow-x:auto;gap:0 var(--sp-4);margin-top:var(--sp-3)}
   .who{flex:none}
   .ln{padding:0 var(--sp-3) var(--sp-3)}
@@ -444,6 +487,18 @@ body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:var(--fs-roman-onl
 .seg.mini{display:inline-flex;gap:var(--sp-1)}
 .seg.mini button{min-height:44px;padding:0 12px;border-radius:var(--r-full);border:1.5px solid var(--rekha-ui);background:var(--kaagaz);cursor:pointer;font-weight:600}
 .seg.mini button[aria-pressed="true"]{background:var(--neel);color:var(--on-action);border-color:var(--neel)}
+/* one ruled pill with the chosen segment in Neel, like the practice-mode switch: the learner choice and the script choice */
+.seg.mini.choose{gap:var(--sp-1);padding:var(--sp-1);border:1.5px solid var(--rekha-ui);border-radius:var(--r-full)}
+.seg.mini.choose button{min-width:104px;border-color:transparent;background:transparent;color:var(--syahi-2);padding:0 var(--sp-4)}
+.seg.mini.choose button[aria-pressed="true"]{background:var(--neel);border-color:var(--neel);color:var(--on-action)}
+/* the script choice is a display preference, quieter than the practice mode: a labelled tab pair, the chosen one underlined in Neel */
+.script-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-2)}
+.script-q{font-size:var(--fs-meta);line-height:1.4;color:var(--syahi-3)}
+.seg.mini.script{gap:var(--sp-1)}
+.seg.mini.script button{min-height:44px;padding:0 var(--sp-2);border:0;border-radius:var(--r-ctl) var(--r-ctl) 0 0;background:transparent;
+  color:var(--syahi-2);font-size:.9375rem;box-shadow:inset 0 -1px 0 var(--rekha-ui)}
+.seg.mini.script button:hover{background:var(--panna-active)}
+.seg.mini.script button[aria-pressed="true"]{background:transparent;color:var(--syahi);box-shadow:inset 0 -3px 0 var(--neel)}
 .seg.mini button[data-st="OK"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-action)}
 .seg.mini button[data-st="FIX"][aria-pressed="true"]{background:var(--hartal-soft);border-color:var(--syahi);color:var(--syahi);box-shadow:inset 0 0 0 1px var(--syahi)}
 

@@ -13,8 +13,9 @@ test.describe('course', () => {
   test('home shows all 20 days and the preview notice', async ({ page }) => {
     await page.goto('./');
     await expect(page.locator('.route .stop')).toHaveCount(20);
-    await expect(page.locator('#preview-banner')).toBeVisible();
-    await expect(page.locator('#preview-banner')).toContainText('AI-generated');
+    // Slice 5 (plan 4.2): on home the full preview sentence sits under the Start button instead of the top banner
+    await expect(page.locator('.home .preview-note')).toBeVisible();
+    await expect(page.locator('.home .preview-note')).toContainText('AI-generated');
   });
 
   test('loads nothing from third-party hosts', async ({ page }) => {
@@ -238,9 +239,10 @@ test.describe('practice', () => {
     await page.goto('./');
     const start = page.getByRole('region', { name: 'Before you start' });
     await start.getByRole('button', { name: 'A woman' }).click();
-    await start.getByRole('button', { name: 'Roman letters only' }).click();
     await start.getByRole('link', { name: 'Start day 1' }).click();
     await expect(page.locator('.lines .ln').first()).toBeVisible();
+    // Slice 5 (plan 4.2): the script question moved from the first-run form to the scene header
+    await page.getByRole('group', { name: 'Show the Hindi as' }).getByRole('button', { name: 'Roman only' }).click();
     await expect(page.locator('.ln .t-hi').first()).toBeHidden();
   });
 

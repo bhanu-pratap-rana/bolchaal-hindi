@@ -5,7 +5,7 @@ import { buildQuestions } from './check.js';
 import { Recorder, micErrorMessage, recordSupported } from './record.js';
 import { mark, marks, reviewOn, reviewer, setReviewer } from './review.js';
 import { markScene, onSettings, picturesHidden, progress, setLastPlace, setSetting, settings, words } from './state.js';
-import { announce, h, markEl, roleColors, roleMarks, toast } from './util.js';
+import { aiVoice, announce, h, markEl, roleColors, roleMarks, speakerName, toast } from './util.js';
 import { loadFailed, loading, notFound, playWord } from './views.js';
 import { openGloss } from './gloss.js';
 import { currentRoute } from './route.js';
@@ -70,6 +70,7 @@ class SceneView {
     this.offSettings = onSettings((k) => {
       if (k === 'variant') this.loadAudio(true);
       if (['variant', 'listenFirst'].includes(k)) this.renderBody();
+      if (k === 'script') this.paintScript();
       if (k === 'speed') this.player.setRate(settings.speed);
       if (k === 'hidePictures' || k === 'theme') this.paintBackdrop();
     });
@@ -77,11 +78,10 @@ class SceneView {
 
   get v() { return settings.variant; }
   get variant() { return this.scene.variants[this.v] || this.scene.variants.m; }
-  roleName(r) { const x = this.lesson.roles[r]; return x.learner ? `You (${x.en})` : x.en; }
+  roleName(r) { return speakerName(this.lesson.roles[r]); }
   voiceLabel(r) {
     const slot = this.lesson.roles[r].voice[this.v];
-    const vc = this.course.voices[slot];
-    return vc ? `${vc.label}, AI voice` : 'AI voice';
+    return aiVoice(this.course.voices[slot]?.label);
   }
 
   build() {
@@ -100,6 +100,9 @@ class SceneView {
       onclick: () => this.setMode(m) },
     h('span.hi-ui', { lang: 'hi', 'data-hi-only': '' }, { listen: 'सुनें', speak: 'बोलें', check: 'जाँचें' }[m]),
     { listen: 'Listen', speak: 'Speak', check: 'Check' }[m]));
+    // The script question from the old first-run form lives here now (plan 4.2), with the two existing options; Settings keeps all three
+    this.scriptBtns = [['both', 'Hindi + Roman'], ['roman', 'Roman only']].map(([value, label]) => h('button', { type: 'button',
+      'data-script': value, 'aria-pressed': String(settings.script === value), onclick: () => setSetting('script', value) }, label));
     this.body = h('div.scene-body');
     this.aside = h('aside.aside', { 'aria-label': 'About this scene' });
     const prev = lesson.scenes[this.idx - 1], next = lesson.scenes[this.idx + 1];
@@ -115,7 +118,10 @@ class SceneView {
             h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
             h('h1', { tabindex: '-1', id: 'scene-title' }, scene.title_en),
             scene.situation ? h('p.situation', {}, scene.situation) : null,
-            h('div.modes', { role: 'group', 'aria-label': 'Practice mode' }, this.modeBtns),
+            h('div.head-tools', {},
+              h('div.modes', { role: 'group', 'aria-label': 'Practice mode' }, this.modeBtns),
+              h('div.script-row', {}, h('span.script-q#script-q', {}, 'Show the Hindi as'),
+                h('div.seg.mini.script', { role: 'group', 'aria-labelledby': 'script-q' }, this.scriptBtns))),
             cast),
           h('div', { style: { marginTop: '20px' } }, this.body),
           h('nav.day-actions', { 'aria-label': 'Other scenes', style: { marginTop: '24px' } },
@@ -191,6 +197,20 @@ class SceneView {
   topCover() {
     const bar = document.querySelector('.bar');
     return bar && getComputedStyle(bar).position === 'sticky' ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  }
+
+  /** Script changed (scene header or Settings): the CSS shows or hides each line; the rekha moves to the Roman line in
+      Roman-only. Done in place, so playback, a Speak turn and the heard state are kept. */
+  paintScript() {
+    for (const b of this.scriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === settings.script));
+    for (const el of this.lineEls || []) {
+      const ro = el.querySelector('.t-ro');
+      const has = ro?.querySelector(':scope > .rekha');
+      if (settings.script === 'roman' && ro && !has) ro.prepend(h('span.rekha', { 'aria-hidden': 'true' }));
+      if (settings.script !== 'roman') has?.remove();
+    }
+    this.player.tick();
+    this.paintNow();
   }
 
   paintSegs() {

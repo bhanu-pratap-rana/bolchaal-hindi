@@ -20,3 +20,17 @@ One announcement is composed from existing pieces, listed here so the owner can 
 ## Slice 4 (the rekha passes the turn, plan step 18 and section 7)
 
 No new UI strings and no new announcements. The handoff is visual only (CSS transitions on `data-active` / `data-heard`); the player's now-speaking line reuses the Slice 3 strings.
+
+## Slice 5 (home hero and first run, plan steps 20-21, section 4)
+
+No new UI strings and no `[placeholder]`. The hero line itself is lesson text, read from `content/lessons/<first day>.json` at build time into `course.json` (`hero`), never copied into markup. Existing strings were moved or reused as follows, so the owner can check each placement:
+
+| Existing string | Was | Now | Owner action |
+| --- | --- | --- | --- |
+| "Before you start" | visible heading of the first-run form | visually hidden heading that still names the region (the plan's first-screen budget has no row for it) | Confirm, or approve a visible label. |
+| "I am learning as", "A man", "A woman" | first-run form | first-run row above "Start day 1", unchanged | None. |
+| "Show the Hindi as" | first-run form question | visible label of the script choice in the scene header | Confirm. |
+| "Hindi + Roman", "Roman only" | Settings options | the scene header's two script options (Settings keeps all three). The first-run form's longer "Hindi script + Roman" / "Roman letters only" no longer appear: they do not fit a 375 px header row | Confirm the shorter pair. |
+| "Hindi verbs change with the speaker, so your lines change too." + "You can change these any time in Settings." | two hint lines in the form | one paragraph directly under "Start day 1" | None. |
+| "Preview. Lessons drafted with AI help, …" | top banner on every route | on home: directly under "Start day 1" (the banner opens there only from the header "Preview" control); other routes unchanged | Confirm. |
+| "<voice>, AI voice", "You (<role>)", "woman's form" | scene cast strip and line rows | also in the home hero's speaker row | None. |

@@ -1,16 +1,17 @@
 // Boot, hash router and settings sheet.
 import { loadCourse, loadLesson } from './data.js';
 import { applySettings, settings, setSetting } from './state.js';
-import { renderDay, renderHome, renderWords, notFound } from './views.js';
+import { previewNotice, renderDay, renderHome, renderWords, notFound } from './views.js';
 import { leaveScene, renderScene } from './scene.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
 import { $, $$, h, store, toast, transition } from './util.js';
-import { currentRoute, nextRoute } from './route.js';
+import { currentRoute, nextRoute, takeLanding } from './route.js';
 
 const main = document.getElementById('main');
 let course;
+let syncPreview = () => {};
 
 async function route() {
   const hash = location.hash;
@@ -33,18 +34,33 @@ async function route() {
   }
   const render = async () => {
     if (parts[0] !== 'scene') leaveScene();
+    syncPreview(!parts.length);
     if (!parts.length) { nav('home'); renderHome(main, course); document.title = 'Bolchaal Hindi: spoken Hindi for travellers'; }
     else if (parts[0] === 'day' && parts[1]) { nav('home'); await renderDay(main, course, parts[1]); document.title = `Day ${parseInt(parts[1].slice(1), 10) || ''}: Bolchaal Hindi`; }
     else if (parts[0] === 'scene' && parts[1]) { nav('home'); await renderScene(main, course, parts[1]); document.title = `${$('#scene-title')?.textContent || 'Scene'}: Bolchaal Hindi`; }
     else if (parts[0] === 'words') { nav('words'); await renderWords(main, course, parts[1]); document.title = 'Words: Bolchaal Hindi'; }
     else notFound(main);
   };
+  const land = takeLanding();
   await transition(render);
   if (my !== currentRoute()) return;
   window.scrollTo(0, 0);
   const t = main.querySelector('h1') || main;
   if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+  // "Start day 1" lands play-ready: Play takes focus as soon as the audio can play (prefetched on home, so usually at once)
+  const play = land === 'play' && parts[0] === 'scene' ? main.querySelector('.play') : null;
+  if (play && !play.disabled) { play.focus({ preventScroll: true }); return; }
   t.focus({ preventScroll: true });
+  if (play) whenEnabled(play).then(() => { if (my === currentRoute() && document.activeElement === t) play.focus({ preventScroll: true }); });
+}
+
+function whenEnabled(btn, wait = 8000) {
+  return new Promise((done) => {
+    const mo = new MutationObserver(() => { if (!btn.disabled) finish(); });
+    const timer = setTimeout(finish, wait);
+    function finish() { mo.disconnect(); clearTimeout(timer); done(); }
+    mo.observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+  });
 }
 
 function initSettings() {
@@ -76,15 +92,18 @@ function initSettings() {
 function banners() {
   if (course.preview) {
     const b = $('#preview-banner');
+    let opened = false; // opened with the Preview control during this visit
+    const show = (on) => { b.hidden = !on; chip.setAttribute('aria-expanded', String(on)); };
     const chip = h('button.preview-chip', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'preview-banner', onclick: () => {
-      b.hidden = !b.hidden; chip.setAttribute('aria-expanded', String(!b.hidden)); store.set('previewSeen', b.hidden);
+      opened = b.hidden; show(opened); store.set('previewSeen', !opened);
     } }, 'Preview');
     $('#top .bar-nav').before(chip);
     b.replaceChildren(
-      h('p', {}, h('b', {}, 'Preview. '), 'Lessons drafted with AI help, still being checked by a Hindi teacher. Voices are AI-generated.'),
-      h('button.link-btn', { type: 'button', onclick: () => { b.hidden = true; chip.setAttribute('aria-expanded', 'false'); store.set('previewSeen', true); } }, 'Got it'));
-    b.hidden = !!store.get('previewSeen', false);
-    chip.setAttribute('aria-expanded', String(!b.hidden));
+      h('p', {}, previewNotice()),
+      h('button.link-btn', { type: 'button', onclick: () => { opened = false; show(false); store.set('previewSeen', true); } }, 'Got it'));
+    // Home carries the full notice under the Start button (plan 4.2), so there the top banner opens only on request;
+    // on every other route it shows until "Got it", as before.
+    syncPreview = (home) => show(opened || (!home && !store.get('previewSeen', false)));
   }
   if (reviewOn()) {
     const b = $('#review-banner');
