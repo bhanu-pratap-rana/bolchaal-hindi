@@ -5,12 +5,13 @@ import { buildQuestions } from './check.js';
 import { Recorder, micErrorMessage, recordSupported } from './record.js';
 import { mark, marks, reviewOn, reviewer, setReviewer } from './review.js';
 import { markScene, onSettings, picturesHidden, progress, setLastPlace, setSetting, settings, words } from './state.js';
-import { aiVoice, announce, h, markEl, roleColors, roleMarks, speakerName, toast } from './util.js';
+import { aiVoice, announce, h, roleColors, roleMarks, speakerName, toast } from './util.js';
 import { loadFailed, loading, notFound, playWord } from './views.js';
 import { openGloss } from './gloss.js';
 import { currentRoute } from './route.js';
 import { openReport } from './report.js';
 import { PlayerBar, svg } from './scene-player-ui.js';
+import { castStrip, lineRow, linkWords, setHidden } from './scene-lines.js';
 
 const SPEEDS = [0.6, 0.8, 1, 1.2];
 
@@ -88,14 +89,9 @@ class SceneView {
     const { lesson, scene } = this;
     const sceneRoles = [...new Set(scene.lines.map((l) => l.role))];
     sceneRoles.sort((a) => (a === this.learner ? -1 : 1));
-    this.castEls = {};
-    const cast = h('ul.cast', { 'aria-label': 'Who speaks in this scene', tabindex: '0' }, sceneRoles.map((r) => {
-      const el = h('li.who', { class: r === this.learner ? 'who you' : 'who', style: { '--c': this.colors[r] } },
-        markEl(this.marks[r], r === this.learner),
-        h('span.nm', {}, this.roleName(r)), h('span.vn', {}, this.voiceLabel(r)));
-      this.castEls[r] = el;
-      return el;
-    }));
+    const { el: cast, items } = castStrip(sceneRoles, { learner: this.learner, colors: this.colors, marks: this.marks,
+      name: (r) => this.roleName(r), voice: (r) => this.voiceLabel(r) });
+    this.castEls = items;
     this.modeBtns = ['listen', 'speak', 'check'].map((m) => h('button', { type: 'button', 'data-mode': m, 'aria-pressed': String(this.mode === m),
       onclick: () => this.setMode(m) },
     h('span.hi-ui', { lang: 'hi', 'data-hi-only': '' }, { listen: 'सुनें', speak: 'बोलें', check: 'जाँचें' }[m]),
@@ -330,12 +326,7 @@ class SceneView {
     for (const [r, el] of Object.entries(this.castEls)) el.dataset.speaking = String(!!ln && r === ln.role && this.player.playing);
   }
 
-  /** kind 'first' hides everything (listen first); 'turn' hides Hindi and Roman but keeps the English cue */
-  setHidden(el, hidden, kind = 'first') {
-    el.dataset.hidden = hidden ? kind : 'false';
-    for (const t of el.querySelectorAll(kind === 'turn' ? '.t-hi, .t-ro' : '.t-hi, .t-ro, .t-en')) t.toggleAttribute('aria-hidden', hidden);
-    if (!hidden) for (const t of el.querySelectorAll('[aria-hidden]:is(.t-hi, .t-ro, .t-en)')) t.removeAttribute('aria-hidden');
-  }
+  setHidden(el, hidden, kind) { setHidden(el, hidden, kind); }
 
   togglePlay() {
     const p = this.player;
@@ -378,47 +369,13 @@ class SceneView {
     const spoken = this.scene.spoken?.[`${i}:${this.v}`];
     const report = `${this.course.report_url}?title=${encodeURIComponent(`Problem in ${this.scene.id} line ${i + 1}`)}&body=${encodeURIComponent(
       `Scene: ${this.scene.id} (${this.scene.title_en})\nLine: ${i + 1}\nLearner: ${this.v === 'f' ? 'woman' : 'man'}\nHindi: ${t.hi}\nRoman: ${t.roman}\nEnglish: ${t.en}\n\nWhat's wrong (text, translation, or how the voice says it):\n`)}`;
-    const li = h('li.ln', { style: { '--c': this.colors[ln.role] }, 'data-you': String(you), 'data-i': String(i),
-      'data-hidden': 'false' },
-    h('div.spk', {},
-      h('div.who-l', {}, markEl(this.marks[ln.role], you), h('span.nm', {}, h('b', {}, this.roleName(ln.role)), h('span.dot', { 'aria-hidden': 'true' }, ' · '),
-        h('span.role', { lang: 'hi', 'data-hi-only': '' }, role.hi), t.fem ? h('span.fem', {}, 'woman\'s form') : null)),
-      h('div.tools', {},
-        h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: () => this.replay(i) }, svg('replay')),
-        h('button.icon-btn', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`,
-          onclick: () => openReport({ scene: this.scene, i, t, v: this.v, githubUrl: report }) }, svg('flag')))),
-    h('div.txt', {},
-      h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, h('span.rekha', { 'aria-hidden': 'true' }), this.linkWords(t.hi.replace(/(\d)।/g, '$1 ।'))),
-      h('p.t-ro', { 'data-ro-only': '' }, t.roman),
-      h('p.t-en', {}, t.en),
-      this.review && spoken ? h('p.spoken', {}, `The voice was given: ${spoken}`) : null),
-    review ? this.reviewBox(i, review) : null);
-    if (settings.script === 'roman') li.querySelector('.t-ro').prepend(h('span.rekha', { 'aria-hidden': 'true' }));
+    const li = lineRow({ i, t, you, role, color: this.colors[ln.role], mark: this.marks[ln.role], name: this.roleName(ln.role),
+      roman: settings.script === 'roman', words: (text) => linkWords(text, this.vocab, openGloss),
+      onReplay: () => this.replay(i), onReport: () => openReport({ scene: this.scene, i, t, v: this.v, githubUrl: report }),
+      extra: [this.review && spoken ? h('p.spoken', {}, `The voice was given: ${spoken}`) : null] });
+    if (review) li.append(this.reviewBox(i, review));
     if (hideTurn) this.setHidden(li, true, 'turn'); else if (hideFirst) this.setHidden(li, true, 'first');
     return li;
-  }
-
-  linkWords(text) {
-    const out = [];
-    let rest = text;
-    const isLetter = (ch) => !!ch && /[ऀ-ॣ०-ॿ]/.test(ch);
-    while (rest) {
-      let best = null;
-      for (const w of this.vocab) {
-        let from = 0, at;
-        while ((at = rest.indexOf(w.hi, from)) >= 0) {
-          if (!isLetter(rest[at - 1]) && !isLetter(rest[at + w.hi.length])) break;
-          from = at + 1;
-        }
-        if (at >= 0 && (!best || at < best.at)) best = { at, w };
-      }
-      if (!best) { out.push(rest); break; }
-      if (best.at) out.push(rest.slice(0, best.at));
-      const w = best.w;
-      out.push(h('button.w', { type: 'button', lang: 'hi', 'aria-label': `${w.hi}: ${w.en}`, onclick: () => openGloss(w) }, w.hi));
-      rest = rest.slice(best.at + w.hi.length);
-    }
-    return out;
   }
 
   reviewBox(i, all) {

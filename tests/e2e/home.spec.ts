@@ -113,6 +113,34 @@ test.describe('first run', () => {
     expect(seen.filter((p) => p.includes('/media/')).length).toBe(2);
   });
 
+  // Plan step 12: the scene page's script is imported on a scene route only. The service worker is blocked so that its
+  // own precache requests do not count as the page asking for these files.
+  test.describe('lazy scene script', () => {
+    test.use({ serviceWorkers: 'block' });
+    test('home never loads the scene modules; opening a scene does', async ({ page }) => {
+      const js: string[] = [];
+      page.on('request', (r) => { const m = /\/js\/([\w-]+\.js)$/.exec(new URL(r.url()).pathname); if (m) js.push(m[1]); });
+      await firstRun(page);
+      await page.waitForTimeout(800); // past the idle prefetch
+      const sceneOnly = ['scene.js', 'scene-lines.js', 'scene-player-ui.js', 'player.js', 'check.js', 'record.js', 'report.js'];
+      expect(js.filter((f) => sceneOnly.includes(f))).toEqual([]);
+      expect(new Set(js).size, 'each module is requested once').toBe(js.length);
+      await page.getByRole('link', { name: 'Start day 1' }).click();
+      await expect(page.locator('.lines .ln').first()).toBeVisible();
+      expect(js.filter((f) => sceneOnly.includes(f)).sort()).toEqual([...sceneOnly].sort());
+    });
+
+    test('a scene script that fails to load shows the error with Try again, which recovers', async ({ page }) => {
+      let fail = true;
+      await page.route('**/js/scene-lines.js', (r) => (fail ? r.abort() : r.continue()));
+      await page.goto('./#/scene/d07s1');
+      await expect(page.getByRole('alert')).toContainText('didn\'t load');
+      fail = false;
+      await page.getByRole('button', { name: 'Try again' }).click();
+      await expect(page.locator('.lines .ln').first()).toBeVisible();
+    });
+  });
+
   test('Save-Data skips the prefetch', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
     const seen: string[] = [];

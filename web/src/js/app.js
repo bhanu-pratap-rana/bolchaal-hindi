@@ -1,8 +1,7 @@
 // Boot, hash router and settings sheet.
 import { loadCourse, loadLesson } from './data.js';
 import { applySettings, settings, setSetting } from './state.js';
-import { previewNotice, renderDay, renderHome, renderWords, notFound } from './views.js';
-import { leaveScene, renderScene } from './scene.js';
+import { loadFailed, previewNotice, renderDay, renderHome, renderWords, notFound } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
@@ -12,6 +11,12 @@ import { currentRoute, nextRoute, takeLanding } from './route.js';
 const main = document.getElementById('main');
 let course;
 let syncPreview = () => {};
+
+// The scene page (scene.js with the player, Speak, Check, recording and report) is imported only on a scene route
+// (plan step 12), so home parses about half the script. The service worker precaches it for later visits.
+let sceneMod = null;
+const loadSceneModule = () => import('./scene.js').then((m) => (sceneMod = m));
+const leaveScene = () => sceneMod?.leaveScene();
 
 async function route() {
   const hash = location.hash;
@@ -25,10 +30,12 @@ async function route() {
   // Fetch the lesson first, outside the view transition, so the animation only wraps a quick DOM swap
   // and a slow network can't hold up the next navigation.
   const lessonId = parts[0] === 'day' ? parts[1] : parts[0] === 'scene' ? parts[1]?.replace(/s\d+$/, '') : null;
+  let sceneView = null;
   if (lessonId) {
     if (parts[0] === 'scene') leaveScene();
     main.setAttribute('aria-busy', 'true');
-    await loadLesson(lessonId).catch(() => {});
+    [, sceneView] = await Promise.all([loadLesson(lessonId).catch(() => {}),
+      parts[0] === 'scene' ? loadSceneModule().catch(() => null) : null]);
     main.removeAttribute('aria-busy');
     if (my !== currentRoute()) return;
   }
@@ -37,7 +44,9 @@ async function route() {
     syncPreview(!parts.length);
     if (!parts.length) { nav('home'); renderHome(main, course); document.title = 'Bolchaal Hindi: spoken Hindi for travellers'; }
     else if (parts[0] === 'day' && parts[1]) { nav('home'); await renderDay(main, course, parts[1]); document.title = `Day ${parseInt(parts[1].slice(1), 10) || ''}: Bolchaal Hindi`; }
-    else if (parts[0] === 'scene' && parts[1]) { nav('home'); await renderScene(main, course, parts[1]); document.title = `${$('#scene-title')?.textContent || 'Scene'}: Bolchaal Hindi`; }
+    // a browser remembers a failed module import for the life of the page, so only a reload can fetch it again
+    else if (parts[0] === 'scene' && parts[1] && !sceneView) { nav('home'); loadFailed(main, () => location.reload()); }
+    else if (parts[0] === 'scene' && parts[1]) { nav('home'); await sceneView.renderScene(main, course, parts[1]); document.title = `${$('#scene-title')?.textContent || 'Scene'}: Bolchaal Hindi`; }
     else if (parts[0] === 'words') { nav('words'); await renderWords(main, course, parts[1]); document.title = 'Words: Bolchaal Hindi'; }
     else notFound(main);
   };
