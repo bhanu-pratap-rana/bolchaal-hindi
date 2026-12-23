@@ -1,5 +1,6 @@
 // Service worker. The build replaces __VERSION__ and __SHELL__.
-// - App shell: precached per version (bypassing the HTTP cache), served cache-first.
+// - App shell: precached per version (bypassing the HTTP cache), served cache-first. Fonts are the exception: the page has just
+//   fetched them, so they come from the HTTP cache instead of a second download. A changed font needs a new file name.
 // - Lesson JSON and course.json: network first, so a redeploy is picked up at once; cached copy when offline.
 // - Audio: from any cache (offline day packs) first, else network. File names carry a content hash, so they never go stale.
 // Old shell and runtime caches are deleted when a new version activates.
@@ -10,7 +11,7 @@ const SHELL_FILES = __SHELL__;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL)
-    .then((c) => c.addAll(['./', ...SHELL_FILES].map((u) => new Request(u, { cache: 'reload' }))))
+    .then((c) => c.addAll(['./', ...SHELL_FILES].map((u) => new Request(u, { cache: u.endsWith('.woff2') ? 'default' : 'reload' }))))
     .then(() => self.skipWaiting()));
 });
 

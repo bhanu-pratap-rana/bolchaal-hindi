@@ -1,13 +1,11 @@
 /* Bolchaal Hindi. Signature: the Devanagari headline bar (shirorekha) fills along the top of the line being spoken.
    Everything else stays quiet. Tokens first; light and dark both meet 4.5:1 for text and 3:1 for non-text. */
-@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(../fonts/mukta-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
-@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(../fonts/mukta-devanagari-500-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+/* Five files (plan 3.2). Mukta Devanagari ships at 600 only; it is also declared as 400 (same file, one download) so that Hindi
+   typed into a field or set at the body weight never falls back to a system font. */
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(../fonts/mukta-devanagari-600-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 @font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(../fonts/mukta-devanagari-600-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
-@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(../fonts/mukta-devanagari-700-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 @font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(../fonts/mukta-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(../fonts/mukta-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(../fonts/mukta-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(../fonts/mukta-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Tiro Devanagari Hindi";font-weight:400;font-display:swap;src:url(../fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 @font-face{font-family:"Tiro Devanagari Hindi";font-weight:400;font-display:swap;src:url(../fonts/tiro-devanagari-hindi-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 
@@ -72,6 +70,7 @@ html{-webkit-text-size-adjust:100%;font-synthesis:none;
 body{margin:0;background:var(--kaagaz);color:var(--syahi);font:400 var(--fs-body)/1.55 var(--f-ui);min-height:100dvh;
   padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{line-height:1.3;margin:0;font-weight:600}
+b,strong{font-weight:600}
 h1{font-size:var(--fs-title);line-height:var(--lh-title)}
 h2{font-size:var(--fs-section);line-height:var(--lh-section)}
 p{margin:0}
@@ -234,7 +233,7 @@ body[data-english="false"] .hero .t-en{display:none}
 .stops{list-style:none;margin:0;padding:0 0 var(--sp-2);position:relative}
 .stops::before{content:"";position:absolute;left:10px;top:-24px;bottom:var(--sp-4);width:2px;background:var(--rekha-ui)}
 .stop{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--sp-3);padding:0}
-.stop-dot{position:relative;z-index:1;align-self:start;margin-top:22px;width:22px;height:22px;display:grid;place-items:center;font-weight:700;font-size:.8125rem;line-height:1;
+.stop-dot{position:relative;z-index:1;align-self:start;margin-top:22px;width:22px;height:22px;display:grid;place-items:center;font-weight:600;font-size:.875rem;line-height:1;
   background:var(--kaagaz);border:2px solid var(--rekha-ui);color:var(--on-action)}
 .stop[data-state="started"] .stop-dot{border-color:var(--neel);box-shadow:inset 0 0 0 3px var(--kaagaz),inset 0 0 0 12px var(--neel)}
 .stop[data-state="done"] .stop-dot{background:var(--neel);border-color:var(--neel)}
