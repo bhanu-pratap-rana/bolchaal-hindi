@@ -231,7 +231,7 @@ class SceneView {
     this.paintNow();
     this.paintSegs();
     for (const r of Object.keys(this.castEls)) this.castEls[r].querySelector('.vn').textContent = this.voiceLabel(r);
-    if (wasPlaying) this.player.audio.addEventListener('canplay', () => { if (this.mode === 'speak') this.continueSpeak(Math.max(0, this.player.index)); else this.player.play(); }, { once: true });
+    if (wasPlaying) this.player.addEventListener('ready', () => { if (this.mode === 'speak') this.continueSpeak(Math.max(0, this.player.index)); else this.player.play(); }, { once: true });
   }
 
   bind() {
