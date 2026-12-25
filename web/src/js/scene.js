@@ -141,6 +141,7 @@ class SceneView {
     };
     this.wideMq.addEventListener('change', this.onWide);
     this.onWide();
+    this.cover();
     this.renderBody();
     this.renderAside();
   }
@@ -168,11 +169,16 @@ class SceneView {
     this.playerEl = this.bar.el;
     // html scroll-padding-bottom and the height of the sheets follow what the fixed dock really covers (0 when it is in the page)
     const root = document.documentElement;
-    const cover = () => root.style.setProperty('--player-h', `${Math.round(this.coverHeight())}px`);
+    const cover = () => {
+      root.style.setProperty('--player-h', `${Math.round(this.coverHeight())}px`);
+      root.style.setProperty('--above', `${Math.round(this.main.getBoundingClientRect().top + scrollY)}px`); // an open notice above the scene takes room from it
+    };
+    this.cover = cover;
     this.coverObs = new ResizeObserver(cover);
     this.coverObs.observe(this.dock);
+    for (const b of document.querySelectorAll('body > .banner')) this.coverObs.observe(b);
     addEventListener('resize', cover);
-    this.offCover = () => { this.coverObs.disconnect(); removeEventListener('resize', cover); root.style.removeProperty('--player-h'); };
+    this.offCover = () => { this.coverObs.disconnect(); removeEventListener('resize', cover); root.style.removeProperty('--player-h'); root.style.removeProperty('--above'); };
     // Keyboard focus that lands under the fixed dock is scrolled clear (WCAG 2.4.11)
     this.onFocus = (e) => {
       const el = e.target;

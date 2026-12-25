@@ -59,9 +59,9 @@ export class Check {
     this.next = h('button.btn.hot', { type: 'button', hidden: true, onclick: () => { this.n++; if (this.n < this.total) this.ask(); else this.finish(); } }, this.n + 1 < this.total ? 'Next question' : 'See my score');
     this.hint = build ? h('button.btn', { type: 'button', onclick: () => this.help() }, 'Show the next word') : null;
     this.acts.replaceChildren(...[this.hint, this.next].filter(Boolean));
-    this.msg.textContent = build ? 'Tap the words in order, or throw them up to the line.' : 'Hear the line, then choose.';
+    this.msg.textContent = build ? 'Tap or throw the words up, in order.' : 'Hear the line, then choose.';
     this.dock(this.panel);
-    if (build) this.tray(q); else this.options(q);
+    if (build) this.tray(q); else { this.options(q); this.fit(); }
     this.card.querySelector('#q-title').focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -98,7 +98,7 @@ export class Check {
     this.at = 0;
     this.line.slot(0);
     const W = box.clientWidth, H = box.clientHeight;
-    this.world = world({ w: W, h: H, gravity: 2600, bounce: 0.22, friction: 0.55, onLift: (b, v) => this.place(b, v), onTap: (b) => this.place(b) });
+    this.world = world({ w: W, h: H, gravity: 2600, bounce: 0.22, friction: 0.55, lift: 480, onLift: (b, v) => this.place(b, v), onTap: (b) => this.place(b) });
     this.ro = new ResizeObserver(() => this.world?.resize(box.clientWidth, box.clientHeight));
     this.ro.observe(box);
     let x = 8, row = 0;
@@ -190,10 +190,8 @@ export class Check {
     this.after(reduced() ? 0 : 480, () => this.done && this.play(q.line));
   }
 
-
-  fit() {
-    fitInto(this.sheet, this.line);
-  }
+  /** Where the sheet has a limited height, the phrase takes the size that fits it */
+  fit() { fitInto(this.sheet, this.line); }
 
   finish() {
     this.clear();

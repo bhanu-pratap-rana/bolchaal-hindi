@@ -27,7 +27,7 @@ export class PlayerBar {
     this.now = h('div.now', { 'data-state': 'loading' }, this.nl, this.nt, this.timeEl);
     this.speedBtn = h('button.tool.speed', { type: 'button', onclick: onSpeed });
     this.repeatBtn = tool('.repeat', svg('repeat'), 'Repeat this line', onRepeat, { 'aria-pressed': 'false' });
-    this.enBtn = tool('.eng', h('b', { 'aria-hidden': 'true' }, 'EN'), 'Show English', onEnglish);
+    this.enBtn = tool('.eng', h('b', { 'aria-hidden': 'true' }, 'EN'), 'EN: show English', onEnglish);
     this.controls = h('div.controls', {},
       this.speedBtn, this.repeatBtn,
       tool('.prev', svg('prev'), 'Previous line', () => onStep(-1), { 'aria-keyshortcuts': 'J' }), this.playBtn,

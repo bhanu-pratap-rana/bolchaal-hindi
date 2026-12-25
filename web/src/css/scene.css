@@ -7,7 +7,7 @@
 .stage h2[tabindex="-1"]:focus{outline:0;box-shadow:none!important}
 body[data-route="scene"] main{padding-bottom:0}
 .scene-photo{--sky:clamp(210px,40svh,420px);height:var(--sky)}
-.stage{position:relative;display:flex;flex-direction:column;min-height:max(420px,100svh);margin-top:calc(-1*clamp(210px,40svh,420px));padding:58px 0 calc(var(--player-h) + 32px)}
+.stage{position:relative;display:flex;flex-direction:column;min-height:max(420px,calc(100svh - var(--above,0px)));margin-top:calc(-1*clamp(210px,40svh,420px));padding:58px 0 calc(var(--player-h) + 32px)}
 .stage>*{margin-inline:14px}
 /* the shade under the title: dark enough for white text on any picture (4.5:1 on white), clear below it */
 .scene-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(4 7 26/.7) 48%,rgb(4 7 26/.12) 64%)}
@@ -79,7 +79,6 @@ button.hw:not(.ghost)::after{content:"";position:absolute;left:.05em;right:.05em
 .eng[aria-pressed="true"]{background:none;color:inherit;box-shadow:inset 0 -3px 0 -0px var(--text);border-radius:0;min-height:32px;height:44px}
 .eng[aria-pressed="false"]{color:var(--text-2);text-decoration:line-through;text-decoration-thickness:2px}
 .controls .key.xl{width:70px;height:70px}
-@media (max-width:349px){.controls .eng{display:none}.controls .key.xl{width:62px;height:62px}}
 .dock-in[data-show="turn"] .controls{display:none}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .modes button{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;justify-content:center;align-content:center;min-width:44px;min-height:48px;padding:5px 6px 1px;border:0;border-radius:4px;background:var(--raise);color:var(--text);line-height:1.2;cursor:pointer;touch-action:manipulation}
@@ -274,6 +273,8 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 0}.check-panel .msg{text-align:left;font-size:var(--fs-s)}.check-panel .msg:empty{display:block}
   .end-card p{display:none}.card-shot{min-height:0}.photo-card .hang-ro{font-size:1.125rem}.spaces{grid-auto-rows:minmax(42px,1fr)}.space .no{font-size:2.25rem}.passport-page .page-in{padding:10px 16px 6px}.pass-day{font-size:1.75rem}.ink{padding:5px 9px 2px}.ink b{-webkit-line-clamp:1}}
 @media (max-width:419px){.stage .crumbs{font-size:var(--fs-meta);padding-inline:6px;margin-left:88px}.stage .crumbs>:nth-child(-n+2){display:none}}
+@media (max-width:349px){.controls .eng,.tip{display:none}.controls .key.xl{width:62px;height:62px}.stage .crumbs{gap:0 3px;padding-inline:0;margin-left:84px;letter-spacing:-.01em}.stage .crumbs>*{margin-inline:0;padding-inline:0}
+  .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) 128px;gap:12px}.check-panel .btn{padding-inline:8px;font-size:var(--fs-s)}.q-head h2{font-size:1.125rem}}
 @media (min-width:700px) and (max-width:1099px){
   .stage>*,.scene-head{margin-inline:var(--pad)}.dock{padding-inline:calc(50vw - 300px)}.scene-hi{font-size:2.75rem}.page-in{padding:32px 36px 24px}.stage .crumbs{margin-left:124px}.q-sheet{padding:20px 36px 24px}
   .end-actions .btn{flex:0 1 auto}}
@@ -281,10 +282,9 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   body[data-route="scene"]{--room:38vw;--deck:calc(var(--room) - 84px)}
   main>.scene-photo{position:fixed;left:0;top:0;bottom:0;width:var(--room);height:auto}
   body[data-route="scene"] .banner{position:relative;z-index:62}
-  main>.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,23vw,360px);grid-template-rows:46px auto minmax(0,1fr) auto;column-gap:28px;height:max(620px,100svh);min-height:0;margin:0 var(--edge) 0 var(--deck);padding:14px 0 14px}
+  main>.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,23vw,360px);grid-template-rows:46px auto minmax(0,1fr) auto;column-gap:28px;height:max(580px,calc(100svh - var(--above,0px)));min-height:0;margin:0 var(--edge) 0 var(--deck);padding:14px 0 14px}
   .stage>*{margin-inline:0}
   .stage .crumbs{position:absolute;left:calc(var(--edge) + 76px - var(--deck));top:18px;margin:0}
-  body:has(.banner) main>.stage{height:max(620px,calc(100svh - 68px))}
   .scene-photo::after{background:linear-gradient(rgb(4 7 26/.7) 62px,rgb(4 7 26/.08) 130px,rgb(4 7 26/.1) 52%,rgb(4 7 26/.74) 76%)}
   .scene-head{position:fixed;left:0;bottom:24px;z-index:1;width:var(--deck);margin:0;padding:0 24px 0 28px}
   .scene-head .situation{display:block;margin-top:6px;max-width:30em}
@@ -316,6 +316,7 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   .stage[data-mode="check"] .quiz{margin-top:0}
   .q-sheet{padding:20px 40px 26px}
   .opts{grid-template-columns:1fr 1fr;margin-left:84px;gap:12px}
+  .quiz:not([data-kind="score"],[data-kind="build"])[data-done="false"]{& .q-sheet{flex:0 1 auto;min-height:150px}& .q-area{flex:none}} /* the choices keep their height, the phrase gives way */
   .tray{margin-left:84px}
   .end-actions{flex-wrap:wrap}.end-actions .btn{flex:0 1 auto;padding-inline:22px}
   .spaces{grid-template-columns:repeat(3,1fr)}.space .no{font-size:5rem}.ink{font-size:1.125rem;padding:12px 18px 9px}
