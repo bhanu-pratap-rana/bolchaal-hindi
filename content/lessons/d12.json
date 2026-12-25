@@ -54,12 +54,42 @@
         "m": "male_2",
         "f": "male_2"
       }
+    },
+    "visa_officer": {
+      "hi": "अधिकारी",
+      "en": "Visa officer",
+      "learner": false,
+      "grammar": "m",
+      "voice": {
+        "m": "male_2",
+        "f": "male_2"
+      }
+    },
+    "shop_staff": {
+      "hi": "कर्मचारी",
+      "en": "SIM shop staff",
+      "learner": false,
+      "grammar": "m",
+      "voice": {
+        "m": "male_2",
+        "f": "male_2"
+      }
+    },
+    "bank_officer": {
+      "hi": "बैंक अधिकारी",
+      "en": "Bank officer",
+      "learner": false,
+      "grammar": "m",
+      "voice": {
+        "m": "male_2",
+        "f": "male_2"
+      }
     }
   },
   "vocab": [
     {
       "hi": "कृपया मेरी सहायता कीजिए।",
-      "roman": "Kripyaa meree sahaaytaa keejiye.",
+      "roman": "Kripyaa meree sahaayataa keejiye.",
       "en": "Please help me."
     },
     {
@@ -131,6 +161,46 @@
       "hi": "मुझे समझ नहीं आ रहा है।",
       "roman": "Mujhe samajh naheen aa rahaa hai.",
       "en": "I don't understand."
+    },
+    {
+      "hi": "वीज़ा की अवधि",
+      "roman": "visa kee avadhi",
+      "en": "length of a visa"
+    },
+    {
+      "hi": "आवेदन",
+      "roman": "aavedan",
+      "en": "application"
+    },
+    {
+      "hi": "प्रमाण-पत्र",
+      "roman": "pramaan-patra",
+      "en": "certificate"
+    },
+    {
+      "hi": "कीमती सामान",
+      "roman": "keematee saamaan",
+      "en": "valuables"
+    },
+    {
+      "hi": "खाता नंबर",
+      "roman": "khaataa number",
+      "en": "account number"
+    },
+    {
+      "hi": "जन्मतिथि",
+      "roman": "janmatithi",
+      "en": "date of birth"
+    },
+    {
+      "hi": "बीमा",
+      "roman": "beemaa",
+      "en": "insurance"
+    },
+    {
+      "hi": "चोट",
+      "roman": "chot",
+      "en": "injury"
     }
   ],
   "scenes": [
@@ -143,7 +213,7 @@
         {
           "role": "traveller",
           "hi": "नमस्ते, क्या आप मेरी सहायता कर सकते हैं?",
-          "roman": "Namaste, kyaa aap meree sahaaytaa kar sakte hain?",
+          "roman": "Namaste, kyaa aap meree sahaayataa kar sakte hain?",
           "en": "Hello, could you please help me?"
         },
         {
@@ -250,323 +320,126 @@
         },
         {
           "role": "police_officer",
-          "hi": "जी, आप सुरक्षित हैं। हम आपकी सहायता करेंगे।",
-          "roman": "Jee, aap surakshit hain. Hum aapkee sahaaytaa karenge.",
-          "en": "Yes, you are safe. We will help you.",
-          "gender_ok": true
+          "hi": "जी, आप सुरक्षित हैं। हम उस व्यक्ति से पूछताछ करते हैं।",
+          "roman": "Jee, aap surakshit hain. Hum us vyakti se poochhtaachh karte hain.",
+          "en": "Yes, you are safe. We will question that person."
         }
       ]
     },
     {
-      "id": "d12s3",
-      "title_hi": "सामान या दस्तावेज़ खो जाना",
-      "title_en": "Lost belongings or documents",
-      "situation": "You have lost your bag and passport and report it to the police.",
+      "id": "d12s19",
+      "title_hi": "वीज़ा की अवधि बढ़वाने के लिए पूछताछ",
+      "title_en": "Extending your visa",
+      "situation": "You are too ill to travel on time and ask an officer how to extend your visa.",
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरा बैग और पासपोर्ट खो गया है। मुझे पुलिस में शिकायत दर्ज करानी है।",
-          "roman": "Meraa bag aur passport kho gayaa hai. Mujhe police mein shikaayat darj karaanee hai.",
-          "en": "I have lost my bag and passport. I want to file a complaint with the police."
+          "hi": "नमस्ते! मुझे अपने वीज़ा की अवधि बढ़वाने के बारे में जानकारी चाहिए।",
+          "roman": "Namaste! Mujhe apne visa kee avadhi badhvaane ke baare mein jaankaaree chaahiye.",
+          "en": "Hello! I need information about extending my visa."
         },
         {
-          "role": "police_officer",
-          "hi": "आपका बैग कहाँ खोया?",
-          "roman": "Aapkaa bag kahaan khoyaa?",
-          "en": "Where did you lose your bag?"
-        },
-        {
-          "role": "traveller",
-          "hi": "रेलवे स्टेशन पर।",
-          "roman": "Railway station par.",
-          "en": "At the railway station."
-        },
-        {
-          "role": "police_officer",
-          "hi": "कृपया अपना पहचान-पत्र दिखाइए और घटना का विवरण बताइए।",
-          "roman": "Kripyaa apnaa pehchaan-patra dikhaaiye aur ghatnaa kaa vivran bataaiye.",
-          "en": "Please show me your identity card and tell me what happened."
+          "role": "visa_officer",
+          "hi": "नमस्ते! क्या आपकी वापसी की फ्लाइट रद्द हो गई है या कोई और कारण है?",
+          "roman": "Namaste! Kyaa aapkee vaapsee kee flight radd ho gaee hai yaa koee aur kaaran hai?",
+          "en": "Hello! Has your return flight been cancelled or is there some other reason?"
         },
         {
           "role": "traveller",
-          "hi": "जी, यह मेरा पहचान-पत्र है।",
-          "roman": "Jee, yeh meraa pehchaan-patra hai.",
-          "en": "Yes, here is my identity card."
-        }
-      ]
-    },
-    {
-      "id": "d12s4",
-      "title_hi": "मोबाइल कहीं गिर जाना",
-      "title_en": "Dropping your phone",
-      "situation": "You have lost your phone and describe it to the police.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मेरा मोबाइल फोन खो गया है।",
-          "roman": "Meraa mobile phone kho gayaa hai.",
-          "en": "I have lost my mobile phone."
-        },
-        {
-          "role": "police_officer",
-          "hi": "आपने उसे आख़िरी बार कहाँ इस्तेमाल किया था?",
-          "roman": "Aapne use aakhiree baar kahaan istemaal kiyaa thaa?",
-          "en": "Where did you last use it?"
-        },
-        {
-          "role": "traveller",
-          "hi": "मैंने उसे मेट्रो स्टेशन पर इस्तेमाल किया था।",
-          "roman": "Maine use metro station par istemaal kiyaa thaa.",
-          "en": "I used it at the metro station."
-        },
-        {
-          "role": "police_officer",
-          "hi": "मोबाइल का रंग और मॉडल क्या है?",
-          "roman": "Mobile kaa rang aur model kyaa hai?",
-          "en": "What is the colour and model of the phone?"
-        },
-        {
-          "role": "traveller",
-          "hi": "वह काले रंग का है और उसका मॉडल यह है।",
-          "roman": "Voh kaale rang kaa hai aur uskaa model yeh hai.",
-          "en": "It is black, and this is the model."
-        },
-        {
-          "role": "police_officer",
-          "hi": "क्या आपको लगता है कि वह चोरी हुआ है या कहीं गिर गया है?",
-          "roman": "Kyaa aapko lagtaa hai ki voh choree huaa hai yaa kaheen gir gayaa hai?",
-          "en": "Do you think it was stolen or that you dropped it somewhere?"
-        },
-        {
-          "role": "traveller",
-          "hi": "मुझे निश्चित रूप से पता नहीं है। शायद वह कहीं गिर गया है।",
-          "roman": "Mujhe nishchit roop se pataa naheen hai. Shaayad voh kaheen gir gayaa hai.",
-          "en": "I am not sure. I may have dropped it somewhere."
-        }
-      ]
-    },
-    {
-      "id": "d12s5",
-      "title_hi": "मोबाइल चोरी होने की आशंका",
-      "title_en": "A phone that may have been stolen",
-      "situation": "Your phone is missing from your pocket after a crowd, and the police tell you what to do.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मेरा मोबाइल मेरी जेब से गायब हो गया है।",
-          "roman": "Meraa mobile meree jeb se gaayab ho gayaa hai.",
-          "en": "My mobile phone is missing from my pocket."
-        },
-        {
-          "role": "police_officer",
-          "hi": "आपको कब पता चला?",
-          "roman": "Aapko kab pataa chalaa?",
-          "en": "When did you notice it?"
-        },
-        {
-          "role": "traveller",
-          "hi": "भीड़ में से निकलने के बाद।",
-          "roman": "Bheed mein se nikalne ke baad.",
-          "en": "After I came out of the crowded area."
-        },
-        {
-          "role": "police_officer",
-          "hi": "क्या आपके मोबाइल में कोई महत्त्वपूर्ण जानकारी थी?",
-          "roman": "Kyaa aapke mobile mein koee mahattvapoorn jaankaaree thee?",
-          "en": "Did your phone contain any important information?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, मेरे बैंक और ई-मेल से संबंधित जानकारी थी।",
-          "roman": "Jee, mere bank aur e-mail se sambandhit jaankaaree thee.",
-          "en": "Yes, it contained information related to my bank and email."
-        },
-        {
-          "role": "police_officer",
-          "hi": "आपको तुरंत अपने बैंक खाते और मोबाइल सिम को सुरक्षित करना चाहिए।",
-          "roman": "Aapko turant apne bank khaate aur mobile SIM ko surakshit karnaa chaahiye.",
-          "en": "You should immediately secure your bank account and mobile SIM."
-        },
-        {
-          "role": "traveller",
-          "hi": "क्या मैं इसकी शिकायत दर्ज करा सकता हूँ?",
-          "roman": "Kyaa main iskee shikaayat darj karaa saktaa hoon?",
-          "en": "Can I file a complaint about it?",
+          "hi": "जी, मेरी तबीयत खराब होने के कारण मैं समय पर यात्रा नहीं कर पाऊँगा।",
+          "roman": "Jee, meree tabeeyat kharaab hone ke kaaran main samay par yaatraa naheen kar paaoongaa.",
+          "en": "Yes, due to my ill health, I will not be able to travel on time.",
           "f": {
-            "hi": "क्या मैं इसकी शिकायत दर्ज करा सकती हूँ?",
-            "roman": "Kyaa main iskee shikaayat darj karaa saktee hoon?"
+            "hi": "जी, मेरी तबीयत खराब होने के कारण मैं समय पर यात्रा नहीं कर पाऊँगी।",
+            "roman": "Jee, meree tabeeyat kharaab hone ke kaaran main samay par yaatraa naheen kar paaoongee."
           }
         },
         {
-          "role": "police_officer",
-          "hi": "जी हाँ, हम आपकी शिकायत दर्ज करेंगे।",
-          "roman": "Jee haan, hum aapkee shikaayat darj karenge.",
-          "en": "Yes, we will register your complaint.",
-          "gender_ok": true
+          "role": "visa_officer",
+          "hi": "समझ गया। इसके लिए आपको डॉक्टर का प्रमाण-पत्र और पासपोर्ट की कॉपी जमा करनी होगी।",
+          "roman": "Samajh gayaa. Iske liye aapko doctor kaa pramaan-patra aur passport kee copy jamaa karnee hogee.",
+          "en": "I understand. For this, you will have to submit a doctor's certificate and a copy of your passport."
+        },
+        {
+          "role": "traveller",
+          "hi": "क्या मैं इसके लिए ऑनलाइन आवेदन कर सकता हूँ?",
+          "roman": "Kyaa main iske liye online aavedan kar saktaa hoon?",
+          "en": "Can I apply online for this?",
+          "f": {
+            "hi": "क्या मैं इसके लिए ऑनलाइन आवेदन कर सकती हूँ?",
+            "roman": "Kyaa main iske liye online aavedan kar saktee hoon?"
+          }
+        },
+        {
+          "role": "visa_officer",
+          "hi": "जी हाँ, आप सरकारी पोर्टल से ऑनलाइन आवेदन कर सकते हैं।",
+          "roman": "Jee haan, aap sarkaaree portal se online aavedan kar sakte hain.",
+          "en": "Yes, you can apply online through the government portal.",
+          "f": {
+            "hi": "जी हाँ, आप सरकारी पोर्टल से ऑनलाइन आवेदन कर सकती हैं।",
+            "roman": "Jee haan, aap sarkaaree portal se online aavedan kar saktee hain."
+          }
         }
       ]
     },
     {
-      "id": "d12s6",
-      "title_hi": "मोबाइल वापस पाने की कोशिश",
-      "title_en": "Trying to get your phone back",
-      "situation": "You ask whether your lost phone can be tracked.",
+      "id": "d12s20",
+      "title_hi": "स्थानीय सिम कार्ड काम न करने की समस्या",
+      "title_en": "Local SIM card not working",
+      "situation": "Your new SIM card has no network, so you go back to the shop for help.",
       "lines": [
         {
           "role": "traveller",
-          "hi": "क्या खोए हुए मोबाइल को ट्रैक किया जा सकता है?",
-          "roman": "Kyaa khoe hue mobile ko track kiyaa jaa saktaa hai?",
-          "en": "Can the lost phone be tracked?"
+          "hi": "नमस्ते! मैंने कल यहाँ से एक नया सिम कार्ड लिया था, लेकिन इसमें नेटवर्क नहीं आ रहा है।",
+          "roman": "Namaste! Mainne kal yahaan se ek nayaa SIM card liyaa thaa, lekin ismein network naheen aa rahaa hai.",
+          "en": "Hello! I bought a new SIM card from here yesterday, but it has no network."
         },
         {
-          "role": "police_officer",
-          "hi": "यदि आपके पास मोबाइल का विवरण और आवश्यक जानकारी है, तो शिकायत में उसे दर्ज कर सकते हैं।",
-          "roman": "Yadi aapke paas mobile kaa vivran aur aavashyak jaankaaree hai, to shikaayat mein use darj kar sakte hain.",
-          "en": "If you have the phone details and the necessary information, you can include them in the complaint.",
+          "role": "shop_staff",
+          "hi": "नमस्ते सर! क्या आपने फ़ोन को एक बार बंद करके चालू किया?",
+          "roman": "Namaste sir! Kyaa aapne phone ko ek baar band karke chaaloo kiyaa?",
+          "en": "Hello sir! Did you turn the phone off and on once?",
           "f": {
-            "hi": "यदि आपके पास मोबाइल का विवरण और आवश्यक जानकारी है, तो शिकायत में उसे दर्ज कर सकती हैं।",
-            "roman": "Yadi aapke paas mobile kaa vivran aur aavashyak jaankaaree hai, to shikaayat mein use darj kar saktee hain."
+            "hi": "नमस्ते मैडम! क्या आपने फ़ोन को एक बार बंद करके चालू किया?",
+            "roman": "Namaste madam! Kyaa aapne phone ko ek baar band karke chaaloo kiyaa?",
+            "en": "Hello ma'am! Did you turn the phone off and on once?"
           }
         },
         {
           "role": "traveller",
-          "hi": "मेरे पास मोबाइल का बिल और पहचान संख्या है।",
-          "roman": "Mere paas mobile kaa bill aur pehchaan sankhyaa hai.",
-          "en": "I have the phone bill and identification number."
+          "hi": "जी हाँ, दो बार किया, पर फिर भी इंटरनेट और कॉल काम नहीं कर रहे हैं।",
+          "roman": "Jee haan, do baar kiyaa, par phir bhee internet aur call kaam naheen kar rahe hain.",
+          "en": "Yes, I did it twice, yet internet and calls are not working."
         },
         {
-          "role": "police_officer",
-          "hi": "उन्हें शिकायत के साथ संलग्न कर दीजिए।",
-          "roman": "Unhen shikaayat ke saath sanlagn kar deejiye.",
-          "en": "Please attach them to the complaint."
-        }
-      ]
-    },
-    {
-      "id": "d12s7",
-      "title_hi": "पासपोर्ट खो जाना",
-      "title_en": "Losing your passport",
-      "situation": "You report your lost passport to the police and give your details.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मेरा पासपोर्ट खो गया है। मुझे पुलिस में शिकायत दर्ज करानी है।",
-          "roman": "Meraa passport kho gayaa hai. Mujhe police mein shikaayat darj karaanee hai.",
-          "en": "I have lost my passport. I want to file a complaint with the police."
-        },
-        {
-          "role": "police_officer",
-          "hi": "पासपोर्ट कहाँ खोया?",
-          "roman": "Passport kahaan khoyaa?",
-          "en": "Where did you lose your passport?"
+          "role": "shop_staff",
+          "hi": "कृपया अपना फ़ोन और पहचान-पत्र दिखाइए। मैं जांच लेता हूँ कि सिम चालू (एक्टिवेट) हुआ है या नहीं।",
+          "roman": "Kripyaa apnaa phone aur pehchaan-patra dikhaaiye. Main jaanch letaa hoon ki SIM chaaloo (activate) huaa hai yaa naheen.",
+          "en": "Please show your phone and ID proof. I will check whether the SIM is activated or not.",
+          "tts": "कृपया अपना फ़ोन और पहचान-पत्र दिखाइए। मैं जांच लेता हूँ कि सिम चालू हुआ है या नहीं।"
         },
         {
           "role": "traveller",
-          "hi": "मुझे लगता है कि होटल से बाज़ार जाते समय खो गया।",
-          "roman": "Mujhe lagtaa hai ki hotel se baazaar jaate samay kho gayaa.",
-          "en": "I think I lost it while going from the hotel to the market."
+          "hi": "जी, यह लीजिए।",
+          "roman": "Jee, yeh leejiye.",
+          "en": "Yes, here it is."
         },
         {
-          "role": "police_officer",
-          "hi": "आपके पास पासपोर्ट की कोई प्रति है?",
-          "roman": "Aapke paas passport kee koee prati hai?",
-          "en": "Do you have a copy of your passport?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, मेरे मोबाइल में उसकी एक प्रति है।",
-          "roman": "Jee, mere mobile mein uskee ek prati hai.",
-          "en": "Yes, I have a copy on my phone."
-        },
-        {
-          "role": "police_officer",
-          "hi": "ठीक है। अपना नाम, राष्ट्रीयता और पासपोर्ट संख्या बताइए।",
-          "roman": "Theek hai. Apnaa naam, raashtreeyataa aur passport sankhyaa bataaiye.",
-          "en": "Okay. Tell me your name, nationality, and passport number."
+          "role": "shop_staff",
+          "hi": "आपकी सिम चालू हो गई है सर। बस फ़ोन की सेटिंग में डेटा रोमिंग ऑन करनी थी। अब यह काम करेगा।",
+          "roman": "Aapkee SIM chaaloo ho gaee hai sir. Bas phone kee setting mein data roaming on karnee thee. Ab yeh kaam karegaa.",
+          "en": "Your SIM is activated, sir. Data roaming just needed to be turned on in the phone settings. Now it will work.",
+          "f": {
+            "hi": "आपकी सिम चालू हो गई है मैडम। बस फ़ोन की सेटिंग में डेटा रोमिंग ऑन करनी थी। अब यह काम करेगा।",
+            "roman": "Aapkee SIM chaaloo ho gaee hai madam. Bas phone kee setting mein data roaming on karnee thee. Ab yeh kaam karegaa.",
+            "en": "Your SIM is activated, ma'am. Data roaming just needed to be turned on in the phone settings. Now it will work."
+          }
         },
         {
           "role": "traveller",
-          "hi": "जी, ये सभी विवरण यहाँ हैं।",
-          "roman": "Jee, ye sabhee vivran yahaan hain.",
-          "en": "Yes, all the details are here."
-        }
-      ]
-    },
-    {
-      "id": "d12s8",
-      "title_hi": "पासपोर्ट चोरी होने की आशंका",
-      "title_en": "A passport that may have been stolen",
-      "situation": "Your passport is missing from your bag and you think someone took it.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मेरा पासपोर्ट मेरे बैग में था, लेकिन अब नहीं है।",
-          "roman": "Meraa passport mere bag mein thaa, lekin ab naheen hai.",
-          "en": "My passport was in my bag, but it is not there now."
-        },
-        {
-          "role": "police_officer",
-          "hi": "क्या आपका बैग खुला हुआ था?",
-          "roman": "Kyaa aapkaa bag khulaa huaa thaa?",
-          "en": "Was your bag open?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, मुझे लगता है कि किसी ने बैग से पासपोर्ट निकाल लिया।",
-          "roman": "Jee, mujhe lagtaa hai ki kisee ne bag se passport nikaal liyaa.",
-          "en": "Yes, I think someone took the passport from my bag."
-        },
-        {
-          "role": "police_officer",
-          "hi": "हम आपकी शिकायत दर्ज करेंगे।",
-          "roman": "Hum aapkee shikaayat darj karenge.",
-          "en": "We will register your complaint.",
-          "gender_ok": true
-        },
-        {
-          "role": "traveller",
-          "hi": "इसके बाद मुझे क्या करना होगा?",
-          "roman": "Iske baad mujhe kyaa karnaa hogaa?",
-          "en": "What should I do after that?"
-        },
-        {
-          "role": "police_officer",
-          "hi": "आपको अपने देश के दूतावास या वाणिज्य दूतावास से संपर्क करना चाहिए।",
-          "roman": "Aapko apne desh ke dootaavaas yaa vaanijya dootaavaas se sampark karnaa chaahiye.",
-          "en": "You should contact your country's embassy or consulate."
-        }
-      ]
-    },
-    {
-      "id": "d12s9",
-      "title_hi": "आगे की यात्रा की समस्या",
-      "title_en": "Worried about your next trip",
-      "situation": "You have lost your passport and have a trip next week.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मेरा पासपोर्ट खो गया है और मेरी अगले सप्ताह की यात्रा है। मैं क्या करूँ?",
-          "roman": "Meraa passport kho gayaa hai aur meree agle saptaah kee yaatraa hai. Main kyaa karoon?",
-          "en": "I have lost my passport and I have a trip next week. What should I do?",
-          "gender_ok": true
-        },
-        {
-          "role": "police_officer",
-          "hi": "पहले पुलिस रिपोर्ट की प्रति ले लीजिए। उसके बाद अपने दूतावास से संपर्क कीजिए।",
-          "roman": "Pehle police report kee prati le leejiye. Uske baad apne dootaavaas se sampark keejiye.",
-          "en": "First, get a copy of the police report. Then contact your embassy."
-        },
-        {
-          "role": "traveller",
-          "hi": "क्या दूतावास मुझे यात्रा के लिए आवश्यक दस्तावेज़ दे सकता है?",
-          "roman": "Kyaa dootaavaas mujhe yaatraa ke liye aavashyak dastaavez de saktaa hai?",
-          "en": "Can the embassy provide me with the documents required for travel?"
-        },
-        {
-          "role": "police_officer",
-          "hi": "इस बारे में आपको दूतावास से जानकारी मिल जाएगी।",
-          "roman": "Is baare mein aapko dootaavaas se jaankaaree mil jaaegee.",
-          "en": "You can get information about this from the embassy."
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -578,45 +451,85 @@
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरे कमरे से कुछ सामान चोरी हो गया है।",
-          "roman": "Mere kamre se kuchh saamaan choree ho gayaa hai.",
-          "en": "Some of my belongings have been stolen from my room."
+          "hi": "सुनिए, मेरे कमरे से कुछ कीमती सामान चोरी हो गया है।",
+          "roman": "Suniye, mere kamre se kuchh keematee saamaan choree ho gayaa hai.",
+          "en": "Excuse me, some valuable belongings have been stolen from my room."
         },
         {
           "role": "hotel_staff",
-          "hi": "क्या-क्या सामान चोरी हुआ है?",
-          "roman": "Kyaa-kyaa saamaan choree huaa hai?",
-          "en": "What items have been stolen?"
+          "hi": "अरे क्या-क्या सामान गायब है?",
+          "roman": "Are kyaa-kyaa saamaan gaayab hai?",
+          "en": "Oh, what items are missing?"
         },
         {
           "role": "traveller",
-          "hi": "मेरा कैमरा, घड़ी और कुछ पैसे।",
-          "roman": "Meraa camera, ghadee aur kuchh paise.",
-          "en": "My camera, watch, and some money."
+          "hi": "मेरा कैमरा, एक घड़ी और कुछ नकद पैसे। मैंने सुबह बाहर जाने से पहले इन्हें मेज़ पर रखा था।",
+          "roman": "Meraa camera, ek ghadee aur kuchh naqad paise. Mainne subah baahar jaane se pehle inhen mez par rakhaa thaa.",
+          "en": "My camera, a watch, and some cash. I had kept them on the table before going out in the morning."
         },
         {
           "role": "hotel_staff",
-          "hi": "आपने सामान आख़िरी बार कब देखा था?",
-          "roman": "Aapne saamaan aakhiree baar kab dekhaa thaa?",
-          "en": "When did you last see them?"
+          "hi": "क्या आपने कमरे का दरवाज़ा ठीक से बंद किया था?",
+          "roman": "Kyaa aapne kamre kaa darvaazaa theek se band kiyaa thaa?",
+          "en": "Did you lock the room door properly?"
         },
         {
           "role": "traveller",
-          "hi": "आज सुबह।",
-          "roman": "Aaj subah.",
-          "en": "This morning."
+          "hi": "जी हाँ, मैं दरवाज़ा बंद करके ही गया था। शायद सफ़ाई के समय कोई अंदर आया होगा।",
+          "roman": "Jee haan, main darvaazaa band karke hee gayaa thaa. Shaayad safaaee ke samay koee andar aayaa hogaa.",
+          "en": "Yes, I had locked the door before leaving. Maybe someone came inside during cleaning.",
+          "f": {
+            "hi": "जी हाँ, मैं दरवाज़ा बंद करके ही गई थी। शायद सफ़ाई के समय कोई अंदर आया होगा।",
+            "roman": "Jee haan, main darvaazaa band karke hee gaee thee. Shaayad safaaee ke samay koee andar aayaa hogaa."
+          }
         },
         {
           "role": "hotel_staff",
-          "hi": "हम तुरंत प्रबंधक और सुरक्षा अधिकारी को सूचित करते हैं।",
-          "roman": "Hum turant prabandhak aur surakshaa adhikaaree ko soochit karte hain.",
-          "en": "We will immediately inform the manager and security officer."
+          "hi": "हमें इसके लिए बहुत खेद है सर। हम तुरंत होटल प्रबंधक और सुरक्षा अधिकारी को बुलाते हैं।",
+          "roman": "Hamen iske liye bahut khed hai sir. Hum turant hotel prabandhak aur surakshaa adhikaaree ko bulaate hain.",
+          "en": "We are very sorry for this, sir. We will call the hotel manager and the security officer immediately.",
+          "f": {
+            "hi": "हमें इसके लिए बहुत खेद है मैडम। हम तुरंत होटल प्रबंधक और सुरक्षा अधिकारी को बुलाते हैं।",
+            "roman": "Hamen iske liye bahut khed hai madam. Hum turant hotel prabandhak aur surakshaa adhikaaree ko bulaate hain.",
+            "en": "We are very sorry for this, ma'am. We will call the hotel manager and the security officer immediately."
+          }
         },
         {
           "role": "traveller",
-          "hi": "मुझे पुलिस में भी शिकायत दर्ज करानी है।",
-          "roman": "Mujhe police mein bhee shikaayat darj karaanee hai.",
-          "en": "I also want to file a complaint with the police."
+          "hi": "कृपया गलियारे (कॉरिडोर) के सीसीटीवी कैमरे की भी जाँच करवाइए।",
+          "roman": "Kripyaa galiyaare (corridor) ke CCTV camere kee bhee jaanch karvaaiye.",
+          "en": "Please get the corridor CCTV cameras checked as well.",
+          "tts": "कृपया गलियारे के सीसीटीवी कैमरे की भी जाँच करवाइए।"
+        },
+        {
+          "role": "hotel_staff",
+          "hi": "जी बिल्कुल, हम अभी जाँच शुरू करते हैं।",
+          "roman": "Jee bilkul, hum abhee jaanch shuroo karte hain.",
+          "en": "Yes certainly, we will start the investigation right now."
+        },
+        {
+          "role": "traveller",
+          "hi": "मुझे पास के पुलिस थाने में भी इसकी शिकायत दर्ज करानी है, ताकि मैं बीमा (इंश्योरेंस) के लिए दावा कर सकूँ।",
+          "roman": "Mujhe paas ke police thaane mein bhee iskee shikaayat darj karaanee hai, taaki main beemaa (insurance) ke liye daavaa kar sakoon.",
+          "en": "I also need to file a complaint about this at the nearby police station, so that I can claim insurance.",
+          "tts": "मुझे पास के पुलिस थाने में भी इसकी शिकायत दर्ज करानी है, ताकि मैं बीमा के लिए दावा कर सकूँ।"
+        },
+        {
+          "role": "hotel_staff",
+          "hi": "ज़रूर सर, हमारे सुरक्षा अधिकारी अभी आपको पुलिस थाने ले जाएँगे और पूरी मदद करेंगे।",
+          "roman": "Zaroor sir, hamaare surakshaa adhikaaree abhee aapko police thaane le jaaenge aur pooree madad karenge.",
+          "en": "Sure sir, our security officer will take you to the police station right now and assist you completely.",
+          "f": {
+            "hi": "ज़रूर मैडम, हमारे सुरक्षा अधिकारी अभी आपको पुलिस थाने ले जाएँगे और पूरी मदद करेंगे।",
+            "roman": "Zaroor madam, hamaare surakshaa adhikaaree abhee aapko police thaane le jaaenge aur pooree madad karenge.",
+            "en": "Sure ma'am, our security officer will take you to the police station right now and assist you completely."
+          }
+        },
+        {
+          "role": "traveller",
+          "hi": "ठीक है, धन्यवाद।",
+          "roman": "Theek hai, dhanyavaad.",
+          "en": "Okay, thank you."
         }
       ]
     },
@@ -628,91 +541,149 @@
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरा पर्स चोरी हो गया है।",
-          "roman": "Meraa purse choree ho gayaa hai.",
-          "en": "My wallet has been stolen."
-        },
-        {
-          "role": "police_officer",
-          "hi": "चोरी कहाँ हुई?",
-          "roman": "Choree kahaan huee?",
-          "en": "Where did the theft take place?"
-        },
-        {
-          "role": "traveller",
-          "hi": "बस अड्डे पर। वहाँ बहुत भीड़ थी।",
-          "roman": "Bus adde par. Vahaan bahut bheed thee.",
-          "en": "At the bus station. It was very crowded there."
+          "hi": "नमस्ते! बस अड्डे पर भीड़ में किसी ने मेरा पर्स चोरी कर लिया है।",
+          "roman": "Namaste! Bus adde par bheed mein kisee ne meraa purse choree kar liyaa hai.",
+          "en": "Hello! Someone stole my wallet in the crowd at the bus stand."
         },
         {
           "role": "police_officer",
           "hi": "पर्स में क्या-क्या था?",
           "roman": "Purse mein kyaa-kyaa thaa?",
-          "en": "What was in the wallet?"
+          "en": "What was inside the wallet?"
         },
         {
           "role": "traveller",
-          "hi": "पैसे, मेरा पहचान-पत्र और बैंक कार्ड थे।",
-          "roman": "Paise, meraa pehchaan-patra aur bank card the.",
-          "en": "It contained money, my identity card, and a bank card."
+          "hi": "उसमें नकद पैसे, मेरा पहचान-पत्र और बैंक कार्ड थे।",
+          "roman": "Usmein naqad paise, meraa pehchaan-patra aur bank card the.",
+          "en": "It had cash, my ID card, and bank cards."
         },
         {
           "role": "police_officer",
-          "hi": "कृपया चोरी हुए सामान की पूरी सूची दीजिए।",
-          "roman": "Kripyaa choree hue saamaan kee pooree soochee deejiye.",
-          "en": "Please provide a complete list of the stolen items."
+          "hi": "कृपया चोरी हुए सामान की सूची लिखकर दीजिए। साथ ही, तुरंत अपने बैंक को फ़ोन करके कार्ड बंद करवाइए।",
+          "roman": "Kripyaa choree hue saamaan kee soochee likhkar deejiye. Saath hee, turant apne bank ko phone karke card band karvaaiye.",
+          "en": "Please write down a list of the stolen items. Also, call your bank immediately and get the card blocked."
         },
         {
           "role": "traveller",
-          "hi": "जी, मैं सूची बना देता हूँ।",
-          "roman": "Jee, main soochee banaa detaa hoon.",
-          "en": "Yes, I will make a list.",
+          "hi": "जी, मैं अभी बैंक के ग्राहक सहायता केंद्र पर फ़ोन करता हूँ।",
+          "roman": "Jee, main abhee bank ke graahak sahaayataa kendra par phone kartaa hoon.",
+          "en": "Yes, I will call the bank's customer care center right now.",
           "f": {
-            "hi": "जी, मैं सूची बना देती हूँ।",
-            "roman": "Jee, main soochee banaa detee hoon."
+            "hi": "जी, मैं अभी बैंक के ग्राहक सहायता केंद्र पर फ़ोन करती हूँ।",
+            "roman": "Jee, main abhee bank ke graahak sahaayataa kendra par phone kartee hoon."
           }
         }
       ]
     },
     {
-      "id": "d12s12",
-      "title_hi": "बैंक कार्ड चोरी होना",
-      "title_en": "A stolen bank card",
-      "situation": "Your bank card was stolen too, and the police tell you to block it.",
+      "id": "d12s21",
+      "title_hi": "बैंक ग्राहक सहायता केंद्र पर बातचीत",
+      "title_en": "Calling bank customer support",
+      "situation": "Your debit card has been stolen and you call the bank to block it.",
+      "lines": [
+        {
+          "role": "bank_officer",
+          "hi": "नमस्ते! बैंक ग्राहक सहायता केंद्र में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?",
+          "roman": "Namaste! Bank graahak sahaayataa kendra mein aapkaa svaagat hai. Main aapkee kyaa madad kar saktaa hoon?",
+          "en": "Hello! Welcome to Bank Customer Care. How may I help you?"
+        },
+        {
+          "role": "traveller",
+          "hi": "नमस्ते! मेरा डेबिट कार्ड चोरी हो गया है। कृपया इसे तुरंत बंद (ब्लॉक) कर दीजिए।",
+          "roman": "Namaste! Meraa debit card choree ho gayaa hai. Kripyaa ise turant band (block) kar deejiye.",
+          "en": "Hello! My debit card has been stolen. Please block it immediately.",
+          "tts": "नमस्ते! मेरा डेबिट कार्ड चोरी हो गया है। कृपया इसे तुरंत बंद कर दीजिए।"
+        },
+        {
+          "role": "bank_officer",
+          "hi": "आप चिंता न करें सर। सुरक्षा जाँच के लिए कृपया अपना खाता नंबर और जन्मतिथि बताइए।",
+          "roman": "Aap chintaa na karen sir. Surakshaa jaanch ke liye kripyaa apnaa khaataa number aur janmatithi bataaiye.",
+          "en": "Don't worry, sir. For security verification, please tell me your account number and date of birth.",
+          "f": {
+            "hi": "आप चिंता न करें मैडम। सुरक्षा जाँच के लिए कृपया अपना खाता नंबर और जन्मतिथि बताइए।",
+            "roman": "Aap chintaa na karen madam. Surakshaa jaanch ke liye kripyaa apnaa khaataa number aur janmatithi bataaiye.",
+            "en": "Don't worry, ma'am. For security verification, please tell me your account number and date of birth."
+          }
+        },
+        {
+          "role": "traveller",
+          "hi": "जी, मेरा खाता नंबर ...... है और जन्मतिथि ...... है।",
+          "roman": "Jee, meraa khaataa number ...... hai aur janmatithi ...... hai.",
+          "en": "Yes, my account number is ...... and date of birth is .......",
+          "tts": "जी, मेरा खाता नंबर यह है, और जन्मतिथि यह है।"
+        },
+        {
+          "role": "bank_officer",
+          "hi": "धन्यवाद सर। मैंने आपका कार्ड स्थायी रूप से बंद कर दिया है। क्या खाते से कोई अनजान लेन-देन हुआ है?",
+          "roman": "Dhanyavaad sir. Mainne aapkaa card sthaayee roop se band kar diyaa hai. Kyaa khaate se koee anjaan len-den huaa hai?",
+          "en": "Thank you, sir. I have permanently blocked your card. Has there been any unknown transaction from the account?",
+          "f": {
+            "hi": "धन्यवाद मैडम। मैंने आपका कार्ड स्थायी रूप से बंद कर दिया है। क्या खाते से कोई अनजान लेन-देन हुआ है?",
+            "roman": "Dhanyavaad madam. Mainne aapkaa card sthaayee roop se band kar diyaa hai. Kyaa khaate se koee anjaan len-den huaa hai?",
+            "en": "Thank you, ma'am. I have permanently blocked your card. Has there been any unknown transaction from the account?"
+          }
+        },
+        {
+          "role": "traveller",
+          "hi": "नहीं, अभी तक कोई पैसा नहीं कटा है। क्या मुझे नया कार्ड मिल सकता है?",
+          "roman": "Naheen, abhee tak koee paisaa naheen kataa hai. Kyaa mujhe nayaa card mil saktaa hai?",
+          "en": "No, no money has been deducted yet. Can I get a new card?"
+        },
+        {
+          "role": "bank_officer",
+          "hi": "जी हाँ, आप मोबाइल ऐप से नए कार्ड के लिए आवेदन कर सकते हैं।",
+          "roman": "Jee haan, aap mobile app se nae card ke liye aavedan kar sakte hain.",
+          "en": "Yes, you can apply for a new card through the mobile app.",
+          "f": {
+            "hi": "जी हाँ, आप मोबाइल ऐप से नए कार्ड के लिए आवेदन कर सकती हैं।",
+            "roman": "Jee haan, aap mobile app se nae card ke liye aavedan kar saktee hain."
+          }
+        },
+        {
+          "role": "traveller",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
+        }
+      ]
+    },
+    {
+      "id": "d12s9",
+      "title_hi": "आगे की यात्रा की समस्या",
+      "title_en": "Worried about your next trip",
+      "situation": "You have lost your passport and have a trip next week.",
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरा बैंक कार्ड भी चोरी हो गया है।",
-          "roman": "Meraa bank card bhee choree ho gayaa hai.",
-          "en": "My bank card has also been stolen."
+          "hi": "नमस्ते! मेरा पासपोर्ट खो गया है और अगले सप्ताह मेरी आगे की यात्रा है। अब मैं क्या करूँ?",
+          "roman": "Namaste! Meraa passport kho gayaa hai aur agle saptaah meree aage kee yaatraa hai. Ab main kyaa karoon?",
+          "en": "Hello! My passport is lost and I have my onward travel next week. What should I do now?",
+          "gender_ok": true
         },
         {
           "role": "police_officer",
-          "hi": "क्या आपने बैंक को इसकी सूचना दी है?",
-          "roman": "Kyaa aapne bank ko iskee soochnaa dee hai?",
-          "en": "Have you informed the bank?"
+          "hi": "नमस्ते! पहले आप यहाँ से पुलिस रिपोर्ट की एक प्रति (कॉपी) ले लीजिए। उसके बाद तुरंत अपने देश के दूतावास (Embassy) से संपर्क कीजिए।",
+          "roman": "Namaste! Pehle aap yahaan se police report kee ek prati (copy) le leejiye. Uske baad turant apne desh ke dootaavaas (Embassy) se sampark keejiye.",
+          "en": "Hello! First, take a copy of the police report from here. After that, contact your country's embassy immediately.",
+          "tts": "नमस्ते! पहले आप यहाँ से पुलिस रिपोर्ट की एक प्रति ले लीजिए। उसके बाद तुरंत अपने देश के दूतावास से संपर्क कीजिए।"
         },
         {
           "role": "traveller",
-          "hi": "अभी नहीं।",
-          "roman": "Abhee naheen.",
-          "en": "Not yet."
+          "hi": "क्या दूतावास मुझे समय पर यात्रा करने के लिए आवश्यक दस्तावेज़ दे सकता है?",
+          "roman": "Kyaa dootaavaas mujhe samay par yaatraa karne ke liye aavashyak dastaavez de saktaa hai?",
+          "en": "Can the embassy give me the necessary documents to travel on time?"
         },
         {
           "role": "police_officer",
-          "hi": "आपको तुरंत बैंक से संपर्क करके कार्ड बंद करवाना चाहिए।",
-          "roman": "Aapko turant bank se sampark karke card band karvaanaa chaahiye.",
-          "en": "You should contact the bank immediately and have the card blocked."
+          "hi": "जी हाँ, आपातकालीन स्थिति में वे अस्थायी यात्रा दस्तावेज़ देते हैं। इसकी पूरी जानकारी आपको दूतावास से मिल जाएगी।",
+          "roman": "Jee haan, aapaatkaaleen sthiti mein ve asthaayee yaatraa dastaavez dete hain. Iskee pooree jaankaaree aapko dootaavaas se mil jaaegee.",
+          "en": "Yes, in an emergency, they issue temporary travel documents. You will get complete information about this from the embassy."
         },
         {
           "role": "traveller",
-          "hi": "जी, मैं अभी बैंक को फोन करता हूँ।",
-          "roman": "Jee, main abhee bank ko phone kartaa hoon.",
-          "en": "Yes, I will call the bank now.",
-          "f": {
-            "hi": "जी, मैं अभी बैंक को फोन करती हूँ।",
-            "roman": "Jee, main abhee bank ko phone kartee hoon."
-          }
+          "hi": "ठीक है, बहुत-बहुत धन्यवाद!",
+          "roman": "Theek hai, bahut-bahut dhanyavaad!",
+          "en": "Okay, thank you very much!"
         }
       ]
     },
@@ -724,127 +695,66 @@
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरी टैक्सी का एक्सीडेंट हो गया है।",
-          "roman": "Meree taxi kaa accident ho gayaa hai.",
-          "en": "My taxi has been involved in an accident."
+          "hi": "हैलो! मेरी टैक्सी का एक्सीडेंट हो गया है। कृपया तुरंत मदद भेजिए।",
+          "roman": "Hello! Meree taxi kaa accident ho gayaa hai. Kripyaa turant madad bhejiye.",
+          "en": "Hello! My taxi has met with an accident. Please send help immediately."
         },
         {
           "role": "operator",
-          "hi": "आप कहाँ हैं?",
-          "roman": "Aap kahaan hain?",
-          "en": "Where are you?"
+          "hi": "आप घबराइए मत सर। अभी आप कहाँ हैं?",
+          "roman": "Aap ghabraaiye mat sir. Abhee aap kahaan hain?",
+          "en": "Don't panic, sir. Where are you right now?",
+          "f": {
+            "hi": "आप घबराइए मत मैडम। अभी आप कहाँ हैं?",
+            "roman": "Aap ghabraaiye mat madam. Abhee aap kahaan hain?",
+            "en": "Don't panic, ma'am. Where are you right now?"
+          }
         },
         {
           "role": "traveller",
-          "hi": "हम हाइवे पर हैं। मुझे सही स्थान का पता नहीं है।",
-          "roman": "Hum highway par hain. Mujhe sahee sthaan kaa pataa naheen hai.",
-          "en": "We are on the highway. I don't know the exact location."
+          "hi": "हम हाइवे पर हैं, लेकिन मुझे सही स्थान का पता नहीं है।",
+          "roman": "Hum highway par hain, lekin mujhe sahee sthaan kaa pataa naheen hai.",
+          "en": "We are on the highway, but I don't know the exact location."
         },
         {
           "role": "operator",
-          "hi": "क्या आपको चोट लगी है?",
-          "roman": "Kyaa aapko chot lagee hai?",
-          "en": "Are you injured?"
+          "hi": "कोई बात नहीं। क्या आप अपने मोबाइल से अपनी लाइव लोकेशन भेज सकते हैं?",
+          "roman": "Koee baat naheen. Kyaa aap apne mobile se apnee live location bhej sakte hain?",
+          "en": "No problem. Can you send your live location from your mobile?",
+          "f": {
+            "hi": "कोई बात नहीं। क्या आप अपने मोबाइल से अपनी लाइव लोकेशन भेज सकती हैं?",
+            "roman": "Koee baat naheen. Kyaa aap apne mobile se apnee live location bhej saktee hain?"
+          }
         },
         {
           "role": "traveller",
-          "hi": "मुझे हाथ में चोट लगी है और ड्राइवर के सिर पर चोट लगी है।",
-          "roman": "Mujhe haath mein chot lagee hai aur driver ke sir par chot lagee hai.",
-          "en": "I have an injury on my arm, and the driver has an injury on his head."
+          "hi": "जी, मैंने इस नंबर पर अपनी लोकेशन भेज दी है।",
+          "roman": "Jee, mainne is number par apnee location bhej dee hai.",
+          "en": "Yes, I have sent my location to this number."
         },
         {
           "role": "operator",
-          "hi": "चिंता न करें। एम्बुलेंस भेजी जा रही है।",
-          "roman": "Chintaa na karen. Ambulance bhejee jaa rahee hai.",
-          "en": "Don't worry. An ambulance is being sent."
+          "hi": "धन्यवाद, हमें लोकेशन मिल गई है। क्या किसी को चोट लगी है?",
+          "roman": "Dhanyavaad, hamen location mil gaee hai. Kyaa kisee ko chot lagee hai?",
+          "en": "Thank you, we have received the location. Is anyone injured?"
         },
         {
           "role": "traveller",
-          "hi": "ठीक है। हम यहीं रहेंगे।",
-          "roman": "Theek hai. Hum yaheen rahenge.",
-          "en": "Okay. We will stay here."
-        }
-      ]
-    },
-    {
-      "id": "d12s14",
-      "title_hi": "दुर्घटना के बाद सहायता",
-      "title_en": "Getting help after an accident",
-      "situation": "After the accident, you ask a passer-by to help until the ambulance comes.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "क्या आप एम्बुलेंस के आने तक मेरी सहायता कर सकते हैं?",
-          "roman": "Kyaa aap ambulance ke aane tak meree sahaaytaa kar sakte hain?",
-          "en": "Could you help me until the ambulance arrives?"
+          "hi": "जी, मेरे हाथ में चोट लगी है और ड्राइवर के सिर पर चोट है।",
+          "roman": "Jee, mere haath mein chot lagee hai aur driver ke sir par chot hai.",
+          "en": "Yes, my hand is injured and the driver has a head injury."
         },
         {
-          "role": "passer_by",
-          "hi": "जी, मैं आपकी सहायता करता हूँ।",
-          "roman": "Jee, main aapkee sahaaytaa kartaa hoon.",
-          "en": "Yes, I will help you."
+          "role": "operator",
+          "hi": "चिंता न करें। आपकी लोकेशन पर एम्बुलेंस अभी भेजी जा रही है।",
+          "roman": "Chintaa na karen. Aapkee location par ambulance abhee bhejee jaa rahee hai.",
+          "en": "Don't worry. An ambulance is being sent to your location right now."
         },
         {
           "role": "traveller",
-          "hi": "कृपया मेरे परिवार को फोन कर दीजिए।",
-          "roman": "Kripyaa mere parivaar ko phone kar deejiye.",
-          "en": "Please call my family."
-        },
-        {
-          "role": "passer_by",
-          "hi": "आपके पास उनका नंबर है?",
-          "roman": "Aapke paas unkaa number hai?",
-          "en": "Do you have their number?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, यह नंबर मेरे मोबाइल में है।",
-          "roman": "Jee, yeh number mere mobile mein hai.",
-          "en": "Yes, the number is saved on my phone."
-        }
-      ]
-    },
-    {
-      "id": "d12s15",
-      "title_hi": "अचानक तबीयत खराब होना",
-      "title_en": "Suddenly feeling unwell",
-      "situation": "You suddenly feel ill in the street and ask a passer-by for help.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "कृपया मेरी मदद कीजिए। मेरी तबीयत अचानक खराब हो गई है।",
-          "roman": "Kripyaa meree madad keejiye. Meree tabeeyat achaanak kharaab ho gaee hai.",
-          "en": "Please help me. I have suddenly become unwell."
-        },
-        {
-          "role": "passer_by",
-          "hi": "आपको क्या परेशानी हो रही है?",
-          "roman": "Aapko kyaa pareshaanee ho rahee hai?",
-          "en": "What problem are you having?"
-        },
-        {
-          "role": "traveller",
-          "hi": "मुझे चक्कर आ रहा है और साँस लेने में परेशानी हो रही है।",
-          "roman": "Mujhe chakkar aa rahaa hai aur saans lene mein pareshaanee ho rahee hai.",
-          "en": "I feel dizzy and I am having difficulty breathing."
-        },
-        {
-          "role": "passer_by",
-          "hi": "क्या आपको डॉक्टर या एम्बुलेंस चाहिए?",
-          "roman": "Kyaa aapko doctor yaa ambulance chaahiye?",
-          "en": "Do you need a doctor or an ambulance?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, कृपया एम्बुलेंस बुला दीजिए।",
-          "roman": "Jee, kripyaa ambulance bulaa deejiye.",
-          "en": "Yes, please call an ambulance."
-        },
-        {
-          "role": "passer_by",
-          "hi": "आप चिंता न करें। मैं अभी एम्बुलेंस बुलाता हूँ।",
-          "roman": "Aap chintaa na karen. Main abhee ambulance bulaataa hoon.",
-          "en": "Don't worry. I will call an ambulance right away."
+          "hi": "ठीक है, हम सड़क के किनारे यहीं इंतज़ार करेंगे।",
+          "roman": "Theek hai, hum sadak ke kinaare yaheen intazaar karenge.",
+          "en": "Okay, we will wait right here on the side of the road."
         }
       ]
     },
@@ -889,102 +799,6 @@
           "hi": "जी, मैं आपको नक्शे पर दिखाता हूँ।",
           "roman": "Jee, main aapko naqshe par dikhaataa hoon.",
           "en": "Yes, I will show you on the map."
-        }
-      ]
-    },
-    {
-      "id": "d12s17",
-      "title_hi": "भाषा संबंधी समस्या",
-      "title_en": "A language problem",
-      "situation": "You don't understand much Hindi and ask a passer-by for help in English.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "माफ़ कीजिए, मुझे हिंदी ठीक से समझ नहीं आती।",
-          "roman": "Maaf keejiye, mujhe Hindi theek se samajh naheen aatee.",
-          "en": "Excuse me, I don't understand Hindi very well."
-        },
-        {
-          "role": "passer_by",
-          "hi": "क्या आप अंग्रेज़ी बोलते हैं?",
-          "roman": "Kyaa aap angrezee bolte hain?",
-          "en": "Do you speak English?",
-          "f": {
-            "hi": "क्या आप अंग्रेज़ी बोलती हैं?",
-            "roman": "Kyaa aap angrezee boltee hain?"
-          }
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, मैं अंग्रेज़ी बोलता हूँ। क्या आप मेरी सहायता कर सकते हैं?",
-          "roman": "Jee, main angrezee boltaa hoon. Kyaa aap meree sahaaytaa kar sakte hain?",
-          "en": "Yes, I speak English. Could you help me?",
-          "f": {
-            "hi": "जी, मैं अंग्रेज़ी बोलती हूँ। क्या आप मेरी सहायता कर सकते हैं?",
-            "roman": "Jee, main angrezee boltee hoon. Kyaa aap meree sahaaytaa kar sakte hain?"
-          }
-        },
-        {
-          "role": "passer_by",
-          "hi": "जी, बताइए आपको क्या चाहिए।",
-          "roman": "Jee, bataaiye aapko kyaa chaahiye.",
-          "en": "Yes. Tell me what you need."
-        },
-        {
-          "role": "traveller",
-          "hi": "मुझे पुलिस थाने का रास्ता जानना है।",
-          "roman": "Mujhe police thaane kaa raastaa jaannaa hai.",
-          "en": "I need to know the way to the police station."
-        },
-        {
-          "role": "passer_by",
-          "hi": "मैं आपको वहाँ तक पहुँचने में मदद करता हूँ।",
-          "roman": "Main aapko vahaan tak pahunchne mein madad kartaa hoon.",
-          "en": "I will help you get there."
-        }
-      ]
-    },
-    {
-      "id": "d12s18",
-      "title_hi": "डर या असुरक्षा की स्थिति",
-      "title_en": "Feeling unsafe",
-      "situation": "You feel unsafe because someone is following you, and a passer-by helps.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "कृपया मेरी मदद कीजिए। मुझे यहाँ सुरक्षित महसूस नहीं हो रहा है।",
-          "roman": "Kripyaa meree madad keejiye. Mujhe yahaan surakshit mahsoos naheen ho rahaa hai.",
-          "en": "Please help me. I don't feel safe here."
-        },
-        {
-          "role": "passer_by",
-          "hi": "क्या कोई आपको परेशान कर रहा है?",
-          "roman": "Kyaa koee aapko pareshaan kar rahaa hai?",
-          "en": "Is someone bothering you?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी, एक व्यक्ति मेरा पीछा कर रहा है।",
-          "roman": "Jee, ek vyakti meraa peechhaa kar rahaa hai.",
-          "en": "Yes, someone is following me."
-        },
-        {
-          "role": "passer_by",
-          "hi": "आप मेरे साथ आइए। हम किसी सुरक्षित स्थान पर चलते हैं।",
-          "roman": "Aap mere saath aaiye. Hum kisee surakshit sthaan par chalte hain.",
-          "en": "Come with me. Let's go to a safe place."
-        },
-        {
-          "role": "traveller",
-          "hi": "क्या आप कृपया पुलिस को फोन कर सकते हैं?",
-          "roman": "Kyaa aap kripyaa police ko phone kar sakte hain?",
-          "en": "Could you please call the police?"
-        },
-        {
-          "role": "passer_by",
-          "hi": "जी, मैं अभी पुलिस को फोन करता हूँ।",
-          "roman": "Jee, main abhee police ko phone kartaa hoon.",
-          "en": "Yes, I will call the police right away."
         }
       ]
     }

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "d11s2",
+    "title_hi": "टैक्सी में छूट जाने की संभावना",
+    "title_en": "Maybe it was left in a taxi",
+    "situation": "You think you left your passport in a taxi and tell the hotel staff.",
+    "lines": [
+      {
+        "role": "traveller",
+        "hi": "मुझे लगता है कि मेरा पासपोर्ट टैक्सी में छूट गया है।",
+        "roman": "Mujhe lagtaa hai ki meraa passport taxi mein chhoot gayaa hai.",
+        "en": "I think I left my passport in a taxi."
+      },
+      {
+        "role": "hotel_staff",
+        "hi": "क्या आपके पास टैक्सी की रसीद या वाहन संख्या है?",
+        "roman": "Kyaa aapke paas taxi kee raseed yaa vaahan sankhyaa hai?",
+        "en": "Do you have the taxi receipt or the vehicle number?"
+      },
+      {
+        "role": "traveller",
+        "hi": "जी, यह रसीद मेरे पास है।",
+        "roman": "Jee, yeh raseed mere paas hai.",
+        "en": "Yes, I have the receipt."
+      },
+      {
+        "role": "hotel_staff",
+        "hi": "हम टैक्सी कंपनी से तुरंत संपर्क करेंगे।",
+        "roman": "Hum taxi company se turant sampark karenge.",
+        "en": "We will contact the taxi company immediately.",
+        "gender_ok": true
+      }
+    ]
+  }
+]

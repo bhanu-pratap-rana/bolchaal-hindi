@@ -1,0 +1,52 @@
+[
+  {
+    "id": "d14s1",
+    "title_hi": "घूमने योग्य स्थानों के बारे में पूछना",
+    "title_en": "Asking about places to visit",
+    "situation": "You are new in town and ask a local person which places are worth seeing.",
+    "lines": [
+      {
+        "role": "traveller",
+        "hi": "नमस्ते, मैं इस शहर में पहली बार आया हूँ। यहाँ घूमने के लिए कौन-कौन सी अच्छी जगहें हैं?",
+        "roman": "Namaste, main is shahar mein pehlee baar aayaa hoon. Yahaan ghoomne ke liye kaun-kaun see achchhee jagahen hain?",
+        "en": "Namaste, I am visiting this city for the first time. What are some good places to visit here?",
+        "f": {
+          "hi": "नमस्ते, मैं इस शहर में पहली बार आई हूँ। यहाँ घूमने के लिए कौन-कौन सी अच्छी जगहें हैं?",
+          "roman": "Namaste, main is shahar mein pehlee baar aaee hoon. Yahaan ghoomne ke liye kaun-kaun see achchhee jagahen hain?"
+        }
+      },
+      {
+        "role": "local",
+        "hi": "यहाँ कई अच्छी जगहें हैं। आप किला, संग्रहालय और पुराना शहर देख सकते हैं।",
+        "roman": "Yahaan kaee achchhee jagahen hain. Aap kilaa, sangrahaalay aur puraanaa shahar dekh sakte hain.",
+        "en": "There are many good places here. You can visit the fort, the museum, and the old city.",
+        "f": {
+          "hi": "यहाँ कई अच्छी जगहें हैं। आप किला, संग्रहालय और पुराना शहर देख सकती हैं।",
+          "roman": "Yahaan kaee achchhee jagahen hain. Aap kilaa, sangrahaalay aur puraanaa shahar dekh saktee hain."
+        }
+      },
+      {
+        "role": "traveller",
+        "hi": "इनमें से सबसे प्रसिद्ध जगह कौन-सी है?",
+        "roman": "Inmein se sabse prasiddh jagah kaun-see hai?",
+        "en": "Which of these places is the most famous?"
+      },
+      {
+        "role": "local",
+        "hi": "यहाँ का किला सबसे प्रसिद्ध है। वहाँ से शहर का सुंदर दृश्य दिखाई देता है।",
+        "roman": "Yahaan kaa kilaa sabse prasiddh hai. Vahaan se shahar kaa sundar drishya dikhaaee detaa hai.",
+        "en": "The fort is the most famous. You can see a beautiful view of the city from there."
+      },
+      {
+        "role": "traveller",
+        "hi": "बहुत अच्छा। मैं वहाँ ज़रूर जाना चाहूँगा।",
+        "roman": "Bahut achchhaa. Main vahaan zaroor jaanaa chaahoongaa.",
+        "en": "That's great. I would definitely like to go there.",
+        "f": {
+          "hi": "बहुत अच्छा। मैं वहाँ ज़रूर जाना चाहूँगी।",
+          "roman": "Bahut achchhaa. Main vahaan zaroor jaanaa chaahoongee."
+        }
+      }
+    ]
+  }
+]

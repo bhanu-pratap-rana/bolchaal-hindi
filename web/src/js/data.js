@@ -22,7 +22,7 @@ export function loadLesson(id) {
 
 /** Text of a line for the chosen learner variant ('m' | 'f') */
 export function lineText(line, v) {
-  if (v === 'f' && line.f) return { hi: line.f.hi, roman: line.f.roman, en: line.en, fem: true };
+  if (v === 'f' && line.f) return { hi: line.f.hi, roman: line.f.roman, en: line.f.en || line.en, fem: true };
   return { hi: line.hi, roman: line.roman, en: line.en, fem: false };
 }
 

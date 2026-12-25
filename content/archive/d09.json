@@ -1,0 +1,54 @@
+[
+  {
+    "id": "d09s10",
+    "title_hi": "गलत वस्तु मिलना",
+    "title_en": "Getting the wrong item",
+    "situation": "You notice the shopkeeper has given you the wrong product.",
+    "lines": [
+      {
+        "role": "customer",
+        "hi": "क्षमा कीजिए, मुझे लगता है कि आपने गलत सामान दे दिया है।",
+        "roman": "Kshamaa keejiye, mujhe lagtaa hai ki aapne galat saamaan de diyaa hai.",
+        "en": "Excuse me. I think you've given me the wrong item."
+      },
+      {
+        "role": "shopkeeper",
+        "hi": "आपको क्या चाहिए था?",
+        "roman": "Aapko kyaa chaahiye thaa?",
+        "en": "What did you want?"
+      },
+      {
+        "role": "customer",
+        "hi": "मैंने सनस्क्रीन माँगी थी, लेकिन आपने मॉइस्चराइज़र दे दिया।",
+        "roman": "Mainne sunscreen maangee thee, lekin aapne moisturiser de diyaa.",
+        "en": "I asked for sunscreen, but you gave me a moisturiser."
+      },
+      {
+        "role": "shopkeeper",
+        "hi": "क्षमा कीजिए। मैं अभी बदल देता हूँ।",
+        "roman": "Kshamaa keejiye. Main abhee badal detaa hoon.",
+        "en": "I'm sorry. I'll replace it right away."
+      }
+    ]
+  },
+  {
+    "id": "d09s11",
+    "title_hi": "सामान क्षतिग्रस्त होना",
+    "title_en": "A damaged item",
+    "situation": "The handicraft you bought is broken.",
+    "lines": [
+      {
+        "role": "customer",
+        "hi": "यह हस्तशिल्प की वस्तु टूटी हुई है।",
+        "roman": "Yeh hastshilp kee vastu tootee huee hai.",
+        "en": "This handicraft is damaged."
+      },
+      {
+        "role": "shopkeeper",
+        "hi": "हमें खेद है। हम इसे बदल देते हैं।",
+        "roman": "Hamein khed hai. Hum ise badal dete hain.",
+        "en": "We're sorry about that. We'll replace it."
+      }
+    ]
+  }
+]

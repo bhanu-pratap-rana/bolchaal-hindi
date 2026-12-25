@@ -146,56 +146,110 @@
       "hi": "जानकारी",
       "roman": "jaankaaree",
       "en": "information"
+    },
+    {
+      "hi": "सजावट",
+      "roman": "sajaavat",
+      "en": "decoration"
+    },
+    {
+      "hi": "चहल-पहल",
+      "roman": "chahal-pahal",
+      "en": "hustle and bustle"
+    },
+    {
+      "hi": "त्योहार",
+      "roman": "tyohaar",
+      "en": "festival"
+    },
+    {
+      "hi": "उत्सव",
+      "roman": "utsav",
+      "en": "celebration"
+    },
+    {
+      "hi": "संगीत",
+      "roman": "sangeet",
+      "en": "music"
+    },
+    {
+      "hi": "नृत्य",
+      "roman": "nritya",
+      "en": "dance"
+    },
+    {
+      "hi": "कार्यक्रम",
+      "roman": "kaaryakram",
+      "en": "programme, event"
+    },
+    {
+      "hi": "मुफ़्त",
+      "roman": "muft",
+      "en": "free of charge"
     }
   ],
   "scenes": [
     {
-      "id": "d14s1",
-      "title_hi": "घूमने योग्य स्थानों के बारे में पूछना",
-      "title_en": "Asking about places to visit",
-      "situation": "You are new in town and ask a local person which places are worth seeing.",
+      "id": "d14s6",
+      "title_hi": "स्थानीय त्योहारों और सांस्कृतिक कार्यक्रमों के बारे में पूछना",
+      "title_en": "Asking about local festivals and cultural events",
+      "situation": "You see decorations all over the city and ask a local about the festival.",
       "lines": [
         {
           "role": "traveller",
-          "hi": "नमस्ते, मैं इस शहर में पहली बार आया हूँ। यहाँ घूमने के लिए कौन-कौन सी अच्छी जगहें हैं?",
-          "roman": "Namaste, main is shahar mein pehlee baar aayaa hoon. Yahaan ghoomne ke liye kaun-kaun see achchhee jagahen hain?",
-          "en": "Namaste, I am visiting this city for the first time. What are some good places to visit here?",
+          "hi": "नमस्ते! आज शहर में इतनी सजावट और चहल-पहल क्यों है?",
+          "roman": "Namaste! Aaj shahar mein itnee sajaavat aur chahal-pahal kyon hai?",
+          "en": "Hello! Why is there so much decoration and hustle-bustle in the city today?"
+        },
+        {
+          "role": "local",
+          "hi": "नमस्ते! आज यहाँ का एक बड़ा पारंपरिक त्योहार मनाया जा रहा है।",
+          "roman": "Namaste! Aaj yahaan kaa ek badaa paaramparik tyohaar manaayaa jaa rahaa hai.",
+          "en": "Hello! A major traditional festival of this place is being celebrated today."
+        },
+        {
+          "role": "traveller",
+          "hi": "यह बहुत सुंदर लग रहा है! क्या मैं भी इस उत्सव में शामिल हो सकता हूँ?",
+          "roman": "Yeh bahut sundar lag rahaa hai! Kyaa main bhee is utsav mein shaamil ho saktaa hoon?",
+          "en": "This looks very beautiful! Can I also join this celebration?",
           "f": {
-            "hi": "नमस्ते, मैं इस शहर में पहली बार आई हूँ। यहाँ घूमने के लिए कौन-कौन सी अच्छी जगहें हैं?",
-            "roman": "Namaste, main is shahar mein pehlee baar aaee hoon. Yahaan ghoomne ke liye kaun-kaun see achchhee jagahen hain?"
+            "hi": "यह बहुत सुंदर लग रहा है! क्या मैं भी इस उत्सव में शामिल हो सकती हूँ?",
+            "roman": "Yeh bahut sundar lag rahaa hai! Kyaa main bhee is utsav mein shaamil ho saktee hoon?"
           }
         },
         {
           "role": "local",
-          "hi": "यहाँ कई अच्छी जगहें हैं। आप किला, संग्रहालय और पुराना शहर देख सकते हैं।",
-          "roman": "Yahaan kaee achchhee jagahen hain. Aap kilaa, sangrahaalay aur puraanaa shahar dekh sakte hain.",
-          "en": "There are many good places here. You can visit the fort, the museum, and the old city.",
-          "f": {
-            "hi": "यहाँ कई अच्छी जगहें हैं। आप किला, संग्रहालय और पुराना शहर देख सकती हैं।",
-            "roman": "Yahaan kaee achchhee jagahen hain. Aap kilaa, sangrahaalay aur puraanaa shahar dekh saktee hain."
-          }
+          "hi": "जी हाँ, बिल्कुल। शाम को मुख्य बाज़ार में पारंपरिक संगीत और नृत्य का कार्यक्रम भी होगा।",
+          "roman": "Jee haan, bilkul. Shaam ko mukhya baazaar mein paaramparik sangeet aur nritya kaa kaaryakram bhee hogaa.",
+          "en": "Yes, definitely. In the evening, there will also be a traditional music and dance program in the main market."
         },
         {
           "role": "traveller",
-          "hi": "इनमें से सबसे प्रसिद्ध जगह कौन-सी है?",
-          "roman": "Inmein se sabse prasiddh jagah kaun-see hai?",
-          "en": "Which of these places is the most famous?"
+          "hi": "वाह! यह कार्यक्रम कितने बजे शुरू होगा और क्या इसके लिए टिकट लेना पड़ेगा?",
+          "roman": "Vaah! Yeh kaaryakram kitne baje shuroo hogaa aur kyaa iske liye ticket lenaa padegaa?",
+          "en": "Wow! What time will this program start, and will I have to buy a ticket for it?"
         },
         {
           "role": "local",
-          "hi": "यहाँ का किला सबसे प्रसिद्ध है। वहाँ से शहर का सुंदर दृश्य दिखाई देता है।",
-          "roman": "Yahaan kaa kilaa sabse prasiddh hai. Vahaan se shahar kaa sundar drishya dikhaaee detaa hai.",
-          "en": "The fort is the most famous. You can see a beautiful view of the city from there."
+          "hi": "यह शाम सात बजे शुरू होगा और सबके लिए बिल्कुल मुफ़्त है।",
+          "roman": "Yeh shaam saat baje shuroo hogaa aur sabke liye bilkul muft hai.",
+          "en": "It will start at 7 PM and is completely free for everyone."
         },
         {
           "role": "traveller",
-          "hi": "बहुत अच्छा। मैं वहाँ ज़रूर जाना चाहूँगा।",
-          "roman": "Bahut achchhaa. Main vahaan zaroor jaanaa chaahoongaa.",
-          "en": "That's great. I would definitely like to go there.",
+          "hi": "बहुत-बहुत धन्यवाद! मैं शाम को इसे देखने ज़रूर जाऊँगा।",
+          "roman": "Bahut-bahut dhanyavaad! Main shaam ko ise dekhne zaroor jaaoongaa.",
+          "en": "Thank you very much! I will definitely go to see it in the evening.",
           "f": {
-            "hi": "बहुत अच्छा। मैं वहाँ ज़रूर जाना चाहूँगी।",
-            "roman": "Bahut achchhaa. Main vahaan zaroor jaanaa chaahoongee."
+            "hi": "बहुत-बहुत धन्यवाद! मैं शाम को इसे देखने ज़रूर जाऊँगी।",
+            "roman": "Bahut-bahut dhanyavaad! Main shaam ko ise dekhne zaroor jaaoongee."
           }
+        },
+        {
+          "role": "local",
+          "hi": "ज़रूर जाइएगा, आपको बहुत आनंद आएगा।",
+          "roman": "Zaroor jaaiyegaa, aapko bahut aanand aaegaa.",
+          "en": "Do go, you will enjoy it a lot."
         }
       ]
     },

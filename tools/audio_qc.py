@@ -46,7 +46,7 @@ def main() -> int:
                 for i, (start, end) in enumerate(info["cues"]):
                     ln = s["lines"][i]
                     src = ln["f"] if var == "f" and "f" in ln else ln
-                    spoken = src.get("tts") or to_speech(src["hi"], lexicon)[0]
+                    spoken = to_speech(src.get("tts") or src["hi"], lexicon)[0]
                     chars = len([c for c in spoken if not c.isspace()])
                     rows.append((round((end - start) / max(chars, 1), 4), end - start, s["id"], i + 1, var, src["hi"]))
                     if not duration_ok(spoken, end - start):

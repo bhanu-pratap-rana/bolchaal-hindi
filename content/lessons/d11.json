@@ -19,10 +19,10 @@
       "hi": "रिसेप्शनिस्ट",
       "en": "Receptionist",
       "learner": false,
-      "grammar": "neutral",
+      "grammar": "m",
       "voice": {
-        "m": "female_1",
-        "f": "male_1"
+        "m": "male_2",
+        "f": "male_2"
       }
     },
     "hotel_staff": {
@@ -131,6 +131,36 @@
       "hi": "कार्यदिवस",
       "roman": "kaaryadivas",
       "en": "working day"
+    },
+    {
+      "hi": "इंतज़ार",
+      "roman": "intazaar",
+      "en": "wait"
+    },
+    {
+      "hi": "जमा",
+      "roman": "jamaa",
+      "en": "handed in, submitted"
+    },
+    {
+      "hi": "कॉपी",
+      "roman": "copy",
+      "en": "copy"
+    },
+    {
+      "hi": "आपातकालीन",
+      "roman": "aapaatkaaleen",
+      "en": "emergency (adj.)"
+    },
+    {
+      "hi": "संपर्क",
+      "roman": "sampark",
+      "en": "contact"
+    },
+    {
+      "hi": "गाड़ी का नंबर",
+      "roman": "gaadee kaa number",
+      "en": "vehicle number"
     }
   ],
   "scenes": [
@@ -142,82 +172,93 @@
       "lines": [
         {
           "role": "traveller",
-          "hi": "नमस्ते। मेरा पासपोर्ट नहीं मिल रहा है। क्या किसी ने जमा कराया है?",
-          "roman": "Namaste. Meraa passport naheen mil rahaa hai. Kyaa kisee ne jamaa karaayaa hai?",
-          "en": "Hello. I can't find my passport. Has anyone turned it in?"
+          "hi": "नमस्ते! मेरा पासपोर्ट नहीं मिल रहा है। क्या किसी ने यहाँ जमा कराया है?",
+          "roman": "Namaste! Meraa passport naheen mil rahaa hai. Kyaa kisee ne yahaan jamaa karaayaa hai?",
+          "en": "Hello! I cannot find my passport. Has anyone deposited it here?"
         },
         {
           "role": "receptionist",
-          "hi": "कृपया अपना नाम बताइए।",
-          "roman": "Kripyaa apnaa naam bataaiye.",
-          "en": "May I have your name, please?"
+          "hi": "नमस्ते सर! कृपया अपना नाम और कमरा नंबर बताइए।",
+          "roman": "Namaste sir! Kripyaa apnaa naam aur kamraa number bataaiye.",
+          "en": "Hello sir! Please tell me your name and room number.",
+          "f": {
+            "hi": "नमस्ते मैडम! कृपया अपना नाम और कमरा नंबर बताइए।",
+            "roman": "Namaste madam! Kripyaa apnaa naam aur kamraa number bataaiye.",
+            "en": "Hello ma'am! Please tell me your name and room number."
+          }
         },
         {
           "role": "traveller",
-          "hi": "मेरा नाम डेविड स्मिथ है। मैं कमरा संख्या 305 में ठहरा हूँ।",
-          "roman": "Meraa naam David Smith hai. Main kamraa sankhyaa 305 mein thehraa hoon.",
-          "en": "My name is David Smith. I am staying in room number 305.",
+          "hi": "मैं कमरा नंबर 305 में ठहरा हूँ। क्या आप कृपया जाँच सकते हैं?",
+          "roman": "Main kamraa number 305 mein thahraa hoon. Kyaa aap kripyaa jaanch sakte hain?",
+          "en": "I am staying in room number 305. Could you please check?",
           "f": {
-            "hi": "मेरा नाम डेविड स्मिथ है। मैं कमरा संख्या 305 में ठहरी हूँ।",
-            "roman": "Meraa naam David Smith hai. Main kamraa sankhyaa 305 mein thehree hoon."
+            "hi": "मैं कमरा नंबर 305 में ठहरी हूँ। क्या आप कृपया जाँच सकते हैं?",
+            "roman": "Main kamraa number 305 mein thahree hoon. Kyaa aap kripyaa jaanch sakte hain?"
           }
         },
         {
           "role": "receptionist",
-          "hi": "कृपया कुछ देर प्रतीक्षा कीजिए।",
-          "roman": "Kripyaa kuchh der prateekshaa keejiye.",
-          "en": "Please wait for a moment."
+          "hi": "जी सर, कृपया कुछ देर इंतज़ार कीजिए।",
+          "roman": "Jee sir, kripyaa kuchh der intazaar keejiye.",
+          "en": "Yes sir, please wait for a moment.",
+          "f": {
+            "hi": "जी मैडम, कृपया कुछ देर इंतज़ार कीजिए।",
+            "roman": "Jee madam, kripyaa kuchh der intazaar keejiye.",
+            "en": "Yes ma'am, please wait for a moment."
+          }
         },
         {
           "role": "receptionist",
-          "hi": "क्षमा कीजिए, हमारे पास आपका पासपोर्ट जमा नहीं हुआ है।",
-          "roman": "Kshamaa keejiye, hamaare paas aapkaa passport jamaa naheen huaa hai.",
-          "en": "I'm sorry. No one has handed in your passport."
+          "hi": "माफ़ कीजिए सर, हमारे पास आपका पासपोर्ट जमा नहीं हुआ है।",
+          "roman": "Maaf keejiye sir, hamaare paas aapkaa passport jamaa naheen huaa hai.",
+          "en": "Sorry sir, your passport has not been deposited with us.",
+          "f": {
+            "hi": "माफ़ कीजिए मैडम, हमारे पास आपका पासपोर्ट जमा नहीं हुआ है।",
+            "roman": "Maaf keejiye madam, hamaare paas aapkaa passport jamaa naheen huaa hai.",
+            "en": "Sorry ma'am, your passport has not been deposited with us."
+          }
         },
         {
           "role": "traveller",
-          "hi": "क्या सीसीटीवी कैमरे की जाँच की जा सकती है?",
-          "roman": "Kyaa CCTV camere kee jaanch kee jaa saktee hai?",
-          "en": "Could you please check the CCTV footage?"
+          "hi": "क्या होटल के सीसीटीवी कैमरे की जाँच की जा सकती है?",
+          "roman": "Kyaa hotel ke CCTV camere kee jaanch kee jaa saktee hai?",
+          "en": "Can the hotel's CCTV camera be checked?"
         },
         {
           "role": "receptionist",
-          "hi": "जी, हम सुरक्षा विभाग से बात करते हैं।",
-          "roman": "Jee, hum surakshaa vibhaag se baat karte hain.",
-          "en": "Certainly. We will contact the security department."
-        }
-      ]
-    },
-    {
-      "id": "d11s2",
-      "title_hi": "टैक्सी में छूट जाने की संभावना",
-      "title_en": "Maybe it was left in a taxi",
-      "situation": "You think you left your passport in a taxi and tell the hotel staff.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मुझे लगता है कि मेरा पासपोर्ट टैक्सी में छूट गया है।",
-          "roman": "Mujhe lagtaa hai ki meraa passport taxi mein chhoot gayaa hai.",
-          "en": "I think I left my passport in a taxi."
-        },
-        {
-          "role": "hotel_staff",
-          "hi": "क्या आपके पास टैक्सी की रसीद या वाहन संख्या है?",
-          "roman": "Kyaa aapke paas taxi kee raseed yaa vaahan sankhyaa hai?",
-          "en": "Do you have the taxi receipt or the vehicle number?"
+          "hi": "जी बिल्कुल, मैं अभी सुरक्षा विभाग से बात करता हूँ।",
+          "roman": "Jee bilkul, main abhee surakshaa vibhaag se baat kartaa hoon.",
+          "en": "Yes certainly, I will talk to the security department right away."
         },
         {
           "role": "traveller",
-          "hi": "जी, यह रसीद मेरे पास है।",
-          "roman": "Jee, yeh raseed mere paas hai.",
-          "en": "Yes, I have the receipt."
+          "hi": "एक बात और, मुझे लगता है कि शायद मेरा पासपोर्ट कल शाम वाली टैक्सी में छूट गया है।",
+          "roman": "Ek baat aur, mujhe lagtaa hai ki shaayad meraa passport kal shaam vaalee taxi mein chhoot gayaa hai.",
+          "en": "One more thing, I think maybe my passport was left in yesterday evening's taxi."
         },
         {
-          "role": "hotel_staff",
-          "hi": "हम टैक्सी कंपनी से तुरंत संपर्क करेंगे।",
-          "roman": "Hum taxi company se turant sampark karenge.",
-          "en": "We will contact the taxi company immediately.",
-          "gender_ok": true
+          "role": "receptionist",
+          "hi": "क्या आपके पास उस टैक्सी की रसीद या गाड़ी का नंबर है?",
+          "roman": "Kyaa aapke paas us taxi kee raseed yaa gaadee kaa number hai?",
+          "en": "Do you have the receipt or vehicle number of that taxi?"
+        },
+        {
+          "role": "traveller",
+          "hi": "जी हाँ, यह रसीद मेरे पास है।",
+          "roman": "Jee haan, yeh raseed mere paas hai.",
+          "en": "Yes, I have this receipt with me."
+        },
+        {
+          "role": "receptionist",
+          "hi": "बहुत बढ़िया सर। हम टैक्सी कंपनी से तुरंत संपर्क करते हैं। तब तक आप पास के पुलिस थाने में एक शिकायत भी दर्ज करा दीजिए।",
+          "roman": "Bahut badhiyaa sir. Hum taxi company se turant sampark karte hain. Tab tak aap paas ke police thaane mein ek shikaayat bhee darj karaa deejiye.",
+          "en": "Very good, sir. We will contact the taxi company immediately. Meanwhile, you should also file a complaint at the nearby police station.",
+          "f": {
+            "hi": "बहुत बढ़िया मैडम। हम टैक्सी कंपनी से तुरंत संपर्क करते हैं। तब तक आप पास के पुलिस थाने में एक शिकायत भी दर्ज करा दीजिए।",
+            "roman": "Bahut badhiyaa madam. Hum taxi company se turant sampark karte hain. Tab tak aap paas ke police thaane mein ek shikaayat bhee darj karaa deejiye.",
+            "en": "Very good, ma'am. We will contact the taxi company immediately. Meanwhile, you should also file a complaint at the nearby police station."
+          }
         }
       ]
     },
@@ -229,51 +270,58 @@
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरा पासपोर्ट खो गया है।",
-          "roman": "Meraa passport kho gayaa hai.",
-          "en": "I have lost my passport."
+          "hi": "नमस्ते! मेरा पासपोर्ट खो गया है। मुझे इसकी शिकायत दर्ज करानी है।",
+          "roman": "Namaste! Meraa passport kho gayaa hai. Mujhe iskee shikaayat darj karaanee hai.",
+          "en": "Hello! My passport is lost. I need to file a complaint for it."
         },
         {
           "role": "police_officer",
-          "hi": "आपने इसे आख़िरी बार कहाँ देखा था?",
-          "roman": "Aapne ise aakhiree baar kahaan dekhaa thaa?",
-          "en": "Where did you last see it?"
+          "hi": "नमस्ते! आपने इसे आख़िरी बार कहाँ देखा था?",
+          "roman": "Namaste! Aapne ise aakhiree baar kahaan dekhaa thaa?",
+          "en": "Hello! Where did you see it last?"
         },
         {
           "role": "traveller",
-          "hi": "कल शाम होटल से बाज़ार जाते समय।",
-          "roman": "Kal shaam hotel se baazaar jaate samay.",
-          "en": "Yesterday evening while travelling from the hotel to the market."
+          "hi": "कल शाम होटल से बाज़ार जाते समय यह मेरे बैग में ही था।",
+          "roman": "Kal shaam hotel se baazaar jaate samay yeh mere bag mein hee thaa.",
+          "en": "It was in my bag yesterday evening while going from the hotel to the market."
         },
         {
           "role": "police_officer",
-          "hi": "क्या किसी पर आपको संदेह है?",
-          "roman": "Kyaa kisee par aapko sandeh hai?",
+          "hi": "क्या आपको किसी पर कोई संदेह है?",
+          "roman": "Kyaa aapko kisee par koee sandeh hai?",
           "en": "Do you suspect anyone?"
         },
         {
           "role": "traveller",
-          "hi": "नहीं।",
-          "roman": "Naheen.",
-          "en": "No."
+          "hi": "नहीं, मुझे लगता है यह टैक्सी में ही कहीं गिर गया है।",
+          "roman": "Naheen, mujhe lagtaa hai yeh taxi mein hee kaheen gir gayaa hai.",
+          "en": "No, I think it fell somewhere in the taxi itself."
         },
         {
           "role": "police_officer",
-          "hi": "कृपया यह शिकायत प्रपत्र भरिए।",
-          "roman": "Kripyaa yeh shikaayat prapatra bhariye.",
-          "en": "Please fill out this complaint form."
+          "hi": "ठीक है। कृपया यह शिकायत फ़ॉर्म भर दीजिए।",
+          "roman": "Theek hai. Kripyaa yeh shikaayat form bhar deejiye.",
+          "en": "Okay. Please fill out this complaint form."
         },
         {
           "role": "traveller",
-          "hi": "क्या मुझे शिकायत की एक प्रति मिल सकती है?",
-          "roman": "Kyaa mujhe shikaayat kee ek prati mil saktee hai?",
-          "en": "May I have a copy of the complaint?"
+          "hi": "जी, मैंने भर दिया है। क्या मुझे इस शिकायत की एक कॉपी मिल सकती है?",
+          "roman": "Jee, mainne bhar diyaa hai. Kyaa mujhe is shikaayat kee ek copy mil saktee hai?",
+          "en": "Yes, I have filled it out. Can I get a copy of this complaint?"
         },
         {
           "role": "police_officer",
-          "hi": "जी, यह प्रति आपके दूतावास में काम आएगी।",
-          "roman": "Jee, yeh prati aapke dootaavaas mein kaam aaegee.",
-          "en": "Certainly. You will need it at your embassy."
+          "hi": "जी हाँ, यह लीजिए। यह कॉपी आपके देश के दूतावास (Embassy) में नया पासपोर्ट बनवाने के काम आएगी।",
+          "roman": "Jee haan, yeh leejiye. Yeh copy aapke desh ke dootaavaas (Embassy) mein nayaa passport banvaane ke kaam aaegee.",
+          "en": "Yes, here it is. This copy will be useful at your country's embassy to get a new passport made.",
+          "tts": "जी हाँ, यह लीजिए। यह कॉपी आपके देश के दूतावास में नया पासपोर्ट बनवाने के काम आएगी।"
+        },
+        {
+          "role": "traveller",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -285,39 +333,46 @@
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरा पासपोर्ट खो गया है। मुझे नया पासपोर्ट चाहिए।",
-          "roman": "Meraa passport kho gayaa hai. Mujhe nayaa passport chaahiye.",
-          "en": "I have lost my passport. I need a new one."
+          "hi": "नमस्ते! मेरा पासपोर्ट खो गया है। मुझे नया आपातकालीन पासपोर्ट चाहिए।",
+          "roman": "Namaste! Meraa passport kho gayaa hai. Mujhe nayaa aapaatkaaleen passport chaahiye.",
+          "en": "Hello! My passport is lost. I need a new emergency passport."
         },
         {
           "role": "embassy_officer",
-          "hi": "क्या आपने पुलिस में शिकायत दर्ज कराई है?",
-          "roman": "Kyaa aapne police mein shikaayat darj karaaee hai?",
-          "en": "Have you filed a police report?"
+          "hi": "नमस्ते! क्या आपने स्थानीय पुलिस थाने में शिकायत दर्ज कराई है?",
+          "roman": "Namaste! Kyaa aapne sthaaneey police thaane mein shikaayat darj karaaee hai?",
+          "en": "Hello! Have you filed a complaint at the local police station?"
         },
         {
           "role": "traveller",
-          "hi": "जी, यह उसकी प्रति है।",
-          "roman": "Jee, yeh uskee prati hai.",
-          "en": "Yes. Here is a copy."
+          "hi": "जी हाँ, यह पुलिस शिकायत की कॉपी है।",
+          "roman": "Jee haan, yeh police shikaayat kee copy hai.",
+          "en": "Yes, here is the copy of the police complaint."
         },
         {
           "role": "embassy_officer",
-          "hi": "कृपया अपना पहचान-पत्र और दो पासपोर्ट आकार के फोटो भी दीजिए।",
-          "roman": "Kripyaa apnaa pehchaan-patra aur do passport aakaar ke photo bhee deejiye.",
-          "en": "Please provide your identity document and two passport-size photographs."
+          "hi": "ठीक है। कृपया अपना कोई दूसरा पहचान-पत्र और दो पासपोर्ट साइज फ़ोटो भी दीजिए।",
+          "roman": "Theek hai. Kripyaa apnaa koee doosraa pehchaan-patra aur do passport size photo bhee deejiye.",
+          "en": "Okay. Please also give any other ID proof of yours and two passport-size photos."
         },
         {
           "role": "traveller",
-          "hi": "नया पासपोर्ट बनने में कितना समय लगेगा?",
-          "roman": "Nayaa passport banne mein kitnaa samay lagegaa?",
-          "en": "How long will it take to get a new passport?"
+          "hi": "यह लीजिए, मेरे पास ड्राइविंग लाइसेंस और फ़ोटो दोनों हैं। नया पासपोर्ट बनने में कितना समय लगेगा?",
+          "roman": "Yeh leejiye, mere paas driving license aur photo donon hain. Nayaa passport banne mein kitnaa samay lagegaa?",
+          "en": "Here you go, I have both my driving license and photos. How long will it take to get the new passport?"
         },
         {
           "role": "embassy_officer",
-          "hi": "सामान्यतः दो से तीन कार्यदिवस लगेंगे।",
-          "roman": "Saamaanyatah do se teen kaaryadivas lagenge.",
-          "en": "It usually takes two to three working days."
+          "hi": "सामान्यतः दो से तीन कार्यदिवस लगेंगे। तैयार होते ही हम आपको फ़ोन कर देंगे।",
+          "roman": "Saamaanyatah do se teen kaaryadivas lagenge. Taiyaar hote hee hum aapko phone kar denge.",
+          "en": "Normally it will take two to three working days. We will call you as soon as it is ready.",
+          "gender_ok": true
+        },
+        {
+          "role": "traveller",
+          "hi": "आपकी मदद के लिए बहुत-बहुत धन्यवाद!",
+          "roman": "Aapkee madad ke liye bahut-bahut dhanyavaad!",
+          "en": "Thank you very much for your help!"
         }
       ]
     }

@@ -29,10 +29,10 @@
       "hi": "रिसेप्शनिस्ट",
       "en": "Receptionist",
       "learner": false,
-      "grammar": "m",
+      "grammar": "f",
       "voice": {
-        "m": "male_2",
-        "f": "male_2"
+        "m": "female_2",
+        "f": "female_2"
       }
     },
     "doctor": {
@@ -265,7 +265,7 @@
           "hi": "नमस्ते। मैं आपकी क्या सहायता कर सकता/सकती हूँ?",
           "roman": "Namaste. Main aapkee kyaa sahaayataa kar saktaa/saktee hoon?",
           "en": "Good morning. How may I help you?",
-          "tts": "नमस्ते। मैं आपकी क्या सहायता कर सकता हूँ?"
+          "tts": "नमस्ते। मैं आपकी क्या सहायता कर सकती हूँ?"
         },
         {
           "role": "traveller",
@@ -297,16 +297,15 @@
         },
         {
           "role": "traveller",
-          "hi": "क्या आप मेरी सहायता कर सकते हैं? मुझे हिंदी अच्छी तरह नहीं आती।",
-          "roman": "Kyaa aap meree sahaayataa kar sakte hain? Mujhe Hindi achchhee tarah naheen aatee.",
+          "hi": "क्या आप मेरी सहायता कर सकती हैं? मुझे हिंदी अच्छी तरह नहीं आती।",
+          "roman": "Kyaa aap meree sahaayataa kar saktee hain? Mujhe Hindi achchhee tarah naheen aatee.",
           "en": "Could you help me? I don't speak Hindi very well."
         },
         {
           "role": "receptionist",
-          "hi": "अवश्य। मैं आपकी सहायता करता/करती हूँ।",
-          "roman": "Avashya. Main aapkee sahaayataa kartaa/kartee hoon.",
-          "en": "Certainly. I'll help you.",
-          "tts": "अवश्य। मैं आपकी सहायता करता हूँ।"
+          "hi": "अवश्य। मैं आपकी सहायता करती हूँ।",
+          "roman": "Avashya. Main aapkee sahaayataa kartee hoon.",
+          "en": "Certainly. I'll help you."
         },
         {
           "role": "receptionist",
@@ -449,105 +448,6 @@
           "hi": "धन्यवाद।",
           "roman": "Dhanyavaad.",
           "en": "Thank you."
-        },
-        {
-          "role": "pharmacist",
-          "hi": "शीघ्र स्वस्थ हो जाइए।",
-          "roman": "Sheeghra svasth ho jaaiye.",
-          "en": "Get well soon."
-        }
-      ]
-    },
-    {
-      "id": "d10s5",
-      "title_hi": "अचानक अधिक तबीयत खराब होना",
-      "title_en": "Suddenly feeling much worse",
-      "situation": "You suddenly have trouble breathing and need an ambulance.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "मुझे साँस लेने में कठिनाई हो रही है। कृपया एम्बुलेंस बुलाइए।",
-          "roman": "Mujhe saans lene mein kathinaaee ho rahee hai. Kripyaa ambulance bulaaiye.",
-          "en": "I'm having difficulty breathing. Please call an ambulance."
-        },
-        {
-          "role": "staff",
-          "hi": "घबराइए नहीं। मैं तुरंत एम्बुलेंस बुलाता हूँ।",
-          "roman": "Ghabraaiye naheen. Main turant ambulance bulaataa hoon.",
-          "en": "Don't worry. I'll call an ambulance right away."
-        }
-      ]
-    },
-    {
-      "id": "d10s6",
-      "title_hi": "दवा उपलब्ध न होना",
-      "title_en": "Medicine not available",
-      "situation": "The pharmacy does not have your medicine, so you ask for an alternative.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "क्या यह दवा उपलब्ध है?",
-          "roman": "Kyaa yeh davaa upalabdh hai?",
-          "en": "Is this medicine available?"
-        },
-        {
-          "role": "pharmacist",
-          "hi": "क्षमा कीजिए, यह दवा अभी उपलब्ध नहीं है।",
-          "roman": "Kshamaa keejiye, yeh davaa abhee upalabdh naheen hai.",
-          "en": "I'm sorry. This medicine is currently out of stock."
-        },
-        {
-          "role": "traveller",
-          "hi": "क्या इसका कोई दूसरा विकल्प है?",
-          "roman": "Kyaa iskaa koee doosraa vikalp hai?",
-          "en": "Is there an alternative?"
-        },
-        {
-          "role": "pharmacist",
-          "hi": "जी हाँ। डॉक्टर द्वारा अनुमोदित यह दवा उपलब्ध है।",
-          "roman": "Jee haan. Doctor dvaaraa anumodit yeh davaa upalabdh hai.",
-          "en": "Yes. This medicine is an approved alternative prescribed by your doctor."
-        }
-      ]
-    },
-    {
-      "id": "d10s7",
-      "title_hi": "एलर्जी की जानकारी देना",
-      "title_en": "Telling the doctor about an allergy",
-      "situation": "The doctor asks whether you are allergic to any medicine.",
-      "lines": [
-        {
-          "role": "doctor",
-          "hi": "क्या आपको किसी दवा से एलर्जी है?",
-          "roman": "Kyaa aapko kisee davaa se allergy hai?",
-          "en": "Are you allergic to any medicine?"
-        },
-        {
-          "role": "traveller",
-          "hi": "जी हाँ। मुझे पेनिसिलिन से एलर्जी है।",
-          "roman": "Jee haan. Mujhe penicillin se allergy hai.",
-          "en": "Yes. I'm allergic to penicillin."
-        }
-      ]
-    },
-    {
-      "id": "d10s8",
-      "title_hi": "भाषा की समस्या",
-      "title_en": "Language difficulty",
-      "situation": "At the hospital, you ask whether someone speaks English.",
-      "lines": [
-        {
-          "role": "traveller",
-          "hi": "क्या यहाँ कोई अंग्रेज़ी बोल सकता है?",
-          "roman": "Kyaa yahaan koee angrezee bol saktaa hai?",
-          "en": "Does anyone here speak English?"
-        },
-        {
-          "role": "hospital_staff",
-          "hi": "जी हाँ। हमारे एक कर्मचारी अंग्रेज़ी बोलते हैं। वे आपकी सहायता करेंगे।",
-          "roman": "Jee haan. Hamaare ek karmachaaree angrezee bolte hain. Ve aapkee sahaayataa karenge.",
-          "en": "Yes. One of our staff members speaks English and will assist you.",
-          "gender_ok": true
         }
       ]
     }

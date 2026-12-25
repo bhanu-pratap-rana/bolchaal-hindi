@@ -34,6 +34,16 @@
         "m": "male_2",
         "f": "male_2"
       }
+    },
+    "colleague": {
+      "hi": "सहकर्मी",
+      "en": "Colleague",
+      "learner": false,
+      "grammar": "m",
+      "voice": {
+        "m": "male_2",
+        "f": "male_1"
+      }
     }
   },
   "vocab": [
@@ -94,7 +104,7 @@
     },
     {
       "hi": "हस्तशिल्प",
-      "roman": "hastshilp",
+      "roman": "hastashilp",
       "en": "handicraft"
     },
     {
@@ -166,6 +176,46 @@
       "hi": "पैक करना",
       "roman": "pack karnaa",
       "en": "to pack"
+    },
+    {
+      "hi": "सूती",
+      "roman": "sootee",
+      "en": "cotton"
+    },
+    {
+      "hi": "त्योहार",
+      "roman": "tyohaar",
+      "en": "festival"
+    },
+    {
+      "hi": "साइज़",
+      "roman": "size",
+      "en": "size"
+    },
+    {
+      "hi": "डिब्बा",
+      "roman": "dibbaa",
+      "en": "box"
+    },
+    {
+      "hi": "टूटा हुआ",
+      "roman": "tootaa huaa",
+      "en": "broken"
+    },
+    {
+      "hi": "रसीद",
+      "roman": "raseed",
+      "en": "receipt"
+    },
+    {
+      "hi": "वारंटी",
+      "roman": "warranty",
+      "en": "warranty"
+    },
+    {
+      "hi": "साथी",
+      "roman": "saathee",
+      "en": "colleague, companion"
     }
   ],
   "scenes": [
@@ -225,7 +275,7 @@
         {
           "role": "staff",
           "hi": "जी हाँ। वह इलेक्ट्रॉनिक्स अनुभाग में है।",
-          "roman": "Jee haan. Vah electronics anubhaag mein hai.",
+          "roman": "Jee haan. Voh electronics anubhaag mein hai.",
           "en": "Yes. You can find it in the electronics section."
         },
         {
@@ -332,7 +382,8 @@
           "role": "customer",
           "hi": "मध्यम (Medium)।",
           "roman": "Madhyam (Medium).",
-          "en": "Medium."
+          "en": "Medium.",
+          "tts": "मध्यम।"
         },
         {
           "role": "shopkeeper",
@@ -376,18 +427,14 @@
       "lines": [
         {
           "role": "customer",
-          "hi": "मैं अपने परिवार और मित्रों के लिए कुछ स्मृति-चिह्न खरीदना चाहता हूँ।",
-          "roman": "Main apne parivaar aur mitron ke liye kuchh smriti-chihn khareednaa chaahtaa hoon.",
-          "en": "I would like to buy some souvenirs for my family and friends.",
-          "f": {
-            "hi": "मैं अपने परिवार और मित्रों के लिए कुछ स्मृति-चिह्न खरीदना चाहती हूँ।",
-            "roman": "Main apne parivaar aur mitron ke liye kuchh smriti-chihn khareednaa chaahtee hoon."
-          }
+          "hi": "मुझे अपने परिवार और मित्रों को देने के लिए यहाँ की मशहूर हस्तशिल्प की चीज़ें खरीदनी हैं।",
+          "roman": "Mujhe apne parivaar aur mitron ko dene ke liye yahaan kee mashhoor hastashilp kee cheezen khareednee hain.",
+          "en": "I want to buy famous local handicrafts from here to gift to my family and friends."
         },
         {
           "role": "shopkeeper",
           "hi": "हमारे पास हस्तशिल्प, लकड़ी की नक्काशी, पीतल की कलाकृतियाँ, अगरबत्ती, भारतीय चाय और मसाले उपलब्ध हैं।",
-          "roman": "Hamaare paas hastshilp, lakdee kee nakkaashee, peetal kee kalaakritiyaan, agarbattee, Bhaarteey chaay aur masaale upalabdh hain.",
+          "roman": "Hamaare paas hastashilp, lakdee kee nakkaashee, peetal kee kalaakritiyaan, agarbattee, Bhaarteey chaay aur masaale upalabdh hain.",
           "en": "We have handicrafts, wooden carvings, brass artefacts, incense sticks, Indian tea, and spices."
         },
         {
@@ -421,40 +468,82 @@
       "id": "d09s5",
       "title_hi": "कीमत पूछना",
       "title_en": "Asking the price",
-      "situation": "You ask the price of a kurta and whether there is a discount.",
+      "situation": "You ask the price of a kurta, find out about a discount and decide to buy it.",
       "lines": [
         {
           "role": "customer",
-          "hi": "इस कुर्ते की कीमत क्या है?",
-          "roman": "Is kurte kee keemat kyaa hai?",
-          "en": "How much is this kurta?"
+          "hi": "नमस्ते! यह नीला कुर्ता बहुत अच्छा लग रहा है। इसकी कीमत क्या है?",
+          "roman": "Namaste! Yeh neelaa kurtaa bahut achchhaa lag rahaa hai. Iskee keemat kyaa hai?",
+          "en": "Hello! This blue kurta looks very nice. What is its price?"
         },
         {
           "role": "shopkeeper",
-          "hi": "₹1,200।",
-          "roman": "Baarah sau rupaye.",
-          "en": "It is ₹1,200."
-        },
-        {
-          "role": "customer",
-          "hi": "क्या इस पर कोई छूट है?",
-          "roman": "Kyaa is par koee chhoot hai?",
-          "en": "Is there any discount?"
-        },
-        {
-          "role": "shopkeeper",
-          "hi": "जी, आज दस प्रतिशत की छूट है।",
-          "roman": "Jee, aaj das pratishat kee chhoot hai.",
-          "en": "Yes. There is a 10% discount today."
-        },
-        {
-          "role": "customer",
-          "hi": "अच्छा, मैं इसे खरीद लेता हूँ।",
-          "roman": "Achchhaa, main ise khareed letaa hoon.",
-          "en": "Great. I'll buy it.",
+          "hi": "नमस्ते सर! यह शुद्ध सूती (कॉटन) का कुर्ता है। इसकी कीमत ₹1,200 है।",
+          "roman": "Namaste sir! Yeh shuddh sootee (cotton) kaa kurtaa hai. Iskee keemat baarah sau rupaye hai.",
+          "en": "Hello sir! This is a pure cotton kurta. Its price is ₹1,200.",
           "f": {
-            "hi": "अच्छा, मैं इसे खरीद लेती हूँ।",
-            "roman": "Achchhaa, main ise khareed letee hoon."
+            "hi": "नमस्ते मैडम! यह शुद्ध सूती (कॉटन) का कुर्ता है। इसकी कीमत ₹1,200 है।",
+            "roman": "Namaste madam! Yeh shuddh sootee (cotton) kaa kurtaa hai. Iskee keemat baarah sau rupaye hai.",
+            "en": "Hello ma'am! This is a pure cotton kurta. Its price is ₹1,200.",
+            "tts": "नमस्ते मैडम! यह शुद्ध सूती का कुर्ता है। इसकी कीमत ₹1,200 है।"
+          },
+          "tts": "नमस्ते सर! यह शुद्ध सूती का कुर्ता है। इसकी कीमत ₹1,200 है।"
+        },
+        {
+          "role": "customer",
+          "hi": "कपड़ा तो काफी अच्छा है। क्या इस पर कोई छूट भी मिल रही है?",
+          "roman": "Kapdaa to kaafee achchhaa hai. Kyaa is par koee chhoot bhee mil rahee hai?",
+          "en": "The fabric is quite good. Is there any discount available on this as well?"
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "जी सर, आज हमारे स्टोर में त्योहार का ऑफ़र चल रहा है। इस पर दस प्रतिशत की छूट है।",
+          "roman": "Jee sir, aaj hamaare store mein tyohaar kaa offer chal rahaa hai. Is par das pratishat kee chhoot hai.",
+          "en": "Yes sir, today there is a festive offer running in our store. There is a ten percent discount on this.",
+          "f": {
+            "hi": "जी मैडम, आज हमारे स्टोर में त्योहार का ऑफ़र चल रहा है। इस पर दस प्रतिशत की छूट है।",
+            "roman": "Jee madam, aaj hamaare store mein tyohaar kaa offer chal rahaa hai. Is par das pratishat kee chhoot hai.",
+            "en": "Yes ma'am, today there is a festive offer running in our store. There is a ten percent discount on this."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "यह तो बहुत अच्छी बात है! फिर तो यह ₹1,080 का पड़ेगा, है ना?",
+          "roman": "Yeh to bahut achchhee baat hai! Phir to yeh ek hazaar assee rupaye kaa padegaa, hai naa?",
+          "en": "That is great! Then it will cost ₹1,080, right?"
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "जी बिल्कुल सर। क्या आप इसे पहनकर देखना (ट्राई करना) चाहेंगे?",
+          "roman": "Jee bilkul sir. Kyaa aap ise pahankar dekhnaa (try karnaa) chaahenge?",
+          "en": "Yes, absolutely sir. Would you like to try it on?",
+          "f": {
+            "hi": "जी बिल्कुल मैडम। क्या आप इसे पहनकर देखना (ट्राई करना) चाहेंगी?",
+            "roman": "Jee bilkul madam. Kyaa aap ise pahankar dekhnaa (try karnaa) chaahengee?",
+            "en": "Yes, absolutely ma'am. Would you like to try it on?",
+            "tts": "जी बिल्कुल मैडम। क्या आप इसे पहनकर देखना चाहेंगी?"
+          },
+          "tts": "जी बिल्कुल सर। क्या आप इसे पहनकर देखना चाहेंगे?"
+        },
+        {
+          "role": "customer",
+          "hi": "नहीं, मेरा साइज़ 'लार्ज' है और यह बिल्कुल सही आएगा। मैं इसे खरीद लेता हूँ।",
+          "roman": "Naheen, meraa size 'large' hai aur yeh bilkul sahee aaegaa. Main ise khareed letaa hoon.",
+          "en": "No, my size is 'Large' and this will fit perfectly. I will buy it.",
+          "f": {
+            "hi": "नहीं, मेरा साइज़ 'लार्ज' है और यह बिल्कुल सही आएगा। मैं इसे खरीद लेती हूँ।",
+            "roman": "Naheen, meraa size 'large' hai aur yeh bilkul sahee aaegaa. Main ise khareed letee hoon."
+          }
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "बहुत बढ़िया सर। मैं इसे अभी बिलिंग काउंटर पर भेज देता हूँ।",
+          "roman": "Bahut badhiyaa sir. Main ise abhee billing counter par bhej detaa hoon.",
+          "en": "Very good, sir. I will send it to the billing counter right away.",
+          "f": {
+            "hi": "बहुत बढ़िया मैडम। मैं इसे अभी बिलिंग काउंटर पर भेज देता हूँ।",
+            "roman": "Bahut badhiyaa madam. Main ise abhee billing counter par bhej detaa hoon.",
+            "en": "Very good, ma'am. I will send it to the billing counter right away."
           }
         }
       ]
@@ -468,7 +557,7 @@
         {
           "role": "customer",
           "hi": "यह हस्तशिल्प की वस्तु बहुत पसंद आई। इसकी कीमत क्या है?",
-          "roman": "Yeh hastshilp kee vastu bahut pasand aaee. Iskee keemat kyaa hai?",
+          "roman": "Yeh hastashilp kee vastu bahut pasand aaee. Iskee keemat kyaa hai?",
           "en": "I really like this handicraft. How much is it?"
         },
         {
@@ -569,47 +658,80 @@
       "id": "d09s8",
       "title_hi": "वस्तु बदलना",
       "title_en": "Exchanging an item",
-      "situation": "The next day, you bring back a kurta that is too small.",
+      "situation": "The next day, you bring back a kurta that is too small and try on a larger one.",
       "lines": [
         {
           "role": "customer",
-          "hi": "नमस्ते! मैं यह कुर्ता बदलना चाहता हूँ।",
-          "roman": "Namaste! Main yeh kurtaa badalnaa chaahtaa hoon.",
-          "en": "Hello! I'd like to exchange this kurta.",
+          "hi": "नमस्ते! मैंने कल यहाँ से यह कुर्ता खरीदा था। मैं इसे बदलना चाहता हूँ।",
+          "roman": "Namaste! Mainne kal yahaan se yeh kurtaa khareedaa thaa. Main ise badalnaa chaahtaa hoon.",
+          "en": "Hello! I bought this kurta from here yesterday. I want to exchange it.",
           "f": {
-            "hi": "नमस्ते! मैं यह कुर्ता बदलना चाहती हूँ।",
-            "roman": "Namaste! Main yeh kurtaa badalnaa chaahtee hoon."
+            "hi": "नमस्ते! मैंने कल यहाँ से यह कुर्ता खरीदा था। मैं इसे बदलना चाहती हूँ।",
+            "roman": "Namaste! Mainne kal yahaan se yeh kurtaa khareedaa thaa. Main ise badalnaa chaahtee hoon."
           }
         },
         {
           "role": "shopkeeper",
-          "hi": "क्या कोई समस्या है?",
-          "roman": "Kyaa koee samasyaa hai?",
-          "en": "Is there any problem?"
+          "hi": "नमस्ते सर! क्या कोई समस्या है?",
+          "roman": "Namaste sir! Kyaa koee samasyaa hai?",
+          "en": "Hello sir! Is there any problem?",
+          "f": {
+            "hi": "नमस्ते मैडम! क्या कोई समस्या है?",
+            "roman": "Namaste madam! Kyaa koee samasyaa hai?",
+            "en": "Hello ma'am! Is there any problem?"
+          }
         },
         {
           "role": "customer",
-          "hi": "इसका साइज़ मेरे लिए छोटा है।",
-          "roman": "Iskaa size mere liye chhotaa hai.",
-          "en": "It's too small for me."
+          "hi": "जी, इसका साइज़ मेरे लिए छोटा है।",
+          "roman": "Jee, iskaa size mere liye chhotaa hai.",
+          "en": "Yes, its size is small for me."
         },
         {
           "role": "shopkeeper",
-          "hi": "क्या आपके पास बिल है?",
-          "roman": "Kyaa aapke paas bill hai?",
-          "en": "Do you have the receipt?"
+          "hi": "कोई बात नहीं। क्या आपके पास बिल है?",
+          "roman": "Koee baat naheen. Kyaa aapke paas bill hai?",
+          "en": "No problem. Do you have the bill?"
         },
         {
           "role": "customer",
-          "hi": "जी, यह रहा।",
-          "roman": "Jee, yeh rahaa.",
-          "en": "Yes, here it is."
+          "hi": "जी, यह रहा बिल और कपड़े का टैग भी लगा हुआ है।",
+          "roman": "Jee, yeh rahaa bill aur kapde kaa tag bhee lagaa huaa hai.",
+          "en": "Yes, here is the bill and the clothing tag is also attached."
         },
         {
           "role": "shopkeeper",
-          "hi": "कोई बात नहीं। हम इसे बड़े साइज़ से बदल देते हैं।",
-          "roman": "Koee baat naheen. Hum ise bade size se badal dete hain.",
-          "en": "No problem. We'll exchange it for a larger size."
+          "hi": "ठीक है सर। मैं इसे बड़े साइज़ से बदल देता हूँ। आप चाहें तो पहनकर देख लीजिए।",
+          "roman": "Theek hai sir. Main ise bade size se badal detaa hoon. Aap chaahen to pahankar dekh leejiye.",
+          "en": "Okay sir. I will exchange it for a larger size. You can try it on if you want.",
+          "f": {
+            "hi": "ठीक है मैडम। मैं इसे बड़े साइज़ से बदल देता हूँ। आप चाहें तो पहनकर देख लीजिए।",
+            "roman": "Theek hai madam. Main ise bade size se badal detaa hoon. Aap chaahen to pahankar dekh leejiye.",
+            "en": "Okay ma'am. I will exchange it for a larger size. You can try it on if you want."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "जी, यह बड़ा साइज़ बिल्कुल सही है। इसे ही पैक कर दीजिए।",
+          "roman": "Jee, yeh badaa size bilkul sahee hai. Ise hee pack kar deejiye.",
+          "en": "Yes, this larger size fits perfectly. Please pack this one."
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "ज़रूर सर, यह लीजिए आपका नया पैक।",
+          "roman": "Zaroor sir, yeh leejiye aapkaa nayaa pack.",
+          "en": "Sure sir, here is your new pack.",
+          "f": {
+            "hi": "ज़रूर मैडम, यह लीजिए आपका नया पैक।",
+            "roman": "Zaroor madam, yeh leejiye aapkaa nayaa pack.",
+            "en": "Sure ma'am, here is your new pack."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -617,99 +739,85 @@
       "id": "d09s9",
       "title_hi": "वस्तु लौटाना",
       "title_en": "Returning an item",
-      "situation": "You return an item that turned out to be damaged.",
+      "situation": "You bring back an item that turned out to be broken and get a new one.",
       "lines": [
         {
           "role": "customer",
-          "hi": "मैं यह वस्तु लौटाना चाहता हूँ।",
-          "roman": "Main yeh vastu lautaanaa chaahtaa hoon.",
-          "en": "I'd like to return this item.",
+          "hi": "नमस्ते! मैंने कल आपकी दुकान से यह सामान खरीदा था। मैं इसे वापस करना चाहता हूँ।",
+          "roman": "Namaste! Mainne kal aapkee dukaan se yeh saamaan khareedaa thaa. Main ise vaapas karnaa chaahtaa hoon.",
+          "en": "Hello! I bought this item from your shop yesterday. I want to return it.",
           "f": {
-            "hi": "मैं यह वस्तु लौटाना चाहती हूँ।",
-            "roman": "Main yeh vastu lautaanaa chaahtee hoon."
+            "hi": "नमस्ते! मैंने कल आपकी दुकान से यह सामान खरीदा था। मैं इसे वापस करना चाहती हूँ।",
+            "roman": "Namaste! Mainne kal aapkee dukaan se yeh saamaan khareedaa thaa. Main ise vaapas karnaa chaahtee hoon."
           }
         },
         {
           "role": "shopkeeper",
-          "hi": "क्या इसमें कोई समस्या है?",
-          "roman": "Kyaa ismein koee samasyaa hai?",
-          "en": "Is there any problem with it?"
+          "hi": "नमस्ते सर! क्यों, क्या इसमें कोई दिक्कत है?",
+          "roman": "Namaste sir! Kyon, kyaa ismein koee dikkat hai?",
+          "en": "Hello sir! Why, is there any problem with it?",
+          "f": {
+            "hi": "नमस्ते मैडम! क्यों, क्या इसमें कोई दिक्कत है?",
+            "roman": "Namaste madam! Kyon, kyaa ismein koee dikkat hai?",
+            "en": "Hello ma'am! Why, is there any problem with it?"
+          }
         },
         {
           "role": "customer",
-          "hi": "घर जाकर देखा तो यह क्षतिग्रस्त निकली।",
-          "roman": "Ghar jaakar dekhaa to yeh kshatigrast niklee.",
-          "en": "I found it damaged after I got back."
+          "hi": "जी, घर जाकर डिब्बा खोला तो यह अंदर से टूटा हुआ निकला।",
+          "roman": "Jee, ghar jaakar dibbaa kholaa to yeh andar se tootaa huaa niklaa.",
+          "en": "Yes, when I opened the box at home, it turned out to be broken from inside."
         },
         {
           "role": "shopkeeper",
-          "hi": "हमें खेद है। यदि आपके पास बिल है, तो हम इसे बदल सकते हैं या हमारी नीति के अनुसार धन वापस कर सकते हैं।",
-          "roman": "Hamein khed hai. Yadi aapke paas bill hai, to hum ise badal sakte hain yaa hamaaree neeti ke anusaar dhan vaapas kar sakte hain.",
-          "en": "We're sorry about that. If you have the receipt, we can exchange it or refund your money according to our return policy."
+          "hi": "ओह, इसके लिए हमें बहुत माफ़ी चाहते हैं सर। क्या आपके पास इसका बिल है?",
+          "roman": "Oh, iske liye hamen bahut maafee chaahte hain sir. Kyaa aapke paas iskaa bill hai?",
+          "en": "Oh, we are very sorry for this, sir. Do you have its bill?",
+          "f": {
+            "hi": "ओह, इसके लिए हमें बहुत माफ़ी चाहते हैं मैडम। क्या आपके पास इसका बिल है?",
+            "roman": "Oh, iske liye hamen bahut maafee chaahte hain madam. Kyaa aapke paas iskaa bill hai?",
+            "en": "Oh, we are very sorry for this, ma'am. Do you have its bill?"
+          }
         },
         {
           "role": "customer",
-          "hi": "मुझे दूसरी वस्तु लेनी है।",
-          "roman": "Mujhe doosree vastu lenee hai.",
-          "en": "I'd prefer a replacement."
+          "hi": "जी हाँ, यह रहा बिल।",
+          "roman": "Jee haan, yeh rahaa bill.",
+          "en": "Yes, here is the bill."
         },
         {
           "role": "shopkeeper",
-          "hi": "अवश्य।",
-          "roman": "Avashya.",
-          "en": "Certainly."
-        }
-      ]
-    },
-    {
-      "id": "d09s10",
-      "title_hi": "गलत वस्तु मिलना",
-      "title_en": "Getting the wrong item",
-      "situation": "You notice the shopkeeper has given you the wrong product.",
-      "lines": [
-        {
-          "role": "customer",
-          "hi": "क्षमा कीजिए, मुझे लगता है कि आपने गलत सामान दे दिया है।",
-          "roman": "Kshamaa keejiye, mujhe lagtaa hai ki aapne galat saamaan de diyaa hai.",
-          "en": "Excuse me. I think you've given me the wrong item."
-        },
-        {
-          "role": "shopkeeper",
-          "hi": "आपको क्या चाहिए था?",
-          "roman": "Aapko kyaa chaahiye thaa?",
-          "en": "What did you want?"
+          "hi": "ठीक है सर। हमारे नियम के हिसाब से हम इसे तुरंत बदल सकते हैं या आपके पैसे वापस कर सकते हैं। आप क्या चाहेंगे?",
+          "roman": "Theek hai sir. Hamaare niyam ke hisaab se hum ise turant badal sakte hain yaa aapke paise vaapas kar sakte hain. Aap kyaa chaahenge?",
+          "en": "Okay sir. According to our policy, we can exchange it right away or refund your money. What would you prefer?",
+          "f": {
+            "hi": "ठीक है मैडम। हमारे नियम के हिसाब से हम इसे तुरंत बदल सकते हैं या आपके पैसे वापस कर सकते हैं। आप क्या चाहेंगी?",
+            "roman": "Theek hai madam. Hamaare niyam ke hisaab se hum ise turant badal sakte hain yaa aapke paise vaapas kar sakte hain. Aap kyaa chaahengee?",
+            "en": "Okay ma'am. According to our policy, we can exchange it right away or refund your money. What would you prefer?"
+          }
         },
         {
           "role": "customer",
-          "hi": "मैंने सनस्क्रीन माँगी थी, लेकिन आपने मॉइस्चराइज़र दे दिया।",
-          "roman": "Mainne sunscreen maangee thee, lekin aapne moisturiser de diyaa.",
-          "en": "I asked for sunscreen, but you gave me a moisturiser."
+          "hi": "मुझे पैसे वापस नहीं चाहिए, आप मुझे इसके बदले दूसरा नया पीस दे दीजिए।",
+          "roman": "Mujhe paise vaapas naheen chaahiye, aap mujhe iske badle doosraa nayaa piece de deejiye.",
+          "en": "I don't want a refund, please give me another new piece in exchange for this."
         },
         {
           "role": "shopkeeper",
-          "hi": "क्षमा कीजिए। मैं अभी बदल देता हूँ।",
-          "roman": "Kshamaa keejiye. Main abhee badal detaa hoon.",
-          "en": "I'm sorry. I'll replace it right away."
-        }
-      ]
-    },
-    {
-      "id": "d09s11",
-      "title_hi": "सामान क्षतिग्रस्त होना",
-      "title_en": "A damaged item",
-      "situation": "The handicraft you bought is broken.",
-      "lines": [
+          "hi": "बिल्कुल सर, मैं अभी दूसरा नया पीस लाकर आपके सामने ही जाँच कर देता हूँ।",
+          "roman": "Bilkul sir, main abhee doosraa nayaa piece laakar aapke saamne hee jaanch kar detaa hoon.",
+          "en": "Definitely sir, I will bring another new piece right now and check it right in front of you.",
+          "f": {
+            "hi": "बिल्कुल मैडम, मैं अभी दूसरा नया पीस लाकर आपके सामने ही जाँच कर देता हूँ।",
+            "roman": "Bilkul madam, main abhee doosraa nayaa piece laakar aapke saamne hee jaanch kar detaa hoon.",
+            "en": "Definitely ma'am, I will bring another new piece right now and check it right in front of you."
+          }
+        },
         {
           "role": "customer",
-          "hi": "यह हस्तशिल्प की वस्तु टूटी हुई है।",
-          "roman": "Yeh hastshilp kee vastu tootee huee hai.",
-          "en": "This handicraft is damaged."
-        },
-        {
-          "role": "shopkeeper",
-          "hi": "हमें खेद है। हम इसे बदल देते हैं।",
-          "roman": "Hamein khed hai. Hum ise badal dete hain.",
-          "en": "We're sorry about that. We'll replace it."
+          "hi": "जी ठीक है, बहुत-बहुत धन्यवाद।",
+          "roman": "Jee theek hai, bahut-bahut dhanyavaad.",
+          "en": "Yes okay, thank you very much."
         }
       ]
     },
@@ -717,33 +825,81 @@
       "id": "d09s12",
       "title_hi": "भुगतान में समस्या",
       "title_en": "A problem with payment",
-      "situation": "Your card is not accepted at the counter.",
+      "situation": "Your card is declined at the counter, so you try another one.",
       "lines": [
         {
           "role": "customer",
-          "hi": "मेरा कार्ड स्वीकार नहीं हो रहा है।",
-          "roman": "Meraa card sveekaar naheen ho rahaa hai.",
-          "en": "My card isn't working."
+          "hi": "अरे, मेरा कार्ड यहाँ स्वीकार नहीं हो रहा है। बार-बार 'डिक्लाइन' दिखा रहा है।",
+          "roman": "Are, meraa card yahaan sveekaar naheen ho rahaa hai. Baar-baar 'decline' dikhaa rahaa hai.",
+          "en": "Oh, my card is not being accepted here. It is showing 'declined' repeatedly."
         },
         {
           "role": "shopkeeper",
-          "hi": "आप दूसरा कार्ड या नकद भुगतान कर सकते हैं।",
-          "roman": "Aap doosraa card yaa naqad bhugtaan kar sakte hain.",
-          "en": "You can use another card or pay in cash.",
+          "hi": "एक बार मुझे दीजिए सर। कई बार कार्ड की चिप पर धूल या नमी आने से मशीन उसे पढ़ नहीं पाती। मैं इसे कपड़े से पोंछकर दोबारा लगाता हूँ।",
+          "roman": "Ek baar mujhe deejiye sir. Kaee baar card kee chip par dhool yaa namee aane se machine use padh naheen paatee. Main ise kapde se ponchhkar dobaaraa lagaataa hoon.",
+          "en": "Give it to me once, sir. Often, due to dust or moisture on the card's chip, the machine cannot read it. Let me wipe it with a cloth and insert it again.",
           "f": {
-            "hi": "आप दूसरा कार्ड या नकद भुगतान कर सकती हैं।",
-            "roman": "Aap doosraa card yaa naqad bhugtaan kar saktee hain."
+            "hi": "एक बार मुझे दीजिए मैडम। कई बार कार्ड की चिप पर धूल या नमी आने से मशीन उसे पढ़ नहीं पाती। मैं इसे कपड़े से पोंछकर दोबारा लगाता हूँ।",
+            "roman": "Ek baar mujhe deejiye madam. Kaee baar card kee chip par dhool yaa namee aane se machine use padh naheen paatee. Main ise kapde se ponchhkar dobaaraa lagaataa hoon.",
+            "en": "Give it to me once, ma'am. Often, due to dust or moisture on the card's chip, the machine cannot read it. Let me wipe it with a cloth and insert it again."
           }
         },
         {
           "role": "customer",
-          "hi": "ठीक है, मैं दूसरा कार्ड इस्तेमाल करता हूँ।",
-          "roman": "Theek hai, main doosraa card istemaal kartaa hoon.",
-          "en": "All right. I'll use another card.",
+          "hi": "जी, देख लीजिए।",
+          "roman": "Jee, dekh leejiye.",
+          "en": "Yes, please check."
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "माफ़ कीजिए सर, यह कार्ड अभी भी काम नहीं कर रहा है। शायद बैंक के सर्वर में कोई दिक्कत है। आप कोई दूसरा कार्ड, यूपीआई (UPI) या नकद भुगतान कर सकते हैं।",
+          "roman": "Maaf keejiye sir, yeh card abhee bhee kaam naheen kar rahaa hai. Shaayad bank ke server mein koee dikkat hai. Aap koee doosraa card, UPI yaa naqad bhugtaan kar sakte hain.",
+          "en": "Sorry sir, this card is still not working. Maybe there is some issue with the bank's server. You can pay using another card, UPI, or cash.",
           "f": {
-            "hi": "ठीक है, मैं दूसरा कार्ड इस्तेमाल करती हूँ।",
-            "roman": "Theek hai, main doosraa card istemaal kartee hoon."
+            "hi": "माफ़ कीजिए मैडम, यह कार्ड अभी भी काम नहीं कर रहा है। शायद बैंक के सर्वर में कोई दिक्कत है। आप कोई दूसरा कार्ड, यूपीआई (UPI) या नकद भुगतान कर सकती हैं।",
+            "roman": "Maaf keejiye madam, yeh card abhee bhee kaam naheen kar rahaa hai. Shaayad bank ke server mein koee dikkat hai. Aap koee doosraa card, UPI yaa naqad bhugtaan kar saktee hain.",
+            "en": "Sorry ma'am, this card is still not working. Maybe there is some issue with the bank's server. You can pay using another card, UPI, or cash.",
+            "tts": "माफ़ कीजिए मैडम, यह कार्ड अभी भी काम नहीं कर रहा है। शायद बैंक के सर्वर में कोई दिक्कत है। आप कोई दूसरा कार्ड, यूपीआई या नकद भुगतान कर सकती हैं।"
+          },
+          "tts": "माफ़ कीजिए सर, यह कार्ड अभी भी काम नहीं कर रहा है। शायद बैंक के सर्वर में कोई दिक्कत है। आप कोई दूसरा कार्ड, यूपीआई या नकद भुगतान कर सकते हैं।"
+        },
+        {
+          "role": "customer",
+          "hi": "अच्छा, तो मेरे पास दूसरा कार्ड है, मैं वही इस्तेमाल करता हूँ। अगर वह भी नहीं चला, तो मैं यूपीआई कर दूँगा।",
+          "roman": "Achchhaa, to mere paas doosraa card hai, main vahee istemaal kartaa hoon. Agar voh bhee naheen chalaa, to main UPI kar doongaa.",
+          "en": "Alright, I have another card, so I will use that. If that doesn't work either, I will pay via UPI.",
+          "f": {
+            "hi": "अच्छा, तो मेरे पास दूसरा कार्ड है, मैं वही इस्तेमाल करती हूँ। अगर वह भी नहीं चला, तो मैं यूपीआई कर दूँगी।",
+            "roman": "Achchhaa, to mere paas doosraa card hai, main vahee istemaal kartee hoon. Agar voh bhee naheen chalaa, to main UPI kar doongee."
           }
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "जी बिल्कुल सर, दोनों विकल्प उपलब्ध हैं। आप यह दूसरा कार्ड लगाइए।",
+          "roman": "Jee bilkul sir, donon vikalp upalabdh hain. Aap yeh doosraa card lagaaiye.",
+          "en": "Yes certainly sir, both options are available. Please insert this second card.",
+          "f": {
+            "hi": "जी बिल्कुल मैडम, दोनों विकल्प उपलब्ध हैं। आप यह दूसरा कार्ड लगाइए।",
+            "roman": "Jee bilkul madam, donon vikalp upalabdh hain. Aap yeh doosraa card lagaaiye.",
+            "en": "Yes certainly ma'am, both options are available. Please insert this second card."
+          }
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "लीजिए सर, इस कार्ड से भुगतान हो गया है। यह आपकी रसीद है।",
+          "roman": "Leejiye sir, is card se bhugtaan ho gayaa hai. Yeh aapkee raseed hai.",
+          "en": "Here you go sir, the payment is done with this card. Here is your receipt.",
+          "f": {
+            "hi": "लीजिए मैडम, इस कार्ड से भुगतान हो गया है। यह आपकी रसीद है।",
+            "roman": "Leejiye madam, is card se bhugtaan ho gayaa hai. Yeh aapkee raseed hai.",
+            "en": "Here you go ma'am, the payment is done with this card. Here is your receipt."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -751,20 +907,83 @@
       "id": "d09s13",
       "title_hi": "भाषा की कठिनाई",
       "title_en": "Language difficulty",
-      "situation": "You ask whether someone in the shop speaks English.",
+      "situation": "You ask for someone who speaks English and find out about the warranty on an item.",
       "lines": [
         {
           "role": "customer",
-          "hi": "क्या कोई अंग्रेज़ी बोल सकता है?",
-          "roman": "Kyaa koee angrezee bol saktaa hai?",
-          "en": "Does anyone here speak English?"
+          "hi": "(अंग्रेज़ी में) एक्सक्यूज़ मी! मुझे हिंदी बोलनी नहीं आती। क्या यहाँ कोई अंग्रेज़ी बोल सकता है?",
+          "roman": "(Angrezee mein) Excuse me! Mujhe Hindi bolnee naheen aatee. Kyaa yahaan koee angrezee bol saktaa hai?",
+          "en": "(In English) Excuse me! I don't know how to speak Hindi. Can anyone here speak English?",
+          "tts": "एक्सक्यूज़ मी! मुझे हिंदी बोलनी नहीं आती। क्या यहाँ कोई अंग्रेज़ी बोल सकता है?"
         },
         {
           "role": "shopkeeper",
-          "hi": "जी हाँ, मेरे साथी आपकी सहायता करेंगे।",
-          "roman": "Jee haan, mere saathee aapkee sahaayataa karenge.",
-          "en": "Yes. My colleague will be happy to assist you.",
+          "hi": "नमस्ते सर! मैं अंग्रेज़ी थोड़ी समझ लेता हूँ, पर बोल नहीं पाता।",
+          "roman": "Namaste sir! Main angrezee thodee samajh letaa hoon, par bol naheen paataa.",
+          "en": "Hello sir! I understand a little English, but I cannot speak it.",
+          "f": {
+            "hi": "नमस्ते मैडम! मैं अंग्रेज़ी थोड़ी समझ लेता हूँ, पर बोल नहीं पाता।",
+            "roman": "Namaste madam! Main angrezee thodee samajh letaa hoon, par bol naheen paataa.",
+            "en": "Hello ma'am! I understand a little English, but I cannot speak it."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "दरअसल, मुझे इस सामान की गारंटी के बारे में पूछना है।",
+          "roman": "Darasal, mujhe is saamaan kee guarantee ke baare mein poochhnaa hai.",
+          "en": "Actually, I need to ask about the warranty of this item."
+        },
+        {
+          "role": "shopkeeper",
+          "hi": "जी हाँ, मेरे साथी अच्छी अंग्रेज़ी बोलते हैं। मैं अभी उन्हें बुलाता हूँ, वे आपकी सहायता करेंगे।",
+          "roman": "Jee haan, mere saathee achchhee angrezee bolte hain. Main abhee unhen bulaataa hoon, ve aapkee sahaayataa karenge.",
+          "en": "Yes, my colleague speaks good English. I will call him right now, he will assist you.",
           "gender_ok": true
+        },
+        {
+          "role": "colleague",
+          "hi": "नमस्ते सर! बताइए, मैं आपकी क्या मदद कर सकता हूँ?",
+          "roman": "Namaste sir! Bataaiye, main aapkee kyaa madad kar saktaa hoon?",
+          "en": "Hello sir! Tell me, how can I help you?",
+          "f": {
+            "hi": "नमस्ते मैडम! बताइए, मैं आपकी क्या मदद कर सकता हूँ?",
+            "roman": "Namaste madam! Bataaiye, main aapkee kyaa madad kar saktaa hoon?",
+            "en": "Hello ma'am! Tell me, how can I help you?"
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "धन्यवाद! क्या इस सामान पर अंतरराष्ट्रीय वारंटी मिलती है?",
+          "roman": "Dhanyavaad! Kyaa is saamaan par antarraashtreey warranty miltee hai?",
+          "en": "Thank you! Does this item come with an international warranty?"
+        },
+        {
+          "role": "colleague",
+          "hi": "जी हाँ सर, इस पर एक साल की अंतरराष्ट्रीय वारंटी है।",
+          "roman": "Jee haan sir, is par ek saal kee antarraashtreey warranty hai.",
+          "en": "Yes sir, it has a one-year international warranty.",
+          "f": {
+            "hi": "जी हाँ मैडम, इस पर एक साल की अंतरराष्ट्रीय वारंटी है।",
+            "roman": "Jee haan madam, is par ek saal kee antarraashtreey warranty hai.",
+            "en": "Yes ma'am, it has a one-year international warranty."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत बढ़िया! कृपया इसे पैक कर दीजिए।",
+          "roman": "Bahut badhiyaa! Kripyaa ise pack kar deejiye.",
+          "en": "Great! Please pack this."
+        },
+        {
+          "role": "colleague",
+          "hi": "ज़रूर सर, मैं अभी बिल बना देता हूँ।",
+          "roman": "Zaroor sir, main abhee bill banaa detaa hoon.",
+          "en": "Sure sir, I will make the bill right away.",
+          "f": {
+            "hi": "ज़रूर मैडम, मैं अभी बिल बना देता हूँ।",
+            "roman": "Zaroor madam, main abhee bill banaa detaa hoon.",
+            "en": "Sure ma'am, I will make the bill right away."
+          }
         }
       ]
     }

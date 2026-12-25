@@ -91,7 +91,10 @@ def main() -> int:
         return mp3
 
     def speak(where: str, text: str, override: str | None) -> tuple[str, list]:
-        spoken, subs = (override, [("(line tts field)", override)]) if override else to_speech(text, lexicon)
+        # A tts field replaces the wording, but its digits, times and amounts still become words.
+        spoken, subs = to_speech(override or text, lexicon)
+        if override:
+            subs = [("(line tts field)", override), *subs]
         for w in leftover_latin(spoken):
             warnings.append(f"{where}: Latin word '{w}' sent to the voice; add it to content/pronunciation.json")
         stats["substitutions"] += len(subs)

@@ -319,7 +319,7 @@
         {
           "role": "guest",
           "hi": "नमस्कार! मैंने ऑनलाइन कमरा बुक किया था।",
-          "roman": "Namaskaar! Maine online kamraa book kiyaa thaa.",
+          "roman": "Namaskaar! Mainne online kamraa book kiyaa thaa.",
           "en": "Good morning! I booked a room online."
         },
         {
@@ -477,7 +477,7 @@
         {
           "role": "receptionist",
           "hi": "असुविधा के लिए क्षमा कीजिए। हम तुरंत तकनीशियन भेजते हैं।",
-          "roman": "Asuvidhaa ke liye kshamaa keejiye. Ham turant technician bhejte hain.",
+          "roman": "Asuvidhaa ke liye kshamaa keejiye. Hum turant technician bhejte hain.",
           "en": "We are sorry for the inconvenience. We will send a technician immediately."
         },
         {
@@ -489,7 +489,7 @@
         {
           "role": "receptionist",
           "hi": "जी हाँ, आवश्यकता होने पर हम दूसरा कमरा दे देंगे।",
-          "roman": "Jee haan, aavashyaktaa hone par ham doosraa kamraa de denge.",
+          "roman": "Jee haan, aavashyaktaa hone par hum doosraa kamraa de denge.",
           "en": "Certainly. If necessary, we will provide you with another room.",
           "gender_ok": true
         }
@@ -562,7 +562,7 @@
         {
           "role": "room_service",
           "hi": "लगभग तीस मिनट में भोजन पहुँच जाएगा।",
-          "roman": "Lagbhag tees minute mein bhojan pahunch jaayegaa.",
+          "roman": "Lagbhag tees minute mein bhojan pahunch jaaegaa.",
           "en": "Your order will be delivered in about thirty minutes."
         },
         {

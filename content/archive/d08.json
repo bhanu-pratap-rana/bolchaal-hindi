@@ -1,0 +1,28 @@
+[
+  {
+    "id": "d08s13",
+    "title_hi": "रास्ता बदलना",
+    "title_en": "Changing the route",
+    "situation": "The road is jammed, so you ask for another route.",
+    "lines": [
+      {
+        "role": "passenger",
+        "hi": "इस रास्ते पर बहुत ट्रैफ़िक है। क्या कोई दूसरा रास्ता है?",
+        "roman": "Is raaste par bahut traffic hai. Kyaa koee doosraa raastaa hai?",
+        "en": "There is a lot of traffic on this road. Is there another route?"
+      },
+      {
+        "role": "driver",
+        "hi": "जी हाँ, एक दूसरा रास्ता है।",
+        "roman": "Jee haan, ek doosraa raastaa hai.",
+        "en": "Yes, there is another route."
+      },
+      {
+        "role": "passenger",
+        "hi": "ठीक है, उसी रास्ते से चलिए।",
+        "roman": "Theek hai, usee raaste se chaliye.",
+        "en": "All right. Please take that route."
+      }
+    ]
+  }
+]

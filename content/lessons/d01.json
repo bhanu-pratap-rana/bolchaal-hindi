@@ -126,6 +126,41 @@
       "hi": "सूचना काउंटर",
       "roman": "soochnaa counter",
       "en": "information counter"
+    },
+    {
+      "hi": "शिकायत प्रपत्र",
+      "roman": "shikaayat prapatra",
+      "en": "complaint form, claim form"
+    },
+    {
+      "hi": "रसीद",
+      "roman": "raseed",
+      "en": "receipt"
+    },
+    {
+      "hi": "विनिमय दर",
+      "roman": "vinimay dar",
+      "en": "exchange rate"
+    },
+    {
+      "hi": "कीमत",
+      "roman": "keemat",
+      "en": "price"
+    },
+    {
+      "hi": "हस्ताक्षर",
+      "roman": "hastaakshar",
+      "en": "signature"
+    },
+    {
+      "hi": "दवाइयाँ",
+      "roman": "davaaiyaan",
+      "en": "medicines"
+    },
+    {
+      "hi": "चालू",
+      "roman": "chaaloo",
+      "en": "active, switched on"
     }
   ],
   "scenes": [
@@ -203,7 +238,7 @@
           "role": "officer",
           "hi": "आप कितने दिन भारत में रहेंगे?",
           "roman": "Aap kitne din Bhaarat mein rahenge?",
-          "en": "How many days will you stay in India?",
+          "en": "How many days will you be staying in India?",
           "f": {
             "hi": "आप कितने दिन भारत में रहेंगी?",
             "roman": "Aap kitne din Bhaarat mein rahengee?"
@@ -233,13 +268,13 @@
           "role": "traveller",
           "hi": "कृपया बताइए, जर्मनी से आने वाली फ्लाइट का सामान कहाँ मिलेगा?",
           "roman": "Kripyaa bataaiye, Germany se aane vaalee flight kaa saamaan kahaan milegaa?",
-          "en": "Excuse me, where can I collect the baggage from the flight from Germany?"
+          "en": "Excuse me, where can I collect the baggage from the flight arriving from Germany?"
         },
         {
           "role": "staff",
           "hi": "बेल्ट नंबर पाँच पर।",
           "roman": "Belt number paanch par.",
-          "en": "At belt number five."
+          "en": "At Baggage Belt Number 5."
         },
         {
           "role": "traveller",
@@ -259,44 +294,58 @@
       "id": "d01s4",
       "title_hi": "सामान न मिलना",
       "title_en": "Reporting a lost bag",
-      "situation": "Your bag did not arrive on the belt.",
+      "situation": "You can't find your bag on the belt, so you report it and fill in a claim form.",
       "lines": [
         {
           "role": "traveller",
-          "hi": "मेरा बैग नहीं मिला।",
-          "roman": "Meraa bag naheen milaa.",
-          "en": "I can't find my bag."
+          "hi": "क्षमा कीजिए, मेरा बैग नहीं मिला। सभी बैग बेल्ट पर आ चुके हैं, पर मेरा बैग नहीं है।",
+          "roman": "Kshamaa keejiye, meraa bag naheen milaa. Sabhee bag belt par aa chuke hain, par meraa bag naheen hai.",
+          "en": "Excuse me, I can't find my bag. All the bags have arrived on the belt, except mine."
         },
         {
           "role": "officer",
-          "hi": "आपका बैगेज टैग दिखाइए।",
-          "roman": "Aapkaa baggage tag dikhaaiye.",
-          "en": "May I see your baggage tag, please?"
+          "hi": "घबराइए मत, कृपया आपका बोर्डिंग पास और बैगेज टैग दिखाइए।",
+          "roman": "Ghabraaiye mat, kripyaa aapkaa boarding pass aur baggage tag dikhaaiye.",
+          "en": "Don't worry, may I see your boarding pass and baggage tag, please?"
         },
         {
           "role": "traveller",
-          "hi": "यह रहा।",
-          "roman": "Yeh rahaa.",
-          "en": "Here it is."
+          "hi": "यह रहा। वह एक बड़ा, गहरे नीले रंग का ट्रॉली बैग है।",
+          "roman": "Yeh rahaa. Voh ek badaa, gahre neele rang kaa trolley bag hai.",
+          "en": "Here it is. It is a large, dark blue trolley bag."
         },
         {
           "role": "officer",
-          "hi": "कृपया यह शिकायत प्रपत्र भर दीजिए।",
-          "roman": "Kripyaa yeh shikaayat prapatra bhar deejiye.",
-          "en": "Please fill out this baggage claim form."
+          "hi": "धन्यवाद। कृपया यह शिकायत प्रपत्र (Baggage Claim Form) भर दीजिए और इसमें अपना स्थानीय पता व फोन नंबर जरूर लिखें।",
+          "roman": "Dhanyavaad. Kripyaa yeh shikaayat prapatra (Baggage Claim Form) bhar deejiye aur ismein apnaa sthaaneey pataa va phone number zaroor likhen.",
+          "en": "Thank you. Please fill out this baggage claim form, and make sure to write your local address and phone number.",
+          "tts": "धन्यवाद। कृपया यह शिकायत प्रपत्र भर दीजिए और इसमें अपना स्थानीय पता व फोन नंबर जरूर लिखें।"
         },
         {
           "role": "traveller",
-          "hi": "मेरा सामान कब मिलेगा?",
-          "roman": "Meraa saamaan kab milegaa?",
-          "en": "When will I get my baggage?"
+          "hi": "(फ़ॉर्म भरते हुए) यह लीजिए। मेरा सामान कब तक मिलेगा? मेरे ज़रूरी कपड़े और दवाइयाँ उसी में हैं।",
+          "roman": "(Form bharte hue) Yeh leejiye. Meraa saamaan kab tak milegaa? Mere zarooree kapde aur davaaiyaan usee mein hain.",
+          "en": "(Filling out the form) Here it is. When will I receive my baggage? My essential clothes and medicines are inside.",
+          "tts": "यह लीजिए। मेरा सामान कब तक मिलेगा? मेरे ज़रूरी कपड़े और दवाइयाँ उसी में हैं।"
         },
         {
           "role": "officer",
-          "hi": "मिलते ही हम आपको सूचना देंगे।",
-          "roman": "Milte hee hum aapko soochnaa denge.",
-          "en": "We will inform you as soon as it is found.",
+          "hi": "हम सिस्टम में इसकी जांच कर रहे हैं। मिलते ही हम आपको सूचना देंगे और आपके होटल पर भिजवा देंगे। यह रही आपकी रसीद और रेफरेंस नंबर।",
+          "roman": "Hum system mein iskee jaanch kar rahe hain. Milte hee hum aapko soochnaa denge aur aapke hotel par bhijvaa denge. Yeh rahee aapkee raseed aur reference number.",
+          "en": "We are tracking it in our system. We will inform you as soon as it is found and deliver it to your hotel. Here is your receipt with the reference number.",
           "gender_ok": true
+        },
+        {
+          "role": "traveller",
+          "hi": "बहुत-बहुत धन्यवाद, कृपया इसे जल्द खोजने की कोशिश करें।",
+          "roman": "Bahut-bahut dhanyavaad, kripyaa ise jald khojne kee koshish karen.",
+          "en": "Thank you very much. Please try to find it as soon as possible."
+        },
+        {
+          "role": "officer",
+          "hi": "जी अवश्य।",
+          "roman": "Jee avashya.",
+          "en": "Sure."
         }
       ]
     },
@@ -304,7 +353,7 @@
       "id": "d01s5",
       "title_hi": "मुद्रा विनिमय",
       "title_en": "Changing money",
-      "situation": "You want to exchange US dollars for rupees.",
+      "situation": "You want to exchange US dollars for rupees and need to show your passport.",
       "lines": [
         {
           "role": "traveller",
@@ -324,15 +373,34 @@
         },
         {
           "role": "traveller",
-          "hi": "दो सौ डॉलर।",
-          "roman": "Do sau dollar.",
-          "en": "Two hundred US dollars."
+          "hi": "दो सौ डॉलर। आज का विनिमय दर (rate) क्या है?",
+          "roman": "Do sau dollar. Aaj kaa vinimay dar (rate) kyaa hai?",
+          "en": "Two hundred US dollars. What is today's exchange rate?",
+          "tts": "दो सौ डॉलर। आज का विनिमय दर क्या है?"
         },
         {
           "role": "staff",
-          "hi": "कृपया अपना पासपोर्ट दिखाइए।",
-          "roman": "Kripyaa apnaa passport dikhaaiye.",
-          "en": "May I see your passport, please?"
+          "hi": "आज एक डॉलर की कीमत 84 रुपये है। कृपया अपना पासपोर्ट दिखाइए।",
+          "roman": "Aaj ek dollar kee keemat chauraasee rupaye hai. Kripyaa apnaa passport dikhaaiye.",
+          "en": "Today, one dollar is 84 Rupees. May I see your passport, please?"
+        },
+        {
+          "role": "traveller",
+          "hi": "यह लीजिए पासपोर्ट।",
+          "roman": "Yeh leejiye passport.",
+          "en": "Here is my passport."
+        },
+        {
+          "role": "staff",
+          "hi": "धन्यवाद। इस रसीद पर हस्ताक्षर करें। यह रहे आपके रुपये और पासपोर्ट।",
+          "roman": "Dhanyavaad. Is raseed par hastaakshar karen. Yeh rahe aapke rupaye aur passport.",
+          "en": "Thank you. Please sign this receipt. Here is your cash and passport."
+        },
+        {
+          "role": "traveller",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -350,21 +418,39 @@
         },
         {
           "role": "staff",
-          "hi": "आपके पास पासपोर्ट है?",
-          "roman": "Aapke paas passport hai?",
-          "en": "Do you have your passport with you?"
+          "hi": "आपका पासपोर्ट दिखाइए और यह फ़ॉर्म भर दीजिए। मुझे आपकी एक लाइव फोटो भी लेनी होगी।",
+          "roman": "Aapkaa passport dikhaaiye aur yeh form bhar deejiye. Mujhe aapkee ek live photo bhee lenee hogee.",
+          "en": "Show your passport and please fill out this form. I will also need to take a live photo of you for verification."
         },
         {
           "role": "traveller",
-          "hi": "जी, है।",
-          "roman": "Jee, hai.",
-          "en": "Yes, I do."
+          "hi": "यह रहा पासपोर्ट और फ़ॉर्म। इसकी कीमत क्या है?",
+          "roman": "Yeh rahaa passport aur form. Iskee keemat kyaa hai?",
+          "en": "Here is my passport and the form. How much is it?"
         },
         {
           "role": "staff",
-          "hi": "कृपया यह फ़ॉर्म भर दीजिए।",
-          "roman": "Kripyaa yeh form bhar deejiye.",
-          "en": "Please fill out this application form."
+          "hi": "28 दिनों के प्लान के लिए 500 रुपये।",
+          "roman": "Atthaaees dinon ke plan ke liye paanch sau rupaye.",
+          "en": "500 Rupees for a 28-day plan."
+        },
+        {
+          "role": "traveller",
+          "hi": "यह लीजिए पैसे। सिम कब चालू होगा?",
+          "roman": "Yeh leejiye paise. SIM kab chaaloo hogaa?",
+          "en": "Here is the money. When will it be activated?"
+        },
+        {
+          "role": "staff",
+          "hi": "यह रहा आपका सिम। यह 2 घंटे में चालू हो जाएगा।",
+          "roman": "Yeh rahaa aapkaa SIM. Yeh do ghante mein chaaloo ho jaaegaa.",
+          "en": "Here is your SIM. It will activate in 2 hours."
+        },
+        {
+          "role": "traveller",
+          "hi": "धन्यवाद!",
+          "roman": "Dhanyavaad!",
+          "en": "Thank you!"
         }
       ]
     }

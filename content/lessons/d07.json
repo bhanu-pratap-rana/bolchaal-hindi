@@ -211,44 +211,112 @@
       "hi": "धन्यवाद",
       "roman": "dhanyavaad",
       "en": "thank you"
+    },
+    {
+      "hi": "टेबल",
+      "roman": "table",
+      "en": "table"
+    },
+    {
+      "hi": "सादा पानी",
+      "roman": "saadaa paanee",
+      "en": "plain water"
+    },
+    {
+      "hi": "मशहूर",
+      "roman": "mashhoor",
+      "en": "famous, popular"
+    },
+    {
+      "hi": "मिर्च",
+      "roman": "mirch",
+      "en": "chilli"
+    },
+    {
+      "hi": "चम्मच",
+      "roman": "chammach",
+      "en": "spoon"
+    },
+    {
+      "hi": "रसीद",
+      "roman": "raseed",
+      "en": "receipt"
+    },
+    {
+      "hi": "बर्तन",
+      "roman": "bartan",
+      "en": "utensils, dishes"
+    },
+    {
+      "hi": "निश्चिंत रहें",
+      "roman": "nishchint rahen",
+      "en": "rest assured, do not worry"
     }
   ],
   "scenes": [
     {
-      "id": "d07s1",
-      "title_hi": "मेज़ लेना",
-      "title_en": "Getting a table",
-      "situation": "You arrive without a booking and need a table for two.",
+      "id": "d07s13",
+      "title_hi": "रेस्टोरेंट में बैठने की जगह माँगना",
+      "title_en": "Getting a table at a restaurant",
+      "situation": "You arrive at a restaurant without a booking and ask for a quiet table for two.",
       "lines": [
         {
           "role": "customer",
-          "hi": "नमस्कार! दो लोगों के लिए एक मेज़ चाहिए।",
-          "roman": "Namaskaar! Do logon ke liye ek mez chaahiye.",
-          "en": "Hello! We need a table for two."
+          "hi": "नमस्ते! दो लोगों के लिए टेबल मिल जाएगी?",
+          "roman": "Namaste! Do logon ke liye table mil jaaegee?",
+          "en": "Hello! Can we get a table for two?"
         },
         {
           "role": "waiter",
-          "hi": "नमस्कार! क्या आपने पहले से बुकिंग की है?",
-          "roman": "Namaskaar! Kyaa aapne pehle se booking kee hai?",
-          "en": "Hello! Do you have a booking?"
+          "hi": "नमस्ते सर! क्या आपकी पहले से बुकिंग है?",
+          "roman": "Namaste sir! Kyaa aapkee pehle se booking hai?",
+          "en": "Hello Sir! Do you have a prior reservation?",
+          "f": {
+            "hi": "नमस्ते मैडम! क्या आपकी पहले से बुकिंग है?",
+            "roman": "Namaste madam! Kyaa aapkee pehle se booking hai?",
+            "en": "Hello Ma'am! Do you have a prior reservation?"
+          }
         },
         {
           "role": "customer",
-          "hi": "नहीं।",
-          "roman": "Naheen.",
-          "en": "No."
+          "hi": "जी नहीं, हमने बुकिंग नहीं की है। क्या अभी कोई टेबल खाली है?",
+          "roman": "Jee naheen, hamne booking naheen kee hai. Kyaa abhee koee table khaalee hai?",
+          "en": "No, we haven't made a reservation. Is there a table available right now?"
         },
         {
           "role": "waiter",
-          "hi": "कोई बात नहीं। कृपया मेरे साथ आइए।",
-          "roman": "Koee baat naheen. Kripyaa mere saath aaiye.",
-          "en": "No problem. Please come with me."
+          "hi": "जी हाँ, बिल्कुल। क्या आप अंदर एसी (AC) में बैठना पसंद करेंगे या बाहर खुले में?",
+          "roman": "Jee haan, bilkul. Kyaa aap andar AC (AC) mein baithnaa pasand karenge yaa baahar khule mein?",
+          "en": "Yes, certainly. Would you prefer to sit inside in the AC section or outside in the open area?",
+          "tts": "जी हाँ, बिल्कुल। क्या आप अंदर एसी में बैठना पसंद करेंगे या बाहर खुले में?",
+          "f": {
+            "hi": "जी हाँ, बिल्कुल। क्या आप अंदर एसी (AC) में बैठना पसंद करेंगी या बाहर खुले में?",
+            "roman": "Jee haan, bilkul. Kyaa aap andar AC (AC) mein baithnaa pasand karengee yaa baahar khule mein?",
+            "tts": "जी हाँ, बिल्कुल। क्या आप अंदर एसी में बैठना पसंद करेंगी या बाहर खुले में?"
+          }
         },
         {
           "role": "customer",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "अंदर की तरफ़ कोई शांत कोने वाली टेबल मिल जाए तो अच्छा रहेगा।",
+          "roman": "Andar kee taraf koee shaant kone vaalee table mil jaae to achchhaa rahegaa.",
+          "en": "A quiet corner table inside would be great."
+        },
+        {
+          "role": "waiter",
+          "hi": "ज़रूर सर। आप इस तरफ़ मेरे साथ आ जाइए।",
+          "roman": "Zaroor sir. Aap is taraf mere saath aa jaaiye.",
+          "en": "Sure, Sir. Please follow me this way.",
+          "f": {
+            "hi": "ज़रूर मैडम। आप इस तरफ़ मेरे साथ आ जाइए।",
+            "roman": "Zaroor madam. Aap is taraf mere saath aa jaaiye.",
+            "en": "Sure, Ma'am. Please follow me this way."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "जी, बहुत-बहुत धन्यवाद।",
+          "roman": "Jee, bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
         }
       ]
     },
@@ -256,37 +324,80 @@
       "id": "d07s2",
       "title_hi": "मेन्यू माँगना",
       "title_en": "Asking for the menu",
-      "situation": "You ask for the menu and today's special.",
+      "situation": "You ask for the menu and water, and find out about today's special.",
       "lines": [
         {
           "role": "customer",
-          "hi": "कृपया मेन्यू दीजिए।",
-          "roman": "Kripyaa menu deejiye.",
-          "en": "May I have the menu, please?"
+          "hi": "एक्सक्यूज़ मी (Excuse me), ज़रा मेन्यू दिखाइएगा और साथ में दो गिलास पानी भी भिजवा दीजिए।",
+          "roman": "Excuse me (Excuse me), zaraa menu dikhaaiyegaa aur saath mein do gilaas paanee bhee bhijvaa deejiye.",
+          "en": "Excuse me, could you please show us the menu, and also send two glasses of water?",
+          "tts": "एक्सक्यूज़ मी, ज़रा मेन्यू दिखाइएगा और साथ में दो गिलास पानी भी भिजवा दीजिए।"
         },
         {
           "role": "waiter",
-          "hi": "जी, यह लीजिए।",
-          "roman": "Jee, yeh leejiye.",
-          "en": "Certainly. Here you are."
+          "hi": "जी सर/मैम, बिल्कुल। यह लीजिए मेन्यू। क्या आप सादा पानी लेंगे या मिनरल वॉटर?",
+          "roman": "Jee sir/ma'am, bilkul. Yeh leejiye menu. Kyaa aap saadaa paanee lenge yaa mineral water?",
+          "en": "Yes Sir/Ma'am, certainly. Here is the menu. Would you prefer regular water or mineral water?",
+          "tts": "जी सर, बिल्कुल। यह लीजिए मेन्यू। क्या आप सादा पानी लेंगे या मिनरल वॉटर?",
+          "f": {
+            "hi": "जी मैम, बिल्कुल। यह लीजिए मेन्यू। क्या आप सादा पानी लेंगी या मिनरल वॉटर?",
+            "roman": "Jee ma'am, bilkul. Yeh leejiye menu. Kyaa aap saadaa paanee lengee yaa mineral water?",
+            "en": "Yes Ma'am, certainly. Here is the menu. Would you prefer regular water or mineral water?",
+            "tts": "जी मैम, बिल्कुल। यह लीजिए मेन्यू। क्या आप सादा पानी लेंगी या मिनरल वॉटर?"
+          }
         },
         {
           "role": "customer",
-          "hi": "आज की स्पेशल डिश क्या है?",
-          "roman": "Aaj kee special dish kyaa hai?",
-          "en": "What's today's special?"
+          "hi": "सादा (रेगुलर) पानी ही ठीक रहेगा। वैसे, यहाँ की सबसे मशहूर या आज की स्पेशल डिश क्या है?",
+          "roman": "Saadaa (regular) paanee hee theek rahegaa. Vaise, yahaan kee sabse mashhoor yaa aaj kee special dish kyaa hai?",
+          "en": "Regular water will be fine. By the way, what is the most popular dish here, or what's today's special?",
+          "tts": "सादा पानी ही ठीक रहेगा। वैसे, यहाँ की सबसे मशहूर या आज की स्पेशल डिश क्या है?"
         },
         {
           "role": "waiter",
-          "hi": "आज पनीर टिक्का और वेज बिरयानी स्पेशल है।",
-          "roman": "Aaj paneer tikkaa aur veg biryaanee special hai.",
-          "en": "Today's specials are paneer tikka and veg biryani."
+          "hi": "सर, आज हमारे शेफ़ की स्पेशल डिश में पनीर टिक्का और दम वेज बिरयानी है। ये दोनों यहाँ बहुत पसंद किए जाते हैं।",
+          "roman": "Sir, aaj hamaare chef kee special dish mein paneer tikkaa aur dum veg biryaanee hai. Ye donon yahaan bahut pasand kie jaate hain.",
+          "en": "Sir, today our chef's specials are Paneer Tikka and Dum Veg Biryani. Both are very popular here.",
+          "f": {
+            "hi": "मैडम, आज हमारे शेफ़ की स्पेशल डिश में पनीर टिक्का और दम वेज बिरयानी है। ये दोनों यहाँ बहुत पसंद किए जाते हैं।",
+            "roman": "Madam, aaj hamaare chef kee special dish mein paneer tikkaa aur dum veg biryaanee hai. Ye donon yahaan bahut pasand kie jaate hain.",
+            "en": "Ma'am, today our chef's specials are Paneer Tikka and Dum Veg Biryani. Both are very popular here."
+          }
         },
         {
           "role": "customer",
-          "hi": "अच्छा, धन्यवाद।",
-          "roman": "Achchhaa, dhanyavaad.",
-          "en": "Okay, thank you."
+          "hi": "अच्छा, क्या पनीर टिक्का ज़्यादा तीखा (स्पाइसी) होता है?",
+          "roman": "Achchhaa, kyaa paneer tikkaa zyaadaa teekhaa (spicy) hotaa hai?",
+          "en": "Oh, is the Paneer Tikka very spicy?",
+          "tts": "अच्छा, क्या पनीर टिक्का ज़्यादा तीखा होता है?"
+        },
+        {
+          "role": "waiter",
+          "hi": "नहीं सर, यह मीडियम स्पाइसी होता है, लेकिन अगर आप चाहें तो हम इसे कम तीखा भी बनवा सकते हैं।",
+          "roman": "Naheen sir, yeh medium spicy hotaa hai, lekin agar aap chaahen to hum ise kam teekhaa bhee banvaa sakte hain.",
+          "en": "No Sir, it's medium spicy, though we can make it mild if you prefer.",
+          "f": {
+            "hi": "नहीं मैडम, यह मीडियम स्पाइसी होता है, लेकिन अगर आप चाहें तो हम इसे कम तीखा भी बनवा सकते हैं।",
+            "roman": "Naheen madam, yeh medium spicy hotaa hai, lekin agar aap chaahen to hum ise kam teekhaa bhee banvaa sakte hain.",
+            "en": "No Ma'am, it's medium spicy, though we can make it mild if you prefer."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बढ़िया है! हम दो मिनट मेन्यू देखकर अभी ऑर्डर देते हैं।",
+          "roman": "Badhiyaa hai! Hum do minute menu dekhkar abhee order dete hain.",
+          "en": "That's great! We'll take two minutes to go through the menu and place our order shortly."
+        },
+        {
+          "role": "waiter",
+          "hi": "जी सर, आराम से देख लीजिए।",
+          "roman": "Jee sir, aaraam se dekh leejiye.",
+          "en": "Sure Sir, take your time.",
+          "f": {
+            "hi": "जी मैडम, आराम से देख लीजिए।",
+            "roman": "Jee madam, aaraam se dekh leejiye.",
+            "en": "Sure Ma'am, take your time."
+          }
         }
       ]
     },
@@ -298,33 +409,62 @@
       "lines": [
         {
           "role": "customer",
-          "hi": "क्या यह खाना ज़्यादा तीखा है?",
-          "roman": "Kyaa yeh khaanaa zyaadaa teekhaa hai?",
-          "en": "Is this food very spicy?"
+          "hi": "नमस्ते! क्या यह डिश ज़्यादा तीखी है? मुझे कम मिर्च वाला खाना पसंद है।",
+          "roman": "Namaste! Kyaa yeh dish zyaadaa teekhee hai? Mujhe kam mirch vaalaa khaanaa pasand hai.",
+          "en": "Hello! Is this dish too spicy? I prefer less spicy food."
         },
         {
           "role": "waiter",
-          "hi": "नहीं, यह हल्का मसालेदार है।",
-          "roman": "Naheen, yeh halkaa masaaledaar hai.",
-          "en": "No, it is mildly spiced."
+          "hi": "नमस्ते सर! बिल्कुल नहीं, यह हल्की मसालेदार है। आप चाहें तो हम मिर्च और कम कर देंगे।",
+          "roman": "Namaste sir! Bilkul naheen, yeh halkee masaaledaar hai. Aap chaahen to hum mirch aur kam kar denge.",
+          "en": "Hello sir! Not at all, it is mildly spiced. If you want, we can make it even less spicy.",
+          "f": {
+            "hi": "नमस्ते मैडम! बिल्कुल नहीं, यह हल्की मसालेदार है। आप चाहें तो हम मिर्च और कम कर देंगे।",
+            "roman": "Namaste madam! Bilkul naheen, yeh halkee masaaledaar hai. Aap chaahen to hum mirch aur kam kar denge.",
+            "en": "Hello ma'am! Not at all, it is mildly spiced. If you want, we can make it even less spicy."
+          }
         },
         {
           "role": "customer",
-          "hi": "क्या इसमें प्याज़ और लहसुन है?",
-          "roman": "Kyaa ismein pyaaz aur lahsun hai?",
-          "en": "Does it contain onion and garlic?"
+          "hi": "यह अच्छा रहेगा। क्या इसमें प्याज़ और लहसुन भी है? हम लोग प्याज़-लहसुन नहीं खाते।",
+          "roman": "Yeh achchhaa rahegaa. Kyaa ismein pyaaz aur lahsun bhee hai? Hum log pyaaz-lahsun naheen khaate.",
+          "en": "That would be great. Does it also have onion and garlic? We don't eat onion and garlic."
         },
         {
           "role": "waiter",
-          "hi": "जी हाँ। अगर आप चाहें, तो बिना प्याज़ और लहसुन का भी बन सकता है।",
-          "roman": "Jee haan. Agar aap chaahen, to binaa pyaaz aur lahsun kaa bhee ban saktaa hai.",
-          "en": "Yes. If you prefer, we can make it without onion and garlic."
+          "hi": "जी, सामान्य ग्रेवी में तो डलता है। लेकिन आप चिंता न करें, हम इसे बिना प्याज़-लहसुन के ताज़ा बना देंगे।",
+          "roman": "Jee, saamaanya gravy mein to daltaa hai. Lekin aap chintaa na karen, hum ise binaa pyaaz-lahsun ke taazaa banaa denge.",
+          "en": "Yes, it is added to the regular gravy. But don't worry, we will make it fresh without onion and garlic.",
+          "gender_ok": true
         },
         {
           "role": "customer",
-          "hi": "ठीक है, वही ले आइए।",
-          "roman": "Theek hai, vahee le aaiye.",
-          "en": "All right. I'll have that."
+          "hi": "बहुत बढ़िया! फिर यही एक प्लेट ले आइए। साथ में दो बटर रोटी भी कर दीजिए।",
+          "roman": "Bahut badhiyaa! Phir yahee ek plate le aaiye. Saath mein do butter rotee bhee kar deejiye.",
+          "en": "That's great! Then please bring one plate of that. Also, add two butter rotis with it."
+        },
+        {
+          "role": "waiter",
+          "hi": "ज़रूर सर। इसमें करीब 15 मिनट लगेंगे। क्या तब तक आप कुछ पीना चाहेंगे?",
+          "roman": "Zaroor sir. Ismein kareeb 15 minute lagenge. Kyaa tab tak aap kuchh peenaa chaahenge?",
+          "en": "Sure, sir. It will take about 15 minutes. Would you like to drink something in the meantime?",
+          "f": {
+            "hi": "ज़रूर मैडम। इसमें करीब 15 मिनट लगेंगे। क्या तब तक आप कुछ पीना चाहेंगी?",
+            "roman": "Zaroor madam. Ismein kareeb 15 minute lagenge. Kyaa tab tak aap kuchh peenaa chaahengee?",
+            "en": "Sure, ma'am. It will take about 15 minutes. Would you like to drink something in the meantime?"
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "नहीं, बस एक बोतल सादा पानी ले आइए।",
+          "roman": "Naheen, bas ek botal saadaa paanee le aaiye.",
+          "en": "No, just bring a bottle of plain water."
+        },
+        {
+          "role": "waiter",
+          "hi": "जी, अभी लाता हूँ।",
+          "roman": "Jee, abhee laataa hoon.",
+          "en": "Yes, I'll bring it right away."
         }
       ]
     },
@@ -336,41 +476,200 @@
       "lines": [
         {
           "role": "waiter",
-          "hi": "आप क्या लेंगे?",
-          "roman": "Aap kyaa lenge?",
-          "en": "What would you like to have?",
+          "hi": "नमस्ते सर! बताइए, खाने में आप क्या ऑर्डर करना चाहेंगे?",
+          "roman": "Namaste sir! Bataaiye, khaane mein aap kyaa order karnaa chaahenge?",
+          "en": "Hello sir! Tell me, what would you like to order for food?",
           "f": {
-            "hi": "आप क्या लेंगी?",
-            "roman": "Aap kyaa lengee?"
+            "hi": "नमस्ते मैडम! बताइए, खाने में आप क्या ऑर्डर करना चाहेंगी?",
+            "roman": "Namaste madam! Bataaiye, khaane mein aap kyaa order karnaa chaahengee?",
+            "en": "Hello ma'am! Tell me, what would you like to order for food?"
           }
         },
         {
           "role": "customer",
-          "hi": "एक शाकाहारी थाली, एक दाल और दो तंदूरी रोटियाँ।",
-          "roman": "Ek shaakaahaaree thaalee, ek daal aur do tandooree rotiyaan.",
-          "en": "One vegetarian thali, one dal and two tandoori rotis."
+          "hi": "नमस्ते! एक शाकाहारी थाली, एक प्लेट दाल फ्राई और दो तंदूरी रोटियाँ ले आइए।",
+          "roman": "Namaste! Ek shaakaahaaree thaalee, ek plate daal fry aur do tandooree rotiyaan le aaiye.",
+          "en": "Hello! Please bring one vegetarian thali, one plate of dal fry, and two tandoori rotis."
         },
         {
           "role": "waiter",
-          "hi": "पीने के लिए क्या लेंगे?",
-          "roman": "Peene ke liye kyaa lenge?",
-          "en": "What would you like to drink?",
+          "hi": "ज़रूर सर। क्या आप रोटी पर बटर लगवाना पसंद करेंगे या बिना बटर के रखनी है?",
+          "roman": "Zaroor sir. Kyaa aap rotee par butter lagvaanaa pasand karenge yaa binaa butter ke rakhnee hai?",
+          "en": "Sure, sir. Would you like butter on the rotis or keep them without butter?",
           "f": {
-            "hi": "पीने के लिए क्या लेंगी?",
-            "roman": "Peene ke liye kyaa lengee?"
+            "hi": "ज़रूर मैडम। क्या आप रोटी पर बटर लगवाना पसंद करेंगी या बिना बटर के रखनी है?",
+            "roman": "Zaroor madam. Kyaa aap rotee par butter lagvaanaa pasand karengee yaa binaa butter ke rakhnee hai?",
+            "en": "Sure, ma'am. Would you like butter on the rotis or keep them without butter?"
           }
         },
         {
           "role": "customer",
-          "hi": "एक बोतल पानी और एक मीठी लस्सी।",
-          "roman": "Ek botal paanee aur ek meethee lassee.",
-          "en": "One bottle of water and one sweet lassi."
+          "hi": "एक बिना बटर के रखिएगा और एक पर बटर लगा दीजिएगा।",
+          "roman": "Ek binaa butter ke rakhiyegaa aur ek par butter lagaa deejiyegaa.",
+          "en": "Keep one without butter and put butter on the other one."
         },
         {
           "role": "waiter",
-          "hi": "ठीक है, आपका ऑर्डर ले लिया है।",
-          "roman": "Theek hai, aapkaa order le liyaa hai.",
-          "en": "All right. I've taken your order."
+          "hi": "ठीक है। और पीने के लिए कुछ लेना चाहेंगे? जैसे कोल्ड ड्रिंक, पानी या लस्सी?",
+          "roman": "Theek hai. Aur peene ke liye kuchh lenaa chaahenge? Jaise cold drink, paanee yaa lassee?",
+          "en": "Okay. And would you like something to drink? Like a cold drink, water, or lassi?",
+          "f": {
+            "hi": "ठीक है। और पीने के लिए कुछ लेना चाहेंगी? जैसे कोल्ड ड्रिंक, पानी या लस्सी?",
+            "roman": "Theek hai. Aur peene ke liye kuchh lenaa chaahengee? Jaise cold drink, paanee yaa lassee?"
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "हाँ, एक बोतल पानी और एक गिलास मीठी लस्सी ले आइए।",
+          "roman": "Haan, ek botal paanee aur ek gilaas meethee lassee le aaiye.",
+          "en": "Yes, bring one bottle of water and one glass of sweet lassi."
+        },
+        {
+          "role": "waiter",
+          "hi": "बिल्कुल सर! आपका ऑर्डर नोट कर लिया है। खाना तैयार होने में करीब 15 मिनट लगेंगे।",
+          "roman": "Bilkul sir! Aapkaa order note kar liyaa hai. Khaanaa taiyaar hone mein kareeb 15 minute lagenge.",
+          "en": "Certainly, sir! Your order has been noted. It will take about 15 minutes for the food to be ready.",
+          "f": {
+            "hi": "बिल्कुल मैडम! आपका ऑर्डर नोट कर लिया है। खाना तैयार होने में करीब 15 मिनट लगेंगे।",
+            "roman": "Bilkul madam! Aapkaa order note kar liyaa hai. Khaanaa taiyaar hone mein kareeb 15 minute lagenge.",
+            "en": "Certainly, ma'am! Your order has been noted. It will take about 15 minutes for the food to be ready."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "ठीक है, धन्यवाद।",
+          "roman": "Theek hai, dhanyavaad.",
+          "en": "Okay, thank you."
+        }
+      ]
+    },
+    {
+      "id": "d07s8",
+      "title_hi": "खाने में समस्या बताना",
+      "title_en": "Reporting a problem with the food",
+      "situation": "Your food has arrived cold and you ask the waiter to heat it up.",
+      "lines": [
+        {
+          "role": "customer",
+          "hi": "माफ़ कीजिए भाई साहब! यह खाना बिल्कुल ठंडा है।",
+          "roman": "Maaf keejiye bhaaee saahab! Yeh khaanaa bilkul thandaa hai.",
+          "en": "Excuse me! This food is completely cold."
+        },
+        {
+          "role": "waiter",
+          "hi": "ओह, इसके लिए बहुत-बहुत माफ़ी चाहता हूँ सर। शायद रसोई से लाने में थोड़ी देर हो गई।",
+          "roman": "Oh, iske liye bahut-bahut maafee chaahtaa hoon sir. Shaayad rasoee se laane mein thodee der ho gaee.",
+          "en": "Oh, I am very sorry about that, sir. Maybe it got delayed while bringing it from the kitchen.",
+          "f": {
+            "hi": "ओह, इसके लिए बहुत-बहुत माफ़ी चाहता हूँ मैडम। शायद रसोई से लाने में थोड़ी देर हो गई।",
+            "roman": "Oh, iske liye bahut-bahut maafee chaahtaa hoon madam. Shaayad rasoee se laane mein thodee der ho gaee.",
+            "en": "Oh, I am very sorry about that, ma'am. Maybe it got delayed while bringing it from the kitchen."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "कोई बात नहीं, पर ठंडा खाना अच्छा नहीं लगता।",
+          "roman": "Koee baat naheen, par thandaa khaanaa achchhaa naheen lagtaa.",
+          "en": "It's okay, but cold food doesn't taste good."
+        },
+        {
+          "role": "waiter",
+          "hi": "मैं समझ सकता हूँ सर। आप इसे दीजिए, मैं अभी इसे अच्छे से गरम करके लाता हूँ।",
+          "roman": "Main samajh saktaa hoon sir. Aap ise deejiye, main abhee ise achchhe se garam karke laataa hoon.",
+          "en": "I can understand, sir. Please give it to me, I will heat it up properly right now.",
+          "f": {
+            "hi": "मैं समझ सकता हूँ मैडम। आप इसे दीजिए, मैं अभी इसे अच्छे से गरम करके लाता हूँ।",
+            "roman": "Main samajh saktaa hoon madam. Aap ise deejiye, main abhee ise achchhe se garam karke laataa hoon.",
+            "en": "I can understand, ma'am. Please give it to me, I will heat it up properly right now."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "जी ठीक है, और रोटियाँ भी थोड़ी गरम करवा दीजिएगा।",
+          "roman": "Jee theek hai, aur rotiyaan bhee thodee garam karvaa deejiyegaa.",
+          "en": "Yes, okay, and please get the rotis heated up a bit too."
+        },
+        {
+          "role": "waiter",
+          "hi": "ज़रूर सर। मैं बस दो मिनट में सब कुछ गरमा-गरम ले आता हूँ।",
+          "roman": "Zaroor sir. Main bas do minute mein sab kuchh garmaa-garam le aataa hoon.",
+          "en": "Sure, sir. I will bring everything piping hot in just two minutes.",
+          "f": {
+            "hi": "ज़रूर मैडम। मैं बस दो मिनट में सब कुछ गरमा-गरम ले आता हूँ।",
+            "roman": "Zaroor madam. Main bas do minute mein sab kuchh garmaa-garam le aataa hoon.",
+            "en": "Sure, ma'am. I will bring everything piping hot in just two minutes."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत-बहुत धन्यवाद।",
+          "roman": "Bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
+        }
+      ]
+    },
+    {
+      "id": "d07s9",
+      "title_hi": "खाना पैक कराना",
+      "title_en": "Packing the leftover food",
+      "situation": "You have food left over and ask the waiter to pack it.",
+      "lines": [
+        {
+          "role": "customer",
+          "hi": "सुनिए, यह थोड़ा खाना बच गया है। क्या आप इसे पैक कर देंगे?",
+          "roman": "Suniye, yeh thodaa khaanaa bach gayaa hai. Kyaa aap ise pack kar denge?",
+          "en": "Excuse me, we have some leftover food. Could you please pack it?"
+        },
+        {
+          "role": "waiter",
+          "hi": "जी, बिल्कुल सर! क्या सब एक ही डिब्बे में पैक करना है?",
+          "roman": "Jee, bilkul sir! Kyaa sab ek hee dibbe mein pack karnaa hai?",
+          "en": "Yes, certainly sir! Should everything be packed in a single box?",
+          "f": {
+            "hi": "जी, बिल्कुल मैडम! क्या सब एक ही डिब्बे में पैक करना है?",
+            "roman": "Jee, bilkul madam! Kyaa sab ek hee dibbe mein pack karnaa hai?",
+            "en": "Yes, certainly ma'am! Should everything be packed in a single box?"
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "नहीं, सब्ज़ी और रोटियाँ अलग-अलग पैक कर दीजिए।",
+          "roman": "Naheen, sabzee aur rotiyaan alag-alag pack kar deejiye.",
+          "en": "No, please pack the curry and rotis separately."
+        },
+        {
+          "role": "waiter",
+          "hi": "ज़रूर सर, मैं अभी पैक करवा के लाता हूँ।",
+          "roman": "Zaroor sir, main abhee pack karvaa ke laataa hoon.",
+          "en": "Sure sir, I will get it packed right away.",
+          "f": {
+            "hi": "ज़रूर मैडम, मैं अभी पैक करवा के लाता हूँ।",
+            "roman": "Zaroor madam, main abhee pack karvaa ke laataa hoon.",
+            "en": "Sure ma'am, I will get it packed right away."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "धन्यवाद।",
+          "roman": "Dhanyavaad.",
+          "en": "Thank you."
+        },
+        {
+          "role": "waiter",
+          "hi": "यह लीजिए सर, आपका पैक किया हुआ खाना। मैंने चम्मच और टिशू पेपर भी रख दिए हैं।",
+          "roman": "Yeh leejiye sir, aapkaa pack kiyaa huaa khaanaa. Mainne chammach aur tissue paper bhee rakh die hain.",
+          "en": "Here you go sir, your packed food. I have also included spoons and tissue papers.",
+          "f": {
+            "hi": "यह लीजिए मैडम, आपका पैक किया हुआ खाना। मैंने चम्मच और टिशू पेपर भी रख दिए हैं।",
+            "roman": "Yeh leejiye madam, aapkaa pack kiyaa huaa khaanaa. Mainne chammach aur tissue paper bhee rakh die hain.",
+            "en": "Here you go ma'am, your packed food. I have also included spoons and tissue papers."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -378,19 +677,35 @@
       "id": "d07s5",
       "title_hi": "बिल माँगना",
       "title_en": "Asking for the bill",
-      "situation": "You ask for the bill and pay by card.",
+      "situation": "You have finished eating, so you ask for the bill and pay by card.",
       "lines": [
         {
           "role": "customer",
-          "hi": "कृपया बिल ले आइए।",
-          "roman": "Kripyaa bill le aaiye.",
-          "en": "May I have the bill, please?"
+          "hi": "सुनिए, हमारा खाना हो गया है। कृपया बिल ले आइए।",
+          "roman": "Suniye, hamaaraa khaanaa ho gayaa hai. Kripyaa bill le aaiye.",
+          "en": "Excuse me, we have finished our meal. Please bring the bill."
         },
         {
           "role": "waiter",
-          "hi": "जी, यह आपका बिल है।",
-          "roman": "Jee, yeh aapkaa bill hai.",
-          "en": "Certainly. Here is your bill."
+          "hi": "जी सर, अभी लाता हूँ।",
+          "roman": "Jee sir, abhee laataa hoon.",
+          "en": "Yes sir, I'll bring it right away.",
+          "f": {
+            "hi": "जी मैडम, अभी लाता हूँ।",
+            "roman": "Jee madam, abhee laataa hoon.",
+            "en": "Yes ma'am, I'll bring it right away."
+          }
+        },
+        {
+          "role": "waiter",
+          "hi": "यह लीजिए सर, आपका बिल।",
+          "roman": "Yeh leejiye sir, aapkaa bill.",
+          "en": "Here you go sir, your bill.",
+          "f": {
+            "hi": "यह लीजिए मैडम, आपका बिल।",
+            "roman": "Yeh leejiye madam, aapkaa bill.",
+            "en": "Here you go ma'am, your bill."
+          }
         },
         {
           "role": "customer",
@@ -404,22 +719,44 @@
         },
         {
           "role": "waiter",
-          "hi": "जी हाँ। कार्ड और नकद, दोनों चलेंगे।",
-          "roman": "Jee haan. Card aur naqad, donon chalenge.",
-          "en": "Yes. Card or cash, both are fine.",
-          "gender_ok": true
+          "hi": "जी बिल्कुल। यहाँ कार्ड, नकद और यूपीआई (UPI), सब चलते हैं।",
+          "roman": "Jee bilkul. Yahaan card, naqad aur UPI (UPI), sab chalte hain.",
+          "en": "Yes, certainly. Card, cash and UPI are all accepted here.",
+          "tts": "जी बिल्कुल। यहाँ कार्ड, नकद और यूपीआई, सब चलते हैं।"
         },
         {
           "role": "customer",
-          "hi": "यह मेरा कार्ड है।",
-          "roman": "Yeh meraa card hai.",
-          "en": "Here is my card."
+          "hi": "बहुत बढ़िया, यह लीजिए मेरा कार्ड।",
+          "roman": "Bahut badhiyaa, yeh leejiye meraa card.",
+          "en": "Great, here is my card."
         },
         {
           "role": "waiter",
-          "hi": "धन्यवाद। पेमेंट हो गया है।",
-          "roman": "Dhanyavaad. Payment ho gayaa hai.",
-          "en": "Thank you. Your payment is complete."
+          "hi": "धन्यवाद सर। यह लीजिए मशीन, कृपया अपना पिन दर्ज कर दीजिए।",
+          "roman": "Dhanyavaad sir. Yeh leejiye machine, kripyaa apnaa PIN darj kar deejiye.",
+          "en": "Thank you, sir. Here is the machine, please enter your PIN.",
+          "f": {
+            "hi": "धन्यवाद मैडम। यह लीजिए मशीन, कृपया अपना पिन दर्ज कर दीजिए।",
+            "roman": "Dhanyavaad madam. Yeh leejiye machine, kripyaa apnaa PIN darj kar deejiye.",
+            "en": "Thank you, ma'am. Here is the machine, please enter your PIN."
+          }
+        },
+        {
+          "role": "waiter",
+          "hi": "आपका पेमेंट हो गया है सर। यह आपका कार्ड और रसीद है।",
+          "roman": "Aapkaa payment ho gayaa hai sir. Yeh aapkaa card aur raseed hai.",
+          "en": "Your payment is done, sir. Here are your card and receipt.",
+          "f": {
+            "hi": "आपका पेमेंट हो गया है मैडम। यह आपका कार्ड और रसीद है।",
+            "roman": "Aapkaa payment ho gayaa hai madam. Yeh aapkaa card aur raseed hai.",
+            "en": "Your payment is done, ma'am. Here are your card and receipt."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "ज़रूर, धन्यवाद।",
+          "roman": "Zaroor, dhanyavaad.",
+          "en": "Sure, thank you."
         }
       ]
     },
@@ -427,127 +764,64 @@
       "id": "d07s6",
       "title_hi": "खाने की तारीफ़ करना",
       "title_en": "Complimenting the food",
-      "situation": "You thank the waiter on your way out.",
+      "situation": "You tell the waiter how much you enjoyed the food and the service.",
       "lines": [
         {
           "role": "customer",
-          "hi": "खाना बहुत स्वादिष्ट था।",
-          "roman": "Khaanaa bahut svaadisht thaa.",
-          "en": "The food was delicious."
+          "hi": "सुनिए, आज का खाना सच में बहुत स्वादिष्ट था। हमें बहुत पसंद आया।",
+          "roman": "Suniye, aaj kaa khaanaa sach mein bahut svaadisht thaa. Hamen bahut pasand aayaa.",
+          "en": "Excuse me, today's food was really delicious. We liked it very much."
         },
         {
           "role": "waiter",
-          "hi": "बहुत-बहुत धन्यवाद।",
-          "roman": "Bahut-bahut dhanyavaad.",
-          "en": "Thank you very much."
+          "hi": "बहुत-बहुत धन्यवाद सर! यह सुनकर हमें बहुत खुशी हुई।",
+          "roman": "Bahut-bahut dhanyavaad sir! Yeh sunkar hamen bahut khushee huee.",
+          "en": "Thank you very much, sir! We are very glad to hear that.",
+          "f": {
+            "hi": "बहुत-बहुत धन्यवाद मैडम! यह सुनकर हमें बहुत खुशी हुई।",
+            "roman": "Bahut-bahut dhanyavaad madam! Yeh sunkar hamen bahut khushee huee.",
+            "en": "Thank you very much, ma'am! We are very glad to hear that."
+          }
         },
         {
           "role": "customer",
-          "hi": "आपकी सेवा भी बहुत अच्छी थी।",
-          "roman": "Aapkee sevaa bhee bahut achchhee thee.",
-          "en": "The service was excellent too."
+          "hi": "खाने के साथ-साथ आपकी सेवा भी बहुत अच्छी और तेज़ थी।",
+          "roman": "Khaane ke saath-saath aapkee sevaa bhee bahut achchhee aur tez thee.",
+          "en": "Along with the food, your service was also very good and fast."
         },
         {
           "role": "waiter",
-          "hi": "धन्यवाद। फिर आइएगा।",
-          "roman": "Dhanyavaad. Phir aaiyegaa.",
-          "en": "Thank you. Please visit us again."
-        }
-      ]
-    },
-    {
-      "id": "d07s7",
-      "title_hi": "कुछ और मँगाना",
-      "title_en": "Asking for something extra",
-      "situation": "You ask the waiter for pickle, salad and more water.",
-      "lines": [
-        {
-          "role": "customer",
-          "hi": "थोड़ा अचार और सलाद भी ले आइए।",
-          "roman": "Thodaa achaar aur salad bhee le aaiye.",
-          "en": "Please bring some pickle and salad as well."
-        },
-        {
-          "role": "waiter",
-          "hi": "जी, अभी लाता हूँ।",
-          "roman": "Jee, abhee laataa hoon.",
-          "en": "Certainly."
+          "hi": "आपका बहुत आभार सर। हम हमेशा कोशिश करते हैं कि हमारे मेहमानों को कोई परेशानी न हो।",
+          "roman": "Aapkaa bahut aabhaar sir. Hum hameshaa koshish karte hain ki hamaare mehmaanon ko koee pareshaanee na ho.",
+          "en": "Thank you so much, sir. We always try to ensure that our guests face no trouble.",
+          "f": {
+            "hi": "आपका बहुत आभार मैडम। हम हमेशा कोशिश करते हैं कि हमारे मेहमानों को कोई परेशानी न हो।",
+            "roman": "Aapkaa bahut aabhaar madam. Hum hameshaa koshish karte hain ki hamaare mehmaanon ko koee pareshaanee na ho.",
+            "en": "Thank you so much, ma'am. We always try to ensure that our guests face no trouble."
+          }
         },
         {
           "role": "customer",
-          "hi": "थोड़ा और पानी भी दे दीजिए।",
-          "roman": "Thodaa aur paanee bhee de deejiye.",
-          "en": "Could I have some more water, please?"
+          "hi": "बिल्कुल, हम अपने दोस्तों को भी यहाँ आने की सलाह देंगे।",
+          "roman": "Bilkul, hum apne doston ko bhee yahaan aane kee salaah denge.",
+          "en": "Definitely, we will recommend our friends to visit here as well."
         },
         {
           "role": "waiter",
-          "hi": "ज़रूर।",
-          "roman": "Zaroor.",
-          "en": "Of course."
-        }
-      ]
-    },
-    {
-      "id": "d07s8",
-      "title_hi": "खाने में समस्या बताना",
-      "title_en": "Reporting a problem with the food",
-      "situation": "Your food has arrived cold and you tell the waiter.",
-      "lines": [
-        {
-          "role": "customer",
-          "hi": "माफ़ कीजिए, खाना ठंडा है।",
-          "roman": "Maaf keejiye, khaanaa thandaa hai.",
-          "en": "Excuse me, the food is cold."
-        },
-        {
-          "role": "waiter",
-          "hi": "क्षमा कीजिए। मैं अभी गरम करके लाता हूँ।",
-          "roman": "Kshamaa keejiye. Main abhee garam karke laataa hoon.",
-          "en": "I'm sorry. I'll bring it back hot right away."
+          "hi": "यह हमारे लिए बहुत बड़ी बात है सर। बहुत धन्यवाद, फिर ज़रूर आइएगा!",
+          "roman": "Yeh hamaare liye bahut badee baat hai sir. Bahut dhanyavaad, phir zaroor aaiyegaa!",
+          "en": "That means a lot to us, sir. Thank you very much, please do visit again!",
+          "f": {
+            "hi": "यह हमारे लिए बहुत बड़ी बात है मैडम। बहुत धन्यवाद, फिर ज़रूर आइएगा!",
+            "roman": "Yeh hamaare liye bahut badee baat hai madam. Bahut dhanyavaad, phir zaroor aaiyegaa!",
+            "en": "That means a lot to us, ma'am. Thank you very much, please do visit again!"
+          }
         },
         {
           "role": "customer",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
-        },
-        {
-          "role": "waiter",
-          "hi": "दो मिनट में ले आता हूँ।",
-          "roman": "Do minute mein le aataa hoon.",
-          "en": "I'll be back in two minutes."
-        }
-      ]
-    },
-    {
-      "id": "d07s9",
-      "title_hi": "खाना पैक कराना",
-      "title_en": "Packing the leftover food",
-      "situation": "You have food left over and ask the waiter to pack it.",
-      "lines": [
-        {
-          "role": "customer",
-          "hi": "यह खाना बच गया है। क्या इसे पैक कर देंगे?",
-          "roman": "Yeh khaanaa bach gayaa hai. Kyaa ise pack kar denge?",
-          "en": "There's some food left. Could you pack it, please?"
-        },
-        {
-          "role": "waiter",
-          "hi": "जी, ज़रूर।",
-          "roman": "Jee, zaroor.",
-          "en": "Certainly."
-        },
-        {
-          "role": "customer",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
-        },
-        {
-          "role": "waiter",
-          "hi": "यह लीजिए, आपका पैक किया हुआ खाना।",
-          "roman": "Yeh leejiye, aapkaa pack kiyaa huaa khaanaa.",
-          "en": "Here is your packed food."
+          "hi": "ज़रूर, नमस्ते!",
+          "roman": "Zaroor, namaste!",
+          "en": "Sure, goodbye!"
         }
       ]
     },
@@ -559,45 +833,73 @@
       "lines": [
         {
           "role": "customer",
-          "hi": "नमस्कार! आज शाम के लिए एक मेज़ बुक करनी है।",
-          "roman": "Namaskaar! Aaj shaam ke liye ek mez book karnee hai.",
-          "en": "Hello! I'd like to book a table for this evening."
+          "hi": "नमस्कार! क्या आज शाम के लिए एक मेज़ बुक हो सकती है?",
+          "roman": "Namaskaar! Kyaa aaj shaam ke liye ek mez book ho saktee hai?",
+          "en": "Hello! Can a table be booked for this evening?"
         },
         {
           "role": "restaurant_staff",
-          "hi": "जी, कितने लोगों के लिए?",
-          "roman": "Jee, kitne logon ke liye?",
-          "en": "Certainly. For how many people?"
+          "hi": "नमस्कार सर! जी बिल्कुल। बताइए, कितने लोगों के लिए मेज़ चाहिए?",
+          "roman": "Namaskaar sir! Jee bilkul. Bataaiye, kitne logon ke liye mez chaahiye?",
+          "en": "Hello sir! Yes, certainly. Tell me, for how many people do you need the table?",
+          "f": {
+            "hi": "नमस्कार मैडम! जी बिल्कुल। बताइए, कितने लोगों के लिए मेज़ चाहिए?",
+            "roman": "Namaskaar madam! Jee bilkul. Bataaiye, kitne logon ke liye mez chaahiye?",
+            "en": "Hello ma'am! Yes, certainly. Tell me, for how many people do you need the table?"
+          }
         },
         {
           "role": "customer",
-          "hi": "चार लोगों के लिए।",
-          "roman": "Chaar logon ke liye.",
-          "en": "Four people."
+          "hi": "हम चार लोग होंगे।",
+          "roman": "Hum chaar log honge.",
+          "en": "There will be four of us."
         },
         {
           "role": "restaurant_staff",
-          "hi": "किस समय चाहिए?",
-          "roman": "Kis samay chaahiye?",
-          "en": "What time would you like it?"
+          "hi": "ठीक है सर। आपको किस समय की बुकिंग चाहिए?",
+          "roman": "Theek hai sir. Aapko kis samay kee booking chaahiye?",
+          "en": "Okay, sir. What time do you need the booking for?",
+          "f": {
+            "hi": "ठीक है मैडम। आपको किस समय की बुकिंग चाहिए?",
+            "roman": "Theek hai madam. Aapko kis samay kee booking chaahiye?",
+            "en": "Okay, ma'am. What time do you need the booking for?"
+          }
         },
         {
           "role": "customer",
-          "hi": "शाम सात बजे।",
-          "roman": "Shaam saat baje.",
-          "en": "Seven o'clock in the evening."
+          "hi": "शाम सात बजे के आसपास।",
+          "roman": "Shaam saat baje ke aaspaas.",
+          "en": "Around seven in the evening."
         },
         {
           "role": "restaurant_staff",
-          "hi": "ठीक है। आपकी बुकिंग हो गई है।",
-          "roman": "Theek hai. Aapkee booking ho gaee hai.",
-          "en": "All right. Your booking is confirmed."
+          "hi": "जी, शाम सात बजे की मेज़ उपलब्ध है। कृपया अपना नाम और फ़ोन नंबर बता दीजिए।",
+          "roman": "Jee, shaam saat baje kee mez upalabdh hai. Kripyaa apnaa naam aur phone number bataa deejiye.",
+          "en": "Yes, a table is available at 7 PM. Please tell me your name and phone number."
         },
         {
           "role": "customer",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "मेरा नाम ...... है और यह मेरा नंबर है ......।",
+          "roman": "Meraa naam ...... hai aur yeh meraa number hai .......",
+          "en": "My name is ...... and this is my number .......",
+          "tts": "मेरा नाम … है और यह मेरा नंबर है …।"
+        },
+        {
+          "role": "restaurant_staff",
+          "hi": "धन्यवाद सर। आज शाम सात बजे, चार लोगों के लिए आपकी बुकिंग हो गई है।",
+          "roman": "Dhanyavaad sir. Aaj shaam saat baje, chaar logon ke liye aapkee booking ho gaee hai.",
+          "en": "Thank you, sir. Your booking is confirmed for four people at 7 PM today.",
+          "f": {
+            "hi": "धन्यवाद मैडम। आज शाम सात बजे, चार लोगों के लिए आपकी बुकिंग हो गई है।",
+            "roman": "Dhanyavaad madam. Aaj shaam saat baje, chaar logon ke liye aapkee booking ho gaee hai.",
+            "en": "Thank you, ma'am. Your booking is confirmed for four people at 7 PM today."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत-बहुत धन्यवाद।",
+          "roman": "Bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
         }
       ]
     },
@@ -609,31 +911,55 @@
       "lines": [
         {
           "role": "customer",
-          "hi": "क्या यहाँ शाकाहारी खाना मिलता है?",
-          "roman": "Kyaa yahaan shaakaahaaree khaanaa miltaa hai?",
-          "en": "Do you serve vegetarian food?"
+          "hi": "नमस्ते! क्या यहाँ अच्छा शाकाहारी खाना मिलता है?",
+          "roman": "Namaste! Kyaa yahaan achchhaa shaakaahaaree khaanaa miltaa hai?",
+          "en": "Hello! Is good vegetarian food available here?"
         },
         {
           "role": "waiter",
-          "hi": "जी हाँ। हमारे यहाँ शाकाहारी और मांसाहारी, दोनों तरह का खाना मिलता है।",
-          "roman": "Jee haan. Hamaare yahaan shaakaahaaree aur maansaahaaree, donon tarah kaa khaanaa miltaa hai.",
-          "en": "Yes. We serve both vegetarian and non-vegetarian food."
-        },
-        {
-          "role": "customer",
-          "hi": "मैं शाकाहारी खाना ही खाता हूँ।",
-          "roman": "Main shaakaahaaree khaanaa hee khaataa hoon.",
-          "en": "I only eat vegetarian food.",
+          "hi": "नमस्ते सर! जी बिल्कुल। हमारे यहाँ शाकाहारी और मांसाहारी, दोनों तरह का खाना मिलता है।",
+          "roman": "Namaste sir! Jee bilkul. Hamaare yahaan shaakaahaaree aur maansaahaaree, donon tarah kaa khaanaa miltaa hai.",
+          "en": "Hello sir! Yes, definitely. Both vegetarian and non-vegetarian food are available here.",
           "f": {
-            "hi": "मैं शाकाहारी खाना ही खाती हूँ।",
-            "roman": "Main shaakaahaaree khaanaa hee khaatee hoon."
+            "hi": "नमस्ते मैडम! जी बिल्कुल। हमारे यहाँ शाकाहारी और मांसाहारी, दोनों तरह का खाना मिलता है।",
+            "roman": "Namaste madam! Jee bilkul. Hamaare yahaan shaakaahaaree aur maansaahaaree, donon tarah kaa khaanaa miltaa hai.",
+            "en": "Hello ma'am! Yes, definitely. Both vegetarian and non-vegetarian food are available here."
           }
         },
         {
+          "role": "customer",
+          "hi": "दरअसल, मैं शुद्ध शाकाहारी हूँ। क्या दोनों के बर्तन अलग-अलग होते हैं?",
+          "roman": "Darasal, main shuddh shaakaahaaree hoon. Kyaa donon ke bartan alag-alag hote hain?",
+          "en": "Actually, I am a pure vegetarian. Are the utensils separate for both?"
+        },
+        {
           "role": "waiter",
-          "hi": "तो कृपया यह शाकाहारी मेन्यू देखिए।",
-          "roman": "To kripyaa yeh shaakaahaaree menu dekhiye.",
-          "en": "Then please have a look at our vegetarian menu."
+          "hi": "जी हाँ सर, आप निश्चिंत रहें। हमारी रसोई में शाकाहारी और मांसाहारी खाने के बर्तन बिल्कुल अलग रखे जाते हैं।",
+          "roman": "Jee haan sir, aap nishchint rahen. Hamaaree rasoee mein shaakaahaaree aur maansaahaaree khaane ke bartan bilkul alag rakhe jaate hain.",
+          "en": "Yes sir, please rest assured. In our kitchen, utensils for vegetarian and non-vegetarian food are kept completely separate.",
+          "f": {
+            "hi": "जी हाँ मैडम, आप निश्चिंत रहें। हमारी रसोई में शाकाहारी और मांसाहारी खाने के बर्तन बिल्कुल अलग रखे जाते हैं।",
+            "roman": "Jee haan madam, aap nishchint rahen. Hamaaree rasoee mein shaakaahaaree aur maansaahaaree khaane ke bartan bilkul alag rakhe jaate hain.",
+            "en": "Yes ma'am, please rest assured. In our kitchen, utensils for vegetarian and non-vegetarian food are kept completely separate."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "यह जानकर अच्छा लगा।",
+          "roman": "Yeh jaankar achchhaa lagaa.",
+          "en": "That's good to know."
+        },
+        {
+          "role": "waiter",
+          "hi": "कृपया यह हमारा विशेष शाकाहारी मेन्यू देखिए। अगर आपको कुछ पूछना हो, तो ज़रूर बताइएगा।",
+          "roman": "Kripyaa yeh hamaaraa vishesh shaakaahaaree menu dekhiye. Agar aapko kuchh poochhnaa ho, to zaroor bataaiyegaa.",
+          "en": "Please have a look at our special vegetarian menu. If you need to ask anything, do let me know."
+        },
+        {
+          "role": "customer",
+          "hi": "ठीक है, धन्यवाद।",
+          "roman": "Theek hai, dhanyavaad.",
+          "en": "Okay, thank you."
         }
       ]
     },
@@ -645,27 +971,60 @@
       "lines": [
         {
           "role": "customer",
-          "hi": "कृपया खाना कम मसाले का बनाइए।",
-          "roman": "Kripyaa khaanaa kam masaale kaa banaaiye.",
-          "en": "Please make the food less spicy."
+          "hi": "सुनिए, कृपया हमारा खाना बहुत कम मसाले का बनवाइएगा।",
+          "roman": "Suniye, kripyaa hamaaraa khaanaa bahut kam masaale kaa banvaaiyegaa.",
+          "en": "Excuse me, please get our food made with very few spices."
         },
         {
           "role": "waiter",
-          "hi": "ज़रूर। क्या कम तेल में भी बनाना है?",
-          "roman": "Zaroor. Kyaa kam tel mein bhee banaanaa hai?",
-          "en": "Certainly. Would you also like it with less oil?"
+          "hi": "ज़रूर सर! क्या आप इसे कम मिर्च और हल्के मसालों में चाहते हैं?",
+          "roman": "Zaroor sir! Kyaa aap ise kam mirch aur halke masaalon mein chaahte hain?",
+          "en": "Certainly, sir! Would you like it with less chili and mild spices?",
+          "f": {
+            "hi": "ज़रूर मैडम! क्या आप इसे कम मिर्च और हल्के मसालों में चाहती हैं?",
+            "roman": "Zaroor madam! Kyaa aap ise kam mirch aur halke masaalon mein chaahtee hain?",
+            "en": "Certainly, ma'am! Would you like it with less chili and mild spices?"
+          }
         },
         {
           "role": "customer",
-          "hi": "जी हाँ, कृपया।",
-          "roman": "Jee haan, kripyaa.",
-          "en": "Yes, please."
+          "hi": "जी हाँ, बिल्कुल। ज़्यादा तीखा खाना हमसे खाया नहीं जाता।",
+          "roman": "Jee haan, bilkul. Zyaadaa teekhaa khaanaa hamse khaayaa naheen jaataa.",
+          "en": "Yes, absolutely. We can't eat very spicy food."
         },
         {
           "role": "waiter",
-          "hi": "ठीक है, मैं रसोई में बता देता हूँ।",
-          "roman": "Theek hai, main rasoee mein bataa detaa hoon.",
-          "en": "All right. I'll let the kitchen know."
+          "hi": "मैं समझ गया सर। क्या खाना कम तेल में भी बनाना है?",
+          "roman": "Main samajh gayaa sir. Kyaa khaanaa kam tel mein bhee banaanaa hai?",
+          "en": "I understand, sir. Should it be cooked in less oil as well?",
+          "f": {
+            "hi": "मैं समझ गया मैडम। क्या खाना कम तेल में भी बनाना है?",
+            "roman": "Main samajh gayaa madam. Kyaa khaanaa kam tel mein bhee banaanaa hai?",
+            "en": "I understand, ma'am. Should it be cooked in less oil as well?"
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "जी हाँ, कृपया तेल और घी का इस्तेमाल भी कम ही रखिएगा।",
+          "roman": "Jee haan, kripyaa tel aur ghee kaa istemaal bhee kam hee rakhiyegaa.",
+          "en": "Yes please, keep the use of oil and ghee minimal too."
+        },
+        {
+          "role": "waiter",
+          "hi": "बिल्कुल सर, आप निश्चिंत रहें। मैं अभी रसोई में शेफ को आपके स्वाद के हिसाब से बनाने के लिए बोल देता हूँ।",
+          "roman": "Bilkul sir, aap nishchint rahen. Main abhee rasoee mein chef ko aapke svaad ke hisaab se banaane ke liye bol detaa hoon.",
+          "en": "Certainly sir, please rest assured. I will instruct the chef in the kitchen right now to prepare it according to your taste.",
+          "f": {
+            "hi": "बिल्कुल मैडम, आप निश्चिंत रहें। मैं अभी रसोई में शेफ को आपके स्वाद के हिसाब से बनाने के लिए बोल देता हूँ।",
+            "roman": "Bilkul madam, aap nishchint rahen. Main abhee rasoee mein chef ko aapke svaad ke hisaab se banaane ke liye bol detaa hoon.",
+            "en": "Certainly ma'am, please rest assured. I will instruct the chef in the kitchen right now to prepare it according to your taste."
+          }
+        },
+        {
+          "role": "customer",
+          "hi": "बहुत-बहुत धन्यवाद।",
+          "roman": "Bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
         }
       ]
     }
