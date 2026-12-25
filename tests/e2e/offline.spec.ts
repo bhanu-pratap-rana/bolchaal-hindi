@@ -486,7 +486,8 @@ test.describe('an update while a tab is open', () => {
       const version = JSON.parse(readFileSync('dist/data/course.json', 'utf8')).version;
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r!.update()).then(() => {}));
       await expect.poll(() => page.evaluate((v) => caches.has(`bch-shell-${v}`), version)).toBe(true);
-      await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !r!.installing && !r!.waiting && r!.active?.state === 'activated'));
+      await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !r!.installing && !r!.waiting));
+      // At once: the worker is still activating (up to a second), and the live version broke exactly then
       await openScene(page, '#/scene/d03s1');
       expect(await page.evaluate(() => (window as any).__build)).toBe('old1');
       await expect(page.getByRole('heading', { name: /didn't load/ })).toHaveCount(0);

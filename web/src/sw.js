@@ -29,13 +29,9 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // Tabs that still run an older version keep that version's files until they are closed or load a page again: a new module
-    // among old ones would break them.
-    const names = await caches.keys(), last = names.filter((k) => k.startsWith('bch-shell-') && k !== SHELL).at(-1);
-    const open = last ? await self.clients.matchAll({ type: 'window' }) : [], was = await oldTabs();
-    const tabs = Object.fromEntries(open.map((c) => [c.id, names.includes(was[c.id]) ? was[c.id] : last])), keep = Object.values(tabs);
+    old = olderTabs(); // also for requests that arrive before this is done
+    const names = await caches.keys(), tabs = await old, keep = Object.values(tabs);
     if (keep.length) await (await caches.open(TABS)).put('tabs', new Response(JSON.stringify(tabs))); else await caches.delete(TABS);
-    old = Promise.resolve(tabs);
     for (const k of names) {
       if ((k.startsWith('bch-shell-') && k !== SHELL && !keep.includes(k)) || (k.startsWith('bch-runtime') && k !== RUNTIME)) await caches.delete(k);
     }
@@ -55,17 +51,27 @@ self.addEventListener('fetch', (e) => {
   if (path.includes('/media/')) { e.respondWith(media(e, url.origin + path)); return; }
   if (path.includes('/data/')) { e.respondWith(networkFirst(e)); return; }
   if (path.includes('/photos/')) { e.respondWith(photo(e)); return; }
-  if (req.mode === 'navigate') { e.respondWith(caches.match('./', { cacheName: SHELL }).then((r) => r || fetch(req))); return; }
+  if (req.mode === 'navigate') { fresh.add(e.resultingClientId); e.respondWith(caches.match('./', { cacheName: SHELL }).then((r) => r || fetch(req))); return; }
   e.respondWith((async () => {
-    const shell = (await oldTabs())[e.clientId];
+    const shell = !fresh.has(e.clientId) && (await oldTabs())[e.clientId];
     return (shell && await caches.match(req, { ignoreSearch: true, cacheName: shell })) || await caches.match(req, { ignoreSearch: true, cacheName: SHELL }) || await caches.match(req, { ignoreSearch: true }) || fetch(req);
   })());
 });
 
-/** { client id: shell cache } of tabs opened under an older version; read once each time the worker starts */
+// Tabs that still run an older version keep that version's files until they are closed or load a page again: a new module among
+// old ones would break them. { client id: shell cache }, kept in bch-tabs and read once each time the worker starts.
 const TABS = 'bch-tabs';
+const fresh = new Set(); // pages this worker has answered itself
 let old = null;
-const oldTabs = () => (old ||= caches.match('tabs', { cacheName: TABS }).then((r) => (r ? r.json() : {})).catch(() => ({})));
+const savedTabs = () => caches.match('tabs', { cacheName: TABS }).then((r) => (r ? r.json() : {})).catch(() => ({}));
+// Chromium sends requests to a worker that is still activating, so the first of them may have to work the list out
+const oldTabs = () => (old ||= self.serviceWorker?.state === 'activating' ? olderTabs() : savedTabs());
+async function olderTabs() {
+  const names = await caches.keys(), last = names.filter((k) => k.startsWith('bch-shell-') && k !== SHELL).at(-1);
+  if (!last) return {};
+  const was = await savedTabs(), open = (await self.clients.matchAll({ type: 'window' })).filter((c) => !fresh.has(c.id));
+  return Object.fromEntries(open.map((c) => [c.id, names.includes(was[c.id]) ? was[c.id] : last]));
+}
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 

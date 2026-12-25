@@ -166,7 +166,7 @@ export class HangingLine {
     const over = Math.min(0.5 * fs, prev ? host.offsetTop - prev.offsetTop - prev.offsetHeight : host.offsetTop); // free height above the phrase
     const k = this.rows.findIndex((r) => { const z = this.geo[r.i.at(-1)]; return right - z.l - z.w > wide + 0.5 * fs; }), r = this.rows[k];
     if (!r) return;
-    const z = this.geo[r.i.at(-1)], x = z.l + z.w + 0.3 * fs, top = this.sh + (k ? 0 : Math.max(0, over - 3)) - this.th / 2 - u / 2;
+    const z = this.geo[r.i.at(-1)], x = z.l + z.w + 0.3 * fs, top = this.sh + (k ? 0 : Math.max(0, over - 3)) - this.th / 2 - u / 2 - 1;
     if (k || !this.o.bleed) { r.b = x + wide + 0.1 * fs; r.on = true; } // a shorter row: its string goes on under the bars
     this.barRow = r; this.barTop = top;
     BAR.forEach((h, j) => {

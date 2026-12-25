@@ -106,10 +106,11 @@ export class LineDeck {
   /** The largest type for which the phrase, its Roman and its English fit on the sheet */
   size(i) {
     const line = this.hangs.get(i), page = this.pages[i], { inner } = page, css = getComputedStyle(inner);
-    const over = () => inner.scrollHeight > inner.clientHeight + 2;
+    const over = () => inner.scrollHeight > inner.clientHeight + 4; // the last row's own box reaches a few px below its letters
     const set = () => {
       const under = [...line.under, inner.querySelector('.tip')].reduce((n, e) => n + (e ? e.offsetHeight + 8 : 0), 0);
       line.o.maxH = Math.max(40, inner.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - under); line.fit();
+      if (over()) { line.o.maxH = Math.max(40, Math.min(line.o.maxH, line.p.offsetHeight + line.fs * 0.36) - (inner.scrollHeight - inner.clientHeight)); line.fit(); } // a little smaller before anything has to scroll
     };
     page.classList.toggle('footed', !!this.part(i));
     inner.classList.remove('scrolls'); inner.style.clipPath = '';

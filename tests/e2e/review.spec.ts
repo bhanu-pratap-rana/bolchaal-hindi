@@ -11,7 +11,7 @@ test.describe('the place is seen on a phone', () => {
   for (const id of ['d01s1', 'd03s8', 'd04s1', 'd14s1', 'd17s1']) test(`${id}: a quiet header, and more than half of the photo above the sheet is not shaded`, async ({ page }) => {
     await noNotice(page);
     await openScene(page, id, { width: 390, height: 844 });
-    await expect(page.getByRole('link', { name: 'Back to day' })).toHaveAttribute('href', `#/day/${id.slice(0, 3)}`);
+    await expect(page.locator('.scene-head').getByRole('link', { name: 'Back to day' })).toHaveAttribute('href', `#/day/${id.slice(0, 3)}`);
     for (const name of ['Course', 'Words', 'Passport']) await expect(page.locator('.bar').getByRole('link', { name, exact: true })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
     await expect(page.locator('.scene-head .where')).toHaveText(/^Scene \d+ of \d+$/);
@@ -34,9 +34,10 @@ test.describe('voice bars', () => {
       const words = [...hang.querySelectorAll('.hw')], label = hang.previousElementSibling?.getBoundingClientRect();
       for (const line of hang.querySelectorAll('.wire line')) {
         const b = line.getBoundingClientRect();
-        for (const w of words) { const r = w.getBoundingClientRect(); if (b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom) bad.push(w.textContent!); }
+        for (const w of words) { const r = w.getBoundingClientRect(); if (b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom - 1) bad.push(`${w.textContent} ${[b.top, r.bottom, b.left, r.right].map((n) => n.toFixed(1))}`); }
         if (label && label.height && b.top < label.bottom && b.bottom > label.top && b.right > label.left && b.left < label.right) bad.push('label');
-        if (b.right > innerWidth) bad.push('page edge');
+        const edge = hang.closest('[data-sheet]')?.getBoundingClientRect();
+        if (edge && b.right > edge.right) bad.push('page edge');
       }
     }
     return bad;
@@ -89,17 +90,17 @@ test.describe('long lines', () => {
         const m = await top.evaluate((page_) => {
           const inner = page_.querySelector<HTMLElement>('.page-in')!, b = inner.getBoundingClientRect(), clip = /inset\(([\d.]+)px 0(?:px)? ([\d.]+)px/.exec(inner.style.clipPath), lo = b.top + Number(clip?.[1] || 0), hi = b.bottom - Number(clip?.[2] || 0);
           const flag = page_.querySelector('.flag')!.getBoundingClientRect(), range = document.createRange(), cut: string[] = [], seen: Record<string, boolean> = {};
-          for (const e of page_.querySelectorAll('.hw, .rw, .hang-en')) {
+          for (const e of page_.querySelectorAll('.hw, .rw, .hang-en')) { // a row's box is 5 px larger than its letters at both ends
             range.selectNodeContents(e);
             for (const r of e.matches('.hw') ? [e.getBoundingClientRect()] : [...range.getClientRects()]) {
               const mid = (r.top + r.bottom) / 2;
-              if (mid > lo && mid < hi) { if (r.top < lo - 2 || r.bottom > hi + 2) cut.push(e.textContent!); if (r.right > flag.left && r.bottom > flag.top + 8 && r.top < flag.bottom) cut.push(`flag on ${e.textContent}`); }
+              if (mid > lo && mid < hi) { if (r.top < lo - 5 || r.bottom > hi + 5) cut.push(`${e.textContent} ${[r.top, r.bottom, lo, hi].map(Math.round)}`); if (r.right > flag.left && r.bottom > flag.top + 8 && r.top < flag.bottom) cut.push(`flag on ${e.textContent}`); }
               if (e.matches('.hang-en') && r === [...range.getClientRects()].at(-1)) seen.en = true;
             }
           }
           const en = page_.querySelector('.hang-en')!, last = (range.selectNodeContents(en), [...range.getClientRects()].at(-1)!);
           const t = (s: string) => [...page_.querySelectorAll(s)].map((e) => e.textContent).join(' ');
-          return { cut, end: last.bottom <= hi + 2, hi: t('.hw'), ro: t('.rw'), en: en.textContent! };
+          return { cut, end: last.bottom <= hi + 5, hi: t('.hw'), ro: t('.rw'), en: en.textContent! };
         });
         expect(m.cut, `line ${i + 1}, view ${k + 1}`).toEqual([]);
         if (m.hi !== was) { was = m.hi; got.hi += ` ${m.hi}`; got.ro += ` ${m.ro}`; got.en += ` ${m.en}`; }
