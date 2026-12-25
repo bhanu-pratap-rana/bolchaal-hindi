@@ -25,7 +25,7 @@
   boot.course = { res: get('data/course.json', { cache: 'no-cache' }) };
   if (m[2] && m[1] !== 'credits') boot.lesson = { id: m[2], res: get('data/lessons/' + m[2] + '.json') };
   if (m[1] === 'scene') link('stylesheet', 'css/scene.css');
-  (m[1] === 'scene' ? ['scene', 'scene-lines', 'scene-player-ui', 'player', 'check', 'record', 'report', 'photo'] : m[1] ? ['pages', 'photo'] : ['home', 'photo', 'voice', 'line', 'bars', 'touch']).forEach(function (f) { link('modulepreload', 'js/' + f + '.js'); });
+  (m[1] === 'scene' ? ['scene', 'scene-lines', 'scene-deck', 'scene-player-ui', 'scene-speak', 'scene-check', 'scene-finish', 'scene-hand', 'player', 'check', 'record', 'report', 'photo', 'voice', 'line', 'bars', 'touch', 'world'] : m[1] ? ['pages', 'photo'] : ['home', 'photo', 'voice', 'line', 'bars', 'touch']).forEach(function (f) { link('modulepreload', 'js/' + f + '.js'); });
 })(window, document);
 </script>
 <script type="module" src="js/app.js"></script>

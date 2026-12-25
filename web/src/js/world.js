@@ -2,17 +2,18 @@
 // Boxes stay upright so words stay readable. Three rules keep an answer honest (found by throwing tiles at prototypes A and B):
 //  1. the tile in the hand is lifted above the others, so it cannot carry or knock a neighbour out of the tray;
 //  2. the tray has a lid for everything that is not in the hand, so only the held tile can ever leave it;
-//  3. a quick upward throw counts as leaving, even when the finger lets go while still over the tray.
+//  3. a quick upward throw counts as leaving, even when the finger lets go while still over the tray. In a tall tray an
+//     easy throw would not rise all the way: with `lift` (px/s) a throw that is mostly upward and faster than that counts too.
 import { clamp, follow, reduced, tracker, wake } from './physics.js';
 
 /**
- * world({w, h, gravity, bounce, friction, onLift, onTap})
+ * world({w, h, gravity, bounce, friction, lift, onLift, onTap})
  *   onLift(body, {vx, vy})  the held tile was let go above the tray, or thrown up hard enough to get there.
  *                           Usually: remove(body), fly it to its slot, and add(body) again if it was the wrong word.
  *   onTap(body)             a tap, or Enter/Space on the tile (a native click that was not a drag)
  * Body: {el, x, y (centre), w, h, vx?, vy?}. Returns {bodies, add, remove, resize, wake, awake, destroy}.
  */
-export function world({ w, h, gravity = 2400, bounce = 0.25, friction = 0.5, onLift, onTap } = {}) {
+export function world({ w, h, gravity = 2400, bounce = 0.25, friction = 0.5, lift = Infinity, onLift, onTap } = {}) {
   const S = 1 / 120, all = [];
   let acc = 0, on = false, still = 0;
   const draw = b => {
@@ -104,7 +105,7 @@ export function world({ w, h, gravity = 2400, bounce = 0.25, friction = 0.5, onL
       const v = e.type === 'pointerup' ? { vx: vx.get(e.timeStamp), vy: vy.get(e.timeStamp) } : { vx: 0, vy: 0 };
       b.x = b.tx; b.y = b.ty; b.vx = clamp(v.vx, -2400, 2400); b.vy = clamp(v.vy, -2400, 2400);
       const top = b.y - (v.vy < 0 ? v.vy * v.vy / (2 * gravity) : 0); // rule 3: how high the throw would rise
-      if (e.type === 'pointerup' && (b.y < 0 || (v.vy < -350 && top < b.h / 2))) { onLift?.(b, v); if (!all.includes(b)) return; }
+      if (e.type === 'pointerup' && (b.y < 0 || (v.vy < -350 && top < b.h / 2) || (-v.vy > lift && -v.vy > Math.abs(v.vx)))) { onLift?.(b, v); if (!all.includes(b)) return; }
       b.x = clamp(b.x, b.w / 2, w - b.w / 2); b.y = Math.max(b.y, b.h / 2); b.in = true;
       start();
     });

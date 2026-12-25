@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { faded } from './scene';
 
 // Five font files, all Anek, and every Hindi string really renders in it.
 // CSS.getPlatformFontsForNode reports the font Chromium drew with, so a silent fall back to a system font fails here.
@@ -49,6 +50,7 @@ test('every visible Hindi string renders in Anek Devanagari, on home, a scene, S
   await page.keyboard.press('Escape');
   await page.goto('./#/words/d07');
   await page.locator('.word').first().waitFor();
+  await faded(page);
   await check('words');
 });
 
@@ -69,7 +71,7 @@ test('English and Roman text render in Anek too: a browser drops a face whose we
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
   const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
-  for (const selector of ['.ln .t-ro', '.ln .t-en', '.ln .nm b', 'main h1', '.foot h2']) {
+  for (const selector of ['.line-page .rw', '.line-page .hang-en', '.cast .nm', 'main h1', '.foot h2']) {
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
     const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
     expect(fonts.map((f) => [f.isCustomFont, /^Anek/.test(f.familyName)]), `${selector}: ${JSON.stringify(fonts)}`).toEqual(fonts.map(() => [true, true]));

@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { allLines, atLine, closeList, sheet, topSheet } from './scene';
 
 // Slice 5 (plan steps 20-21, section 4): the home hero (concept A) and the first run.
 // The first line of Day 1 Scene 1 is the hero, read from course.json; first-run home is header, title, hero line,
@@ -125,11 +126,11 @@ test.describe('first run', () => {
       page.on('request', (r) => { const m = /\/js\/([\w-]+\.js)$/.exec(new URL(r.url()).pathname); if (m) js.push(m[1]); });
       await firstRun(page);
       await page.waitForTimeout(800); // past the idle prefetch
-      const sceneOnly = ['scene.js', 'scene-lines.js', 'scene-player-ui.js', 'player.js', 'check.js', 'record.js', 'report.js'];
+      const sceneOnly = ['scene.js', 'scene-lines.js', 'scene-player-ui.js', 'scene-deck.js', 'scene-speak.js', 'scene-check.js', 'scene-finish.js', 'scene-hand.js', 'world.js', 'player.js', 'check.js', 'record.js', 'report.js'];
       expect(js.filter((f) => sceneOnly.includes(f))).toEqual([]);
       expect(new Set(js).size, 'each module is requested once').toBe(js.length);
       await page.getByRole('link', { name: 'Start day 1' }).click();
-      await expect(page.locator('.lines .ln').first()).toBeVisible();
+      await expect(sheet(page, 0)).toBeVisible();
       expect(js.filter((f) => sceneOnly.includes(f)).sort()).toEqual([...sceneOnly].sort());
     });
 
@@ -140,7 +141,7 @@ test.describe('first run', () => {
       await expect(page.getByRole('alert')).toContainText('didn\'t load');
       fail = false;
       await page.getByRole('button', { name: 'Try again' }).click();
-      await expect(page.locator('.lines .ln').first()).toBeVisible();
+      await expect(sheet(page, 0)).toBeVisible();
     });
   });
 
@@ -167,7 +168,7 @@ test.describe('first run', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(640);
     // one press of the focused button plays the first line
     await page.keyboard.press('Enter');
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
+    await atLine(page, 0);
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   });
 
@@ -226,25 +227,28 @@ test.describe('returning learner', () => {
   });
 });
 
-test.describe('script choice in the scene header', () => {
-  test('the scene header has the two script options as a segmented control; Settings keeps all three', async ({ page }) => {
+test.describe('script choice in the scene', () => {
+  test('the list of lines has the two script options; Settings keeps all three', async ({ page }) => {
     await page.goto('./#/scene/d01s1');
     await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+    await allLines(page);
     const seg = page.getByRole('group', { name: 'Show the Hindi as' });
     await expect(seg.getByRole('button')).toHaveCount(2);
     await expect(seg.getByRole('button', { name: 'Hindi + Roman' })).toHaveAttribute('aria-pressed', 'true');
     await seg.getByRole('button', { name: 'Roman only' }).click();
     await expect(seg.getByRole('button', { name: 'Roman only' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ln .t-hi').first()).toBeHidden();
-    // the headline bar moves to the Roman line, without a reload
-    await expect(page.locator('.ln').first().locator('.t-ro .rekha')).toHaveCount(1);
+    // the Roman takes the place of the Hindi on the string, without a reload
+    await closeList(page);
+    await expect(topSheet(page).locator('.hang-line p')).toHaveAttribute('lang', 'hi-Latn');
     await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByRole('radio', { name: 'Roman only' })).toBeChecked();
     await page.getByRole('radio', { name: 'Hindi + Roman' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(topSheet(page).locator('.hang-line p')).toHaveAttribute('lang', 'hi');
+    await allLines(page);
     await expect(seg.getByRole('button', { name: 'Hindi + Roman' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ln .t-hi').first()).toBeVisible();
-    await expect(page.locator('.ln').first().locator('.t-ro .rekha')).toHaveCount(0);
     for (const b of await seg.getByRole('button').all()) {
       const r = (await b.boundingBox())!;
       expect(r.height).toBeGreaterThanOrEqual(44);
