@@ -8,6 +8,7 @@ import { markScene, onSettings, picturesHidden, progress, setLastPlace, setSetti
 import { aiVoice, announce, h, roleColors, roleMarks, speakerName, toast } from './util.js';
 import { loadFailed, loading, notFound, playWord } from './views.js';
 import { openGloss } from './gloss.js';
+import { otherSavedVariant } from './offline.js';
 import { currentRoute } from './route.js';
 import { openReport } from './report.js';
 import { PlayerBar, svg } from './scene-player-ui.js';
@@ -345,12 +346,18 @@ class SceneView {
     p.play();
   }
 
-  showError() {
+  async showError() {
     this.bar.setDisabled(true);
     this.audioFailed = true;
     this.paintNow();
+    const other = await otherSavedVariant(this.lesson.id);
+    if (!this.audioFailed) return; // loading again already
     this.errorEl?.remove();
-    this.errorEl = h('div.state', { role: 'alert' },
+    const who = (v) => (v === 'm' ? 'a man' : 'a woman');
+    this.errorEl = other ? h('div.state', { role: 'alert' },
+      h('h2', {}, 'The audio for this scene didn\'t load'),
+      h('p', {}, `You're offline, and this day is saved for ${who(other)} learner, not ${who(this.v)} learner.`),
+      h('button.btn.primary', { type: 'button', onclick: () => setSetting('variant', other) }, `Switch to ${who(other)} learner`)) : h('div.state', { role: 'alert' },
       h('h2', {}, 'The audio for this scene didn\'t load'),
       h('p', {}, navigator.onLine ? 'Check your connection, then try again.' : 'You\'re offline. Save a day for offline use while you have a connection.'),
       h('button.btn.primary', { type: 'button', onclick: () => this.loadAudio(true) }, 'Try again'));

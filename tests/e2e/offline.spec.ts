@@ -51,6 +51,7 @@ const cached = (page: Page, cache: string, path: string) => page.evaluate(async 
 }, [cache, path] as const);
 const sha = (path: string) => createHash('sha256').update(readFileSync(`dist/${path}`)).digest('hex');
 async function offline(context: BrowserContext, on = true) { await context.setOffline(on); }
+const save = (page: Page) => page.getByRole('button', { name: 'Save for offline' });
 
 test.describe('lesson data', () => {
   test('a cached lesson shows after 3 s when the network hangs, and the late answer refreshes the cache', async ({ page, srv }) => {
@@ -232,5 +233,128 @@ test.describe('Save-Data', () => {
     await expect.poll(() => time(page)).toBeGreaterThan(0.3);
     await expect.poll(async () => (await cached(page, 'bch-audio', file))?.sha, { timeout: 20_000 }).toBe(sha(file));
     expect(srv.sent(file)).toBeLessThan(size(file) * 1.6);
+  });
+});
+
+test.describe('offline packs', () => {
+  test.beforeEach(async ({ page }) => { await spyAudio(page); });
+  const files = (id: string, v: string) => {
+    const L = lesson(id);
+    return [...new Set<string>([...L.scenes.map((s: any) => 'media/' + s.variants[v].audio), ...L.vocab.filter((w: any) => w.audio).map((w: any) => 'media/' + w.audio)])];
+  };
+
+  test('saves one learner variant, shows its size first, asks for persistence in the tap, and plays offline', async ({ page, context, srv }) => {
+    await page.addInitScript(() => {
+      navigator.storage.persist = async () => { (window as any).__persist = navigator.userActivation.isActive; return true; };
+    });
+    await visit(page, srv, '#/day/d01');
+    const bytes = files('d01', 'm').reduce((n, f) => n + size(f), 0);
+    await expect(page.locator('#save-hint')).toContainText(`${(bytes / 1e6).toFixed(1)} MB`);
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => (window as any).__persist)).toBe(true);
+    const got = new Set(srv.hits('media/').map((x) => x.path));
+    for (const f of files('d01', 'm')) expect(got.has(f), f).toBe(true);
+    for (const s of lesson('d01').scenes) expect(got.has('media/' + s.variants.f.audio)).toBe(false);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.locator('#storage-info')).toContainText('1 day saved for offline use.');
+    await page.keyboard.press('Escape');
+
+    await offline(context);
+    await page.reload();
+    await go(page, '#/day/d01');
+    await expect(page.getByRole('button', { name: 'Remove offline copy' })).toBeVisible();
+    await openScene(page, '#/scene/d01s1');
+    await page.locator('.play').click();
+    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
+    await expect.poll(() => time(page)).toBeGreaterThan(0.5);
+  });
+
+  test('a day saved for a man is not saved for a woman; offline the scene says so and switches back', async ({ page, context, srv }) => {
+    await visit(page, srv, '#/day/d01');
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    const pick = async (name: string) => {
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.locator(`#settings-form label:has(input[name="variant"][value="${name}"])`).click();
+      await page.keyboard.press('Escape');
+    };
+    await pick('f');
+    await expect(save(page)).toBeVisible(); // live, without leaving the page
+    await pick('m');
+    await expect(page.getByRole('button', { name: 'Remove offline copy' })).toBeVisible();
+
+    await offline(context);
+    await openScene(page, '#/scene/d01s2');
+    await pick('f');
+    const alert = page.locator('.scene-body [role="alert"]');
+    await expect(alert).toContainText('saved for a man learner', { timeout: 15_000 });
+    await alert.getByRole('button', { name: 'Switch to a man learner' }).click();
+    await expect(alert).toHaveCount(0);
+    await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+    await page.locator('.play').click();
+    await expect.poll(() => time(page)).toBeGreaterThan(0.3);
+  });
+
+  test('a save that breaks off is not "saved"; saving again fetches only what is missing', async ({ page, srv }) => {
+    await visit(page, srv, '#/day/d01');
+    const all = files('d01', 'm');
+    const bad = all[4];
+    srv.fault = (p) => (p === bad ? { status: 503 } : undefined);
+    await save(page).click();
+    await expect(page.locator('#save-hint')).toContainText('Couldn\'t save');
+    await page.reload();
+    await expect(save(page)).toBeVisible();
+    const have = await page.evaluate(async () => (await (await caches.open('bch-packs')).keys()).map((r) => new URL(r.url).pathname.replace('/bolchaal-hindi/', '')).filter((p) => p.startsWith('media/')));
+    expect(have.length).toBeGreaterThan(0);
+    expect(have).not.toContain(bad);
+    srv.fault = () => undefined;
+    srv.log = [];
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    expect(srv.hits('media/').map((x) => x.path).sort()).toEqual(all.filter((f) => !have.includes(f)).sort());
+  });
+
+  test('audio already played is taken from the played-audio cache; Remove clears both variants', async ({ page, srv }) => {
+    const file = sceneAudio('d01s2');
+    await visit(page, srv);
+    await openScene(page, '#/scene/d01s2');
+    await expect.poll(async () => (await cached(page, 'bch-audio', file))?.size).toBe(size(file));
+    srv.log = [];
+    await go(page, '#/day/d01');
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    expect(srv.hits(file)).toEqual([]);
+    expect((await cached(page, 'bch-packs', file))?.sha).toBe(sha(file));
+    expect(await cached(page, 'bch-audio', file), 'not stored twice').toBeNull();
+    // the woman's version too, then remove
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bch:settings') || '{}'); localStorage.setItem('bch:settings', JSON.stringify({ ...s, variant: 'f' })); });
+    await page.reload();
+    srv.log = [];
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    expect(srv.hits('media/vocab/'), 'word clips are shared by both variants').toEqual([]);
+    await page.getByRole('button', { name: 'Remove offline copy' }).click();
+    await expect(save(page)).toBeVisible();
+    expect(await page.evaluate(async () => (await (await caches.open('bch-packs')).keys()).length)).toBe(0);
+  });
+
+  test('a day saved by the previous version of the app still counts as saved', async ({ page, srv }) => {
+    await visit(page, srv);
+    const version = JSON.parse(readFileSync('dist/data/course.json', 'utf8')).version;
+    await page.evaluate(([version, urls]) => localStorage.setItem('bch:packs', JSON.stringify({ d01: { urls, bytes: 900000, version, at: 1 } })),
+      [version, ['data/lessons/d01.json', ...files('d01', 'm'), ...files('d01', 'f')]] as const);
+    await page.reload();
+    await go(page, '#/day/d01');
+    await expect(page.getByRole('button', { name: 'Remove offline copy' })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('bch:packs'))).toBeNull();
+  });
+
+  test('a day that does not fit on the device is refused before any download', async ({ page, srv }) => {
+    await page.addInitScript(() => { navigator.storage.estimate = async () => ({ usage: 0, quota: 100_000 }); });
+    await visit(page, srv, '#/day/d01');
+    await save(page).click();
+    await expect(page.locator('#save-hint')).toContainText('Not enough space');
+    expect(srv.hits('media/vocab/')).toEqual([]);
   });
 });

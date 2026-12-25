@@ -48,3 +48,16 @@ No new lesson text and no Hindi. Strings composed from existing pieces, for the 
 | "1 scene" (was "1 scenes") in a route row | `web/src/js/views.js` | existing string, singular fixed | None. |
 
 Layout changes with no text: the scene side column, glossary chips, Check card, end card and empty or error state are now ruled sections instead of boxes; empty Words results hide the empty "Words" heading.
+
+## Offline packs per learner variant (plan steps 9-11, section 9)
+
+No Hindi and no lesson text. "Save for offline", "Update offline copy", "Remove offline copy", "Saved on this device.", "Saving… N%", the save error and the Settings storage text are unchanged.
+
+| Placeholder | Where | Why | Owner action |
+| --- | --- | --- | --- |
+| `[placeholder]` "About N.N MB" beside "Save for offline" | `web/src/js/offline.js` (`saveControl`) | Plan 9.4: the size is shown before the download. | Confirm or reword. |
+| `[placeholder]` "Not enough space on this device to save this day." | `web/src/js/offline.js` (`saveControl`) | The day is larger than the space the browser reports as free. | Confirm or reword. |
+| `[placeholder]` "You're offline, and this day is saved for a man learner, not a woman learner." (and the reverse) | `web/src/js/scene.js` (`showError`) | Plan 9.4: offline, the scene is not saved for the chosen variant. | Confirm or reword. |
+| `[placeholder]` "Switch to a man learner" / "Switch to a woman learner" | `web/src/js/scene.js` (`showError`) | The button in that alert; it changes the "I am learning as" setting. | Confirm or reword. |
+
+The browser's answer to the persistent-storage request is not shown: the plan leaves that wording to the owner.
