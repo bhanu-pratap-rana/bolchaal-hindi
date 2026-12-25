@@ -220,7 +220,10 @@ def main() -> int:
     print(f"Maya 2 Native running on {m.dev}, loaded in {time.time() - t0:.0f}s; {len(todo)} takes to make", flush=True)
     todo.sort(key=lambda k: m.limits(k["text"], k["voice"])[2])  # similar lengths together: little waiting
     t0, made = time.time(), 0.0
+    parent = os.getppid()
     for a in range(0, len(todo), job["batch"]):
+        if os.getppid() != parent:
+            return 1  # the build was killed: do not go on alone beside the next one
         part = todo[a:a + job["batch"]]
         for k, (w, why) in zip(part, m.batch(part)):
             p = Path(k["wav"])

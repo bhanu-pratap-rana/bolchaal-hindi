@@ -203,21 +203,21 @@
       },
       "male_2": {
         "provider": "maya",
-        "voice": "Ritvik",
-        "label": "Ritvik",
-        "gender": "m",
-        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
-        "commercial": true,
-        "f0": 177
-      },
-      "male_3": {
-        "provider": "maya",
         "voice": "Shaunak",
         "label": "Shaunak",
         "gender": "m",
         "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
         "commercial": true,
         "f0": 135
+      },
+      "male_3": {
+        "provider": "maya",
+        "voice": "Ritvik",
+        "label": "Ritvik",
+        "gender": "m",
+        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
+        "commercial": true,
+        "f0": 177
       },
       "female_1": {
         "provider": "maya",

@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from stitch import SR, _frames_db, speech_frames  # noqa: E402
+from stitch import SR, _frames_db, drop_blip, speech_frames  # noqa: E402
 
 FRAME = 0.02  # one encoder position
 
@@ -173,7 +173,7 @@ def signal(x) -> dict:
     db = _frames_db(x)
     v = np.flatnonzero(on)
     if not len(v):
-        return {"seconds": len(x) / SR, "speech": 0.0, "lead": 0.0, "longest_pause": 0.0, "clipped": 0, "f0": 0, "f0_range": 0, "noise": -99}
+        return {"seconds": len(x) / SR, "speech": 0.0, "lead": 0.0, "longest_pause": 0.0, "clipped": 0, "end": -99, "f0": 0, "f0_range": 0, "noise": -99}
     run = longest = 0
     for z in on[v[0]:v[-1] + 1]:
         run = 0 if z else run + 1
@@ -187,7 +187,7 @@ def signal(x) -> dict:
     flat = np.abs(x) >= max(top * 0.9999, 1e-6)      # float takes do not clip; a flat top means the model's own sound is cut
     return {"seconds": round(len(x) / SR, 3), "speech": round((v[-1] + 1 - v[0]) / 100, 2), "lead": round(v[0] / 100, 2),
             "longest_pause": round(longest / 100, 2), "clipped": int((flat[1:] & flat[:-1]).sum()),
-            "peak": round(float(top), 3), "f0": round(float(np.median(f0)), 1) if len(f0) else 0,
+            "peak": round(float(top), 3), "end": round(float(db[-2:].max() - np.percentile(db, 95)), 1), "f0": round(float(np.median(f0)), 1) if len(f0) else 0,
             "f0_range": round(float(np.percentile(st, 95) - np.percentile(st, 5)), 1),
             "noise": round(float(np.percentile(db, 3) - np.percentile(db, 95)), 1)}
 
@@ -207,9 +207,12 @@ def main() -> int:
     m = Listener()
     print(f"Whisper running on {m.dev}, loaded in {time.time() - t0:.0f}s; {len(todo)} takes to check", flush=True)
     t0 = time.time()
+    parent = os.getppid()
     for a in range(0, len(todo), 8):
+        if os.getppid() != parent:
+            return 1  # the build was killed: do not go on alone beside the next one
         part = todo[a:a + 8]
-        xs = [sf.read(k["wav"], dtype="float32")[0] for k in part]
+        xs = [drop_blip(sf.read(k["wav"], dtype="float32")[0]) for k in part]
         x16 = [resample_poly(x, 2, 3).astype(np.float32) for x in xs]
         for k, x, (asr, enc) in zip(part, xs, m.hear(x16)):
             r = {"version": job["version"], **signal(x), "asr": asr, "words": [], "probs": [], "rank": None}

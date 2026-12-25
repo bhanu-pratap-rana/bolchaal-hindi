@@ -61,6 +61,18 @@ class Signal(unittest.TestCase):
             self.assertLessEqual(np.abs(x).max(), CEILING + 1e-6)
             self.assertAlmostEqual(loudness(x), loudness(out[0]), delta=0.7)
 
+    def test_a_stray_start_of_the_next_sentence_is_dropped(self):
+        from stitch import drop_blip
+        speech, quiet = self.tone(0.5, 1.0), np.zeros(int(24000 * 0.3), np.float32)
+        blip = np.concatenate([speech, quiet, self.tone(0.1, 0.07)])
+        self.assertAlmostEqual(len(drop_blip(blip)) / 24000, 1.27, delta=0.04)
+        for whole in (np.concatenate([speech, quiet]),                              # ends in silence
+                      np.concatenate([speech, quiet, self.tone(0.3, 0.3)]),         # a real last word
+                      np.concatenate([speech, quiet, self.tone(0.1, 0.07), quiet]),  # sound, then silence: part of the line
+                      np.concatenate([speech, quiet[:1900], self.tone(0.1, 0.05)]),  # closed lips before a last consonant
+                      speech):
+            self.assertEqual(len(drop_blip(whole)), len(whole))
+
     def test_trim_keeps_a_little_air_and_fades_to_zero(self):
         from stitch import trim
         x = np.concatenate([np.zeros(24000), self.tone(0.5, 1.0), np.zeros(24000)]).astype(np.float32)

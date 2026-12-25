@@ -21,8 +21,9 @@ SPELL = (("टिकेट", "टिकट"), ("होटेल", "होटल"
 
 MAX_CER = 0.06          # one letter in about 17; more means a wrong, missing or extra word. One letter is always allowed:
                         # that is Whisper's spelling, and `score` still prefers the take without it
-PACE = (3.2, 6.9)       # syllables per second allowed for a full line, pauses included
+PACE = (3.2, 6.5)       # syllables per second allowed for a full line, pauses included
 BEST_PACE = 5.2
+CUT_OFF = -20           # dB against the loud parts: a take that still sounds like this in its last 20 ms was cut
 SHORT_LETTERS = 9
 SHORT_CER = 0.4         # a short word that Whisper picks from similar words must still sound close to it
 
@@ -42,7 +43,7 @@ def phonetic(text: str) -> str:
     t = t.replace("्", "")                                           # कार्यक्रम / कारयकरम: Whisper guesses at clusters
     t = re.sub(r"कार(?:य|े|ि)कर[मु]म?", "कारयकरम", t)
     t = re.sub(rf"(?<=[{VOWEL}])य(?=[ेी])", "", t)                   # चाहिये -> चाहिे, folded on the next line
-    t = re.sub(r"(?<=[ािीुूेो])े", "ए", t)
+    t = re.sub(r"(?<=[ािीुूेोअआइईउऊएओ])े", "ए", t)                  # दिखाईये = दिखाइए
     t = re.sub(r"(?<=[क-ह])ये(?= |$)", "ए", t)                       # गये = गए
     t = re.sub(r"[ईि](?=ए)|ी(?=ए)", lambda m: "इ" if m.group(0) == "ई" else "ि", t)
     t = t.replace("ः", "").replace("टठ", "ठ").replace("ि", "ी").replace("ु", "ू").replace("ई", "इ")  # Whisper guesses at length
@@ -60,6 +61,47 @@ def distance(a: str, b: str) -> float:
         for j, y in enumerate(b, 1):
             prev, d[j] = d[j], min(d[j] + cost(x), d[j - 1] + cost(y), prev + (x != y))
     return d[-1]
+
+
+ENDINGS = set("ाीेआइए")   # after phonetic(): -aa, -ii, -e, the letters that carry gender and number
+
+
+def slips(expected: str, heard: str) -> list[str]:
+    """Mistakes that a low letter error rate hides in a long line: a whole word left out, extra words, or a word with
+    another gender/number ending (सकता/सकती)."""
+    words = [w for w in (phonetic(w) for w in expected.split()) if w]
+    a, b = [(c, i) for i, w in enumerate(words) for c in w], phonetic(heard)
+    n, m = len(a), len(b)
+    d = [[0.0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        for j in range(m + 1):
+            if i and j:
+                d[i][j] = min(d[i - 1][j - 1] + 1.5 * (a[i - 1][0] != b[j - 1]), d[i - 1][j] + 1, d[i][j - 1] + 1)
+            else:
+                d[i][j] = i + j
+    same, swapped = [0] * len(words), [[] for _ in words]
+    i, j = n, m
+    while i or j:
+        if i and j and d[i][j] == d[i - 1][j - 1] + 1.5 * (a[i - 1][0] != b[j - 1]):
+            w = a[i - 1][1]
+            if a[i - 1][0] == b[j - 1]:
+                same[w] += 1
+            else:
+                last = i == n or a[i][1] != w
+                swapped[w].append((last, a[i - 1][0], b[j - 1]))
+            i, j = i - 1, j - 1
+        elif i and d[i][j] == d[i - 1][j] + 1:
+            i -= 1
+        else:
+            j -= 1
+    out = []
+    for w, ok, sw in zip(words, same, swapped):
+        if len(w.replace("ं", "")) >= 2 and not ok and not sw:
+            out.append(f"“{w}” is missing")
+        elif ok == len(w) - 1 and len(w) >= 2 and sw and sw[0][0] and {sw[0][1], sw[0][2]} <= ENDINGS:
+            out.append(f"“{w}” has another ending ({sw[0][2]})")
+    extra = sum(c != "ं" for c in b) - sum(c != "ं" for c, _ in a)
+    return out + (["extra words"] if extra >= 3 else [])
 
 
 def cer(expected: str, heard: str) -> float:
@@ -106,6 +148,10 @@ def judge(text: str, m: dict, usual_f0: float | None = None) -> list[str]:
     allowed = max(MAX_CER, 1.01 / max(len(phonetic(text)), SHORT_LETTERS + 1))
     if wrong > allowed and not (is_short(text) and m.get("rank") == 1 and wrong <= SHORT_CER):
         why.append(f"words differ ({wrong:.0%}): heard “{m['asr']}”")
+    elif not is_short(text):
+        why += [f"{x}: heard “{m['asr']}”" for x in slips(text, m["asr"])]
+    if m.get("end", -99) > CUT_OFF:
+        why.append(f"cut off at the end (still {m['end']:.0f} dB)")
     if m["stop"] != "end":
         why.append("did not stop by itself")
     if m["clipped"] > 3:

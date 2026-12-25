@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -62,6 +63,12 @@ class Scene(unittest.TestCase):
                 self.assertEqual(flat, sorted(flat))
                 self.assertTrue(cue[0] <= flat[0] and flat[-1] <= cue[1])
         self.assertAlmostEqual(words[2][0][0], cues[2][0] + 0.04, delta=0.01)
+
+    def test_a_file_is_never_left_half_written(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Path, "replace", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                build_audio.save(Path(d) / "a.mp3", b"abc")
+            self.assertFalse((Path(d) / "a.mp3").exists())
 
     @unittest.skipIf(shutil.which("ffmpeg") is None, "needs ffmpeg")
     def test_the_mp3_plays_in_step_with_the_cues(self):

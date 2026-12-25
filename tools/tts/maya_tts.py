@@ -26,7 +26,7 @@ from .base import TTSProvider, cache_key
 from .quality import distance, is_short, judge, phonetic, score
 
 ROOT = Path(__file__).resolve().parents[2]
-LISTENER = 2   # raise when tools/maya/listen.py measures differently: takes are kept, but listened to again
+LISTENER = 3   # raise when tools/maya/listen.py measures differently: takes are kept, but listened to again
 NEEDED = ("MAYA_CODE", "MAYA_WEIGHTS", "MIMI_WEIGHTS", "WHISPER_WEIGHTS")
 
 
@@ -122,8 +122,11 @@ class MayaProvider(TTSProvider):
         import io
 
         import soundfile as sf
+
+        from stitch import drop_blip
         self.prepare([(text, spec)], [])
         x, sr = sf.read(self.best(text, spec)[0], dtype="float32")
+        x = drop_blip(x)
         buf = io.BytesIO()
         sf.write(buf, x * min(1.0, 0.89 / max(abs(x).max(), 1e-6)), sr, format="WAV", subtype="PCM_16")
         return buf.getvalue()

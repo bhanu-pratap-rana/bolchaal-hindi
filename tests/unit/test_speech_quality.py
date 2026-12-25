@@ -63,6 +63,19 @@ class Gate(unittest.TestCase):
         self.assertEqual(judge(t, {**GOOD, "asr": "आपके होटल का नाम क्या हे"}), [])
         self.assertTrue(judge(t, {**GOOD, "asr": "आपके होटल का काम क्यों है"}))
 
+    def test_a_lost_word_or_wrong_ending_fails_even_in_a_long_line(self):
+        t = "मैं कल नहीं आ सकता हूँ क्योंकि मुझे दिल्ली जाना है और वहाँ बहुत सारा ज़रूरी काम है"
+        m = {**GOOD, "speech": 5.0}
+        self.assertEqual(judge(t, {**m, "asr": t}), [])
+        for asr, word in ((t.replace("नहीं ", ""), "missing"), (t.replace("सकता", "सकती"), "ending"),
+                          (t.replace("और ", "और यहाँ "), "extra")):
+            self.assertTrue(any(word in w for w in judge(t, {**m, "asr": asr})), asr)
+        self.assertEqual(cer("कृपया टैग दिखाइए", "कृपया टैग दिखाईये"), 0)
+
+    def test_a_take_cut_off_while_sounding_fails(self):
+        self.assertTrue(any("cut off" in w for w in judge(TEXT, {**GOOD, "end": -9.0})))
+        self.assertEqual(judge(TEXT, {**GOOD, "end": -45.0}), [])
+
     def test_a_nasal_mark_alone_is_not_a_wrong_word(self):
         t = "क्षमा कीजिए, इमिग्रेशन काउंटर कहाँ है?"
         self.assertEqual(judge(t, {**GOOD, "speech": 2.4, "asr": "क्षमा कीजिए, इमिग्रेशन काउंटर कहा हैं?"}), [])

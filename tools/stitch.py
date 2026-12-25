@@ -52,6 +52,23 @@ def speech_frames(x, sr=SR, below=38.0):
     return db > max(np.percentile(db, 95) - below, -62) if len(db) else np.zeros(0, bool)
 
 
+def drop_blip(x):
+    """The take without a stray sound at its very end.
+
+    Voices trained on closely cut recordings (Ritvik, Ishwari, Vrinda) finish the line, stay silent for 0.12 to 0.6 s and
+    then start the next sentence for one codec frame (80 ms) before they stop. That start would be heard as a click.
+    """
+    import numpy as np
+    on = speech_frames(x)
+    runs = np.flatnonzero(np.diff(np.concatenate([[0], on.astype(int), [0]]))).reshape(-1, 2)
+    if len(runs) < 2:
+        return x
+    (_, spoken_end), (a, b) = runs[-2], runs[-1]
+    if len(on) - b <= 2 and b - a <= 12 and a - spoken_end >= 12:   # 10 ms frames
+        return x[:max(spoken_end, a - 3) * (SR // 100)]   # 30 ms earlier: the stray sound begins below the threshold
+    return x
+
+
 def trim(x, lead=0.04, tail=0.10):
     """(clip without its silent ends, seconds cut from the front). Edges fade, so nothing clicks."""
     import numpy as np

@@ -33,7 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tts import cache_key, get_provider, get_provider_class  # noqa: E402
-from stitch import SR, bitrate_for, gap_after, level, trim  # noqa: E402
+from stitch import SR, bitrate_for, drop_blip, gap_after, level, trim  # noqa: E402
 from tts.quality import is_short  # noqa: E402
 from tts.text import leftover_latin, scene_fingerprint, to_speech  # noqa: E402
 from tts.words import display_times, trusted  # noqa: E402
@@ -89,6 +89,13 @@ def mp3(samples, kbps: int) -> bytes:
         return f.read_bytes()
 
 
+def save(path: Path, data: bytes) -> None:
+    """Renamed when complete: a file that exists is reused, so a stopped build must not leave half of one."""
+    part = path.with_suffix(".part")
+    part.write_bytes(data)
+    part.replace(path)
+
+
 def all_short_words(lexicon: dict) -> list[str]:
     """Every short vocabulary word and line of the course: the wrong answers in the "which word was said?" check."""
     out = set()
@@ -134,7 +141,7 @@ class Clips:
         if hasattr(cls, "prepare"):
             import soundfile as sf
             wav, info, problems = self.provider(spec["provider"]).best(spoken, spec)
-            raw = sf.read(wav, dtype="float32")[0]
+            raw = drop_blip(sf.read(wav, dtype="float32")[0])
             if trusted(info["words"], info["probs"], info["seconds"]):
                 words = info["words"]
         else:
@@ -263,7 +270,7 @@ def main() -> int:
                 h = hashlib.sha256(x.tobytes() + str(kbps).encode()).hexdigest()[:12]
                 name = f"{s['id']}-{var}-{h}.mp3"
                 if not (MEDIA / "scenes" / name).exists():
-                    (MEDIA / "scenes" / name).write_bytes(mp3(x, kbps))
+                    save(MEDIA / "scenes" / name, mp3(x, kbps))
                 variants[var] = {"audio": f"scenes/{name}", "duration": round(seconds, 3), "cues": cues}
                 if any(words):
                     variants[var]["words"] = words
@@ -275,7 +282,7 @@ def main() -> int:
             note(f"{L['id']} vocabulary", VOCAB_SLOT, spoken, c)
             name = f"{hashlib.sha256(c['audio'].tobytes()).hexdigest()[:16]}.mp3"
             if not (MEDIA / "vocab" / name).exists():
-                (MEDIA / "vocab" / name).write_bytes(mp3(c["audio"], VOCAB_KBPS))
+                save(MEDIA / "vocab" / name, mp3(c["audio"], VOCAB_KBPS))
             out["vocab"][hi] = f"vocab/{name}"
         manifest["lessons"][L["id"]] = out
         review[L["id"]] = list(failing.values())
@@ -286,8 +293,8 @@ def main() -> int:
                                  "commercial": v.get("commercial", False), "provider": v["provider"]}
                           for slot, v in profile.items()}
     # One line per scene keeps the file and its diffs small now that it holds a time for every word.
-    man_path.write_text(compact(manifest))
-    review_path.write_text(json.dumps(review, ensure_ascii=False, indent=1) + "\n")
+    save(man_path, compact(manifest).encode())
+    save(review_path, (json.dumps(review, ensure_ascii=False, indent=1) + "\n").encode())
 
     if not args.lesson:  # prune audio no longer referenced
         used = {p for L in manifest["lessons"].values() for sc in L["scenes"].values() for p in
@@ -298,6 +305,8 @@ def main() -> int:
                 f.unlink()
     for w in warnings:
         print("WARN ", w)
+    for x in (x for items in review.values() for x in items):
+        print(f"LISTEN {', '.join(x['where'])} ({x['voice']}): {'; '.join(x['reasons'])}")
     print({**clips.stats, "substitutions": substitutions}, f"{len(lessons)} lessons -> {man_path}")
     print(f"word times for {n_words} of {n_lines} line versions; {sum(map(len, review.values()))} clips to listen to -> {review_path}")
     return 0
