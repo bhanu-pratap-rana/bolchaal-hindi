@@ -31,6 +31,13 @@ test.describe('first run', () => {
     });
   }
 
+  // Linux and Android give a search box a wider default size than macOS; force that here so every machine catches it.
+  test('a wide platform search box cannot push the page sideways', async ({ page }) => {
+    await firstRun(page, { width: 320, height: 568 });
+    await page.locator('#home-q').evaluate((el: HTMLInputElement) => { el.size = 60; });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
   test('the hero is the first line of day 1 scene 1, from course.json, with the speaker and the AI-voice label', async ({ page }) => {
     await firstRun(page);
     const c = await course(page);
