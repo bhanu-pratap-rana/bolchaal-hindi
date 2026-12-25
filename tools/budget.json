@@ -1,12 +1,12 @@
 {
-  "note": "Byte ceilings for tools/check_budget.py (docs/redesign-plan.md section 8; 1 KB = 1000 bytes). Lower a ceiling when a change makes room; raise one only with a written reason in the PR. scene_audio_max is today's largest file, not the plan's 110 KB target: the Parler audio is far larger than the plan assumed and needs its own decision. City redesign: home_text_gzip and home_js_raw went up because the first screen is now itself a talking line: the hanging-line, touch, physics, voice-bar and photo modules (about 60 KB raw) are part of home, not a decoration loaded after it. Scene code and scene.css stay lazy. The fonts ceiling came down from 270,060 with the move to one family, and home_images is new: the pictures a phone downloads for the first screen.",
+  "note": "Byte ceilings for tools/check_budget.py (docs/redesign-plan.md section 8; 1 KB = 1000 bytes). Lower a ceiling when a change makes room; raise one only with a written reason in the PR. scene_audio_max is today's largest file, not the plan's 110 KB target: the Parler audio is far larger than the plan assumed and needs its own decision. City redesign: home_text_gzip and home_js_raw went up because the first screen is now itself a talking line: the hanging-line, touch, physics, voice-bar and photo modules (about 60 KB raw) are part of home, not a decoration loaded after it. Scene code and scene.css stay lazy. The fonts ceiling came down from 270,060 with the move to one family, and home_images is new: the pictures a phone downloads for the first screen. City scene: sw_install_extra went from 90,000 to 112,000 because the scene is now the sheets, the tiles, the voice comparison, the passport page and the stamp (five new modules and their styles, all loaded on a scene route only); they are in the install set so that a saved day still opens offline.",
   "ceilings": {
     "home_text_gzip": 78000,
     "home_js_raw": 118000,
     "fonts_count": 5,
     "fonts_raw": 224000,
     "first_load": 325000,
-    "sw_install_extra": 90000,
+    "sw_install_extra": 112000,
     "first_run_prefetch": 62000,
     "lesson_json_max": 45000,
     "scene_audio_max": 1165000,

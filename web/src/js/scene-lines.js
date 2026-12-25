@@ -1,14 +1,16 @@
-// Dialogue markup (plan 5 and 10): the cast strip, a line row with its speaker row, and glossary links inside the Hindi.
-// Pure DOM builders: the scene controller (scene.js) owns state, audio and modes and passes everything in.
+// Pieces of a scene that only draw: the two speaker tabs over the sheets, a row in the list of lines, and which words of a
+// line are in the glossary. The scene controller (scene.js) owns state, audio and modes and passes everything in.
 import { h, markEl } from './util.js';
-import { svg } from './icons.js';
 
-/** Cast strip: mark, name and the "<voice>, AI voice" label per role, the learner first. Returns the list and its rows. */
+/**
+ * Speaker tabs: everybody else on the left, the learner always on the right, in the colour of their sheets.
+ * Each says its name and "<voice>, AI voice". data-on marks whose sheet is on top, data-speaking who is heard now.
+ */
 export function castStrip(roles, { learner, colors, marks, name, voice }) {
   const items = {};
-  const el = h('ul.cast', { 'aria-label': 'Who speaks in this scene' }, roles.map((r) => {
-    const li = h('li.who', { class: r === learner ? 'who you' : 'who', style: { '--c': colors[r] } },
-      markEl(marks[r], r === learner), h('span.nm', {}, name(r)), h('span.vn', {}, voice(r)));
+  const el = h('ul.cast', { 'aria-label': 'Who speaks in this scene' }, [...roles].sort((a, b) => (a === learner) - (b === learner)).map((r) => {
+    const li = h('li.who', { class: r === learner ? 'you on-stock' : 'on-page', 'data-on': 'false', 'data-speaking': 'false', style: { '--c': colors[r] } },
+      markEl(marks[r], r === learner), h('span.id', {}, h('span.nm', {}, name(r)), h('span.vn', {}, voice(r))));
     items[r] = li;
     return li;
   }));
@@ -16,62 +18,48 @@ export function castStrip(roles, { learner, colors, marks, name, voice }) {
 }
 
 /**
- * One dialogue line as a ruled row: speaker row (mark, name, Hindi role, the woman's-form tag; play-line and report),
- * then Hindi (hanging from its rekha), Roman and English.
- * x: { i, t (lineText), you, role (lesson role), color, mark, name, roman (the rekha sits on the Roman line),
- *      words (Hindi text -> nodes with glossary links), onReplay, onReport, extra (nodes after the English) }
+ * One line in the list: who, Hindi, Roman, English. The whole row is one button: play from here.
+ * x: { i, t (lineText), you, color, mark, name, onPlay, extra (review tools) }
  */
-export function lineRow(x) {
-  const { i, t } = x;
-  const li = h('li.ln', { style: { '--c': x.color }, 'data-you': String(x.you), 'data-i': String(i), 'data-hidden': 'false' },
-    h('div.spk', {},
-      h('div.who-l', {}, markEl(x.mark, x.you), h('span.nm', {}, h('b', {}, x.name), h('span.dot', { 'aria-hidden': 'true' }, ' · '),
-        h('span.role', { lang: 'hi', 'data-hi-only': '' }, x.role.hi), t.fem ? h('span.fem', {}, 'woman\'s form') : null)),
-      h('div.tools', {},
-        h('button.tool', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: x.onReplay }, svg('play')),
-        h('button.tool.flag', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`, onclick: x.onReport }, svg('flag')))),
-    h('div.txt', {},
-      h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, h('span.rekha', { 'aria-hidden': 'true' }), x.words(t.hi.replace(/(\d)।/g, '$1 ।'))),
-      h('p.t-ro', { 'data-ro-only': '' }, t.roman),
-      h('p.t-en', {}, t.en),
-      x.extra));
-  if (x.roman) li.querySelector('.t-ro').prepend(h('span.rekha', { 'aria-hidden': 'true' }));
-  return li;
+export function lineRow({ i, t, you, color, mark, name, onPlay, extra }) {
+  return h('li.ln', { class: you ? 'you' : '', style: { '--c': color }, 'data-you': String(you), 'data-i': String(i), 'data-active': 'false', 'data-hidden': 'false' },
+    h('div.who-l', {}, markEl(mark, you), h('b', {}, name), t.fem ? h('span.fem', {}, 'woman\'s form') : null),
+    h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, t.hi),
+    h('p.t-ro', { 'data-ro-only': '' }, t.roman),
+    h('p.t-en', {}, t.en),
+    h('button.from', { type: 'button', 'aria-label': `Play from line ${i + 1}`, onclick: onPlay }),
+    extra);
+}
+
+/** Shrink a hanging phrase until nothing spills out of the box it stands in */
+export function fitInto(box, line) {
+  for (let k = 0; k < 5; k++) {
+    const over = box.scrollHeight - box.clientHeight;
+    if (over <= 1) return;
+    line.o.maxH = Math.max(34, line.p.offsetHeight - over); line.fit();
+  }
 }
 
 /**
  * kind 'first' hides all three texts (listen first); 'turn' hides Hindi and Roman but keeps the English cue.
- * Hidden text is out of the accessibility tree and inert, so its glossary words cannot be focused or clicked either.
+ * Hidden text is out of the accessibility tree too.
  */
 export function setHidden(el, hidden, kind = 'first') {
   el.dataset.hidden = hidden ? kind : 'false';
   for (const t of el.querySelectorAll('.t-hi, .t-ro, .t-en')) {
-    const off = hidden && !(kind === 'turn' && t.matches('.t-en'));
-    t.inert = off;
-    if (off) t.setAttribute('aria-hidden', 'true'); else t.removeAttribute('aria-hidden');
+    if (hidden && !(kind === 'turn' && t.matches('.t-en'))) t.setAttribute('aria-hidden', 'true'); else t.removeAttribute('aria-hidden');
   }
 }
 
-/** Hindi text with glossary words as buttons. vocab is sorted longest first; a match must not sit inside a longer word. */
-export function linkWords(text, vocab, onWord) {
-  const out = [];
-  let rest = text;
-  const isLetter = (ch) => !!ch && /[ऀ-ॣ०-ॿ]/.test(ch);
-  while (rest) {
-    let best = null;
-    for (const w of vocab) {
-      let from = 0, at;
-      while ((at = rest.indexOf(w.hi, from)) >= 0) {
-        if (!isLetter(rest[at - 1]) && !isLetter(rest[at + w.hi.length])) break;
-        from = at + 1;
-      }
-      if (at >= 0 && (!best || at < best.at)) best = { at, w };
+export const bare = (w) => w.replace(/[।॥,?!.:;"'“”‘’()]/g, '');
+/** For every space-separated word of a Hindi line, the glossary entry it belongs to, or null. Longest entry first. */
+export function glossary(hi, vocab) {
+  const words = hi.trim().split(/\s+/).map(bare), out = words.map(() => null);
+  for (const w of vocab) {
+    const want = w.hi.trim().split(/\s+/).map(bare);
+    for (let i = 0; i + want.length <= words.length; i++) {
+      if (want.every((x, k) => x === words[i + k] && !out[i + k])) want.forEach((_, k) => { out[i + k] = w; });
     }
-    if (!best) { out.push(rest); break; }
-    if (best.at) out.push(rest.slice(0, best.at));
-    const w = best.w;
-    out.push(h('button.w', { type: 'button', lang: 'hi', 'aria-label': `${w.hi}: ${w.en}`, onclick: () => onWord(w) }, w.hi));
-    rest = rest.slice(best.at + w.hi.length);
   }
   return out;
 }
