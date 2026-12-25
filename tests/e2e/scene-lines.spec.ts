@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
-// Slice 2: ruled dialogue rows, speaker row, cast strip and the decorative scene backdrop.
+// Slice 2: ruled dialogue rows, speaker row, cast strip and the decorative day picture.
 
 async function openScene(page: Page, id: string) {
   await page.goto(`./#/scene/${id}`);
@@ -113,53 +113,60 @@ test.describe('dialogue rows', () => {
   });
 });
 
-test.describe('scene backdrop', () => {
-  test('phones show no picture and never request one; it appears from 768 px', async ({ page }) => {
+// Pictures left the scene pages: one per day, beside the scenes, from 1280 px.
+test.describe('day picture', () => {
+  const openDay = async (page: Page, id: string) => { await page.goto(`./#/day/${id}`); await expect(page.locator('main h1')).toContainText('Day'); };
+
+  test('scenes have no picture, phones never request one, the day page shows one from 1280 px', async ({ page }) => {
     const art: string[] = [];
     page.on('request', (r) => { if (r.url().includes('/art/') && !r.serviceWorker()) art.push(r.url()); });
     await page.setViewportSize({ width: 375, height: 640 });
+    await openDay(page, 'd01');
+    await expect(page.locator('.day-art img')).toHaveCount(0);
     await openScene(page, 'd01s1');
-    await expect(page.locator('.backdrop')).toHaveCount(0);
     expect(art).toEqual([]);
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await expect(page.locator('.scene-head .backdrop img')).toHaveCount(1);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator('.scene img')).toHaveCount(0);
+    expect(art).toEqual([]);
+    await openDay(page, 'd01');
+    await expect(page.locator('.day-art img')).toHaveCount(1);
   });
 
-  test('a mapped scene shows a decorative, lazy, aria-hidden picture; an unmapped one shows none', async ({ page }) => {
+  test('a mapped day shows a decorative, lazy, aria-hidden picture; an unmapped one shows none', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await openScene(page, 'd01s1');
-    const img = page.locator('.scene-head .backdrop img');
-    await expect(img).toHaveCount(1);
-    await expect(img).toHaveAttribute('aria-hidden', 'true');
+    await openDay(page, 'd01');
+    const img = page.locator('.day-art img');
     await expect(img).toHaveAttribute('alt', '');
     await expect(img).toHaveAttribute('loading', 'lazy');
-    await expect(page.locator('.scene-head .backdrop')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.day-art')).toHaveAttribute('aria-hidden', 'true');
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    await openScene(page, 'd17s1'); // not mapped yet in content/scene-settings.json
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await openDay(page, 'd17'); // not mapped yet in content/scene-settings.json
+    await expect(page.locator('main h1')).toContainText('Day 17');
+    await expect(page.locator('.day-art')).toHaveCount(0);
   });
 
   test('"Hide pictures" in Settings removes it at once and is remembered', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await openScene(page, 'd01s1');
-    await expect(page.locator('.backdrop img')).toHaveCount(1);
+    await openDay(page, 'd01');
+    await expect(page.locator('.day-art img')).toHaveCount(1);
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByLabel('Hide pictures').check();
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(page.locator('.day-art img')).toHaveCount(0);
     await expect(page.locator('body')).toHaveAttribute('data-pictures', 'off');
     await page.reload();
-    await expect(page.locator('.lines .ln').first()).toBeVisible();
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(page.locator('.scene-card').first()).toBeVisible();
+    await expect(page.locator('.day-art img')).toHaveCount(0);
     await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByLabel('Hide pictures')).toBeChecked();
     await page.getByLabel('Hide pictures').uncheck();
-    await expect(page.locator('.backdrop img')).toHaveCount(1);
+    await expect(page.locator('.day-art img')).toHaveCount(1);
   });
 
   test('Save-Data hides the picture without a setting', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
-    await openScene(page, 'd01s1');
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await openDay(page, 'd01');
+    await expect(page.locator('.scene-card').first()).toBeVisible();
+    await expect(page.locator('.day-art img')).toHaveCount(0);
   });
 });

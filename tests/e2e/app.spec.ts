@@ -29,7 +29,7 @@ test.describe('course', () => {
     await page.goto('./#/day/d03');
     await expect(page.locator('h1')).toContainText('Day 3');
     expect(await page.locator('.scene-card').count()).toBeGreaterThan(3);
-    await page.getByRole('link', { name: 'Words for this day' }).click();
+    await page.getByRole('link', { name: /^All \d+ words$/ }).click();
     await expect(page.locator('.word').first()).toBeVisible();
   });
 });
@@ -80,10 +80,9 @@ test.describe('listening', () => {
 
   test('finishing a scene marks it heard', async ({ page }) => {
     await openScene(page, '#/scene/d08s3');
-    await page.evaluate(() => { const a = document.querySelector('audio') as HTMLAudioElement | null; });
     await page.locator('.speed').click(); // 1.2x
     await page.locator('.play').click();
-    await expect(page.locator('.done-card')).toBeVisible({ timeout: 40_000 });
+    await expect(page.locator('.end-card')).toBeVisible({ timeout: 40_000 });
     await page.goto('./#/day/d08');
     await expect(page.locator('a.scene-card[href="#/scene/d08s3"]')).toHaveAttribute('data-done', 'true');
   });

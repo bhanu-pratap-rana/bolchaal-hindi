@@ -70,7 +70,7 @@ test.describe('compact player layouts', () => {
     expect(chrome.sum, JSON.stringify(chrome.parts)).toBeLessThanOrEqual(640 * 0.2);
   });
 
-  test('768 and up: one row; the keyboard hint shows from 1280', async ({ page }) => {
+  test('768 to 1279: two rows with a full-width track; one row and the keyboard hint from 1280', async ({ page }) => {
     await openScene(page, 'd07s1', { width: 1024, height: 768 });
     const one = async () => {
       const p = (await page.locator('.player').boundingBox())!;
@@ -78,14 +78,15 @@ test.describe('compact player layouts', () => {
       return { h: p.height, play: await mid('.play'), track: await mid('.player .timeline'), speed: await mid('.speed') };
     };
     let r = await one();
-    expect(r.h).toBeLessThanOrEqual(76);
-    expect(Math.abs(r.play - r.track)).toBeLessThanOrEqual(12);
+    expect(r.h).toBeLessThanOrEqual(112);
+    expect(r.play - r.track).toBeGreaterThan(24);
     expect(Math.abs(r.play - r.speed)).toBeLessThanOrEqual(12);
     await expect(page.locator('.player .keys')).toBeHidden();
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(page.locator('.player .keys')).toBeVisible();
     r = await one();
     expect(r.h).toBeLessThanOrEqual(92);
+    expect(Math.abs(r.play - r.track)).toBeLessThanOrEqual(12);
     expect(Math.abs(r.play - r.speed)).toBeLessThanOrEqual(12);
   });
 
@@ -170,12 +171,12 @@ test.describe('glossary words', () => {
 });
 
 test.describe('one next step at a time', () => {
-  test('a Speak turn has one primary button: Hear it, then Next line', async ({ page }) => {
+  test('a Speak turn has one primary button: Record myself, then Next line once the model was heard', async ({ page }) => {
     await openScene(page, 'd07s1?mode=speak');
     await page.locator('.play').click();
     const turn = page.getByRole('group', { name: 'Your turn' });
     await expect(turn).toBeVisible({ timeout: 15_000 });
-    await expect(turn.locator('.btn.primary')).toHaveText(['Hear it']);
+    await expect(turn.locator('.btn.primary')).toHaveText(['Record myself']);
     await turn.getByRole('button', { name: 'Hear it' }).click();
     await expect(turn.locator('.btn.primary')).toHaveText(['Next line']);
   });
@@ -189,7 +190,9 @@ test.describe('one next step at a time', () => {
     await expect(page.getByRole('link', { name: 'Next scene' })).toHaveCount(1);
     await page.getByRole('button', { name: 'Check my listening' }).click();
     await expect(page.locator('.done-card')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Next scene' })).toHaveCount(1);
+    // while the questions run there is no way onward to press by mistake
+    await expect(page.locator('.quiz')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Next scene' })).toHaveCount(0);
   });
 });
 

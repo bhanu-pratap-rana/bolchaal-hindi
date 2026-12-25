@@ -1,7 +1,23 @@
 import { expect, test } from '@playwright/test';
 
 // Plan step 22: the course route is one vertical rule with day rows hanging from it, days gathered in ranges of five.
+// From 1280 px all 20 days are on the page as a plain list.
 test.describe('course route', () => {
+  test.use({ viewport: { width: 1024, height: 860 } });
+
+  test('from 1280 px every day is visible at once, without groups, in day order', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 860 });
+    await page.goto('./');
+    await expect(page.locator('.route .stop')).toHaveCount(20);
+    await expect(page.locator('.route details.grp')).toHaveCount(0);
+    const names = await page.locator('.route a').evaluateAll((els) => els.map((e) => Number(/\d+/.exec(e.getAttribute('aria-label') || e.textContent || '')?.[0])));
+    expect(names).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    for (const n of [1, 10, 20]) await expect(page.getByRole('link', { name: new RegExp(`Day ${n}\\.`) })).toBeVisible();
+    // crossing the width swaps the layout without a reload
+    await page.setViewportSize({ width: 1024, height: 860 });
+    await expect(page.locator('.route details.grp')).toHaveCount(4);
+  });
+
   test('four range groups, one open at a time, 20 days in all', async ({ page }) => {
     await page.goto('./');
     const groups = page.locator('.route details.grp');
@@ -51,7 +67,7 @@ test.describe('course route', () => {
 
   test('empty search results hide the empty Words heading', async ({ page }) => {
     await page.goto('./#/words?q=zzzzqq');
-    await expect(page.getByText('Nothing matches.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No match for “zzzzqq”' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Words', exact: true })).toBeHidden();
   });
 });
