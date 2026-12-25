@@ -1,6 +1,7 @@
 // "Report a problem" sheet: pick what's wrong, add a note, then share, copy, or (for reviewers) open a GitHub issue.
 // No backend: nothing is sent unless the learner chooses to share it.
 import { h, toast } from './util.js';
+import { svg } from './icons.js';
 import { reviewOn } from './review.js';
 
 let dlg;
@@ -27,7 +28,7 @@ export function openReport({ scene, i, t, v, githubUrl }) {
   dlg = h('dialog.sheet', { 'aria-labelledby': 'rep-title', closedby: 'any' },
     h('form.sheet-body', { method: 'dialog' },
       h('div.sheet-head', {}, h('h2#rep-title', {}, `Report a problem with line ${i + 1}`),
-        h('button.icon-btn', { value: 'close', 'aria-label': 'Close' }, '✕')),
+        h('button.icon-btn', { value: 'close', 'aria-label': 'Close' }, svg('cross'))),
       h('p.rep-line', {}, h('span', { lang: 'hi' }, t.hi), h('br'), h('span.hint', {}, t.roman)),
       h('fieldset', {}, h('legend', {}, 'What\'s wrong?'),
         reasons.map((r, k) => h('label.switch', {}, h('input', { type: 'radio', name: 'reason', value: r, checked: k === 0 }), h('span', {}, r)))),

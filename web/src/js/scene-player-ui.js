@@ -2,33 +2,25 @@
 // Phone: row 1 (44 px) is the now-speaking line over a 4 px track, and the whole row is the slider; row 2 (56 px) holds
 // previous, Play, next, replay line and speed. 768 px and up: one row. Below 480 px of height: static, in the page flow.
 // The scene controller owns the audio and decides the state; this module only draws it and never announces anything.
+import { svg } from './icons.js';
 import { fmtTime, h, markEl } from './util.js';
-
-export const ICON = {
-  play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
-  prev: '<path d="M6 6v12M18 6l-9 6 9 6z"/>', next: '<path d="M18 6v12M6 6l9 6-9 6z"/>',
-  replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-};
-export function svg(name, fill = false) {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-  if (fill) s.style.cssText = 'fill:currentColor;stroke:none';
-  s.innerHTML = ICON[name];
-  return s;
-}
 
 // State labels: existing strings only. A state's label sits in .nl, its detail in .nt (tests read .player .nt).
 const LABEL = { paused: 'Paused', finished: 'Finished', turn: 'Your turn' };
-const DETAIL = { loading: 'Loading the conversation…', error: 'Audio didn\'t load', ready: 'Press play to start',
-  finished: 'Play again, or try Speak or Check' };
+const DETAIL = { loading: 'Loading the conversation…', error: 'Audio didn\'t load', ready: 'Press play to start' };
+// Keyboard on the position slider: seconds with the arrows, lines with Page Up and Page Down, the two ends with Home and End
+const SEEK_KEYS = { ArrowLeft: { sec: -1 }, ArrowDown: { sec: -1 }, ArrowRight: { sec: 1 }, ArrowUp: { sec: 1 },
+  PageUp: { line: 1 }, PageDown: { line: -1 }, Home: { to: 0 }, End: { to: 1 } };
 
 export class PlayerBar {
-  constructor({ speed, onToggle, onStep, onReplay, onSpeed, onSeek }) {
+  constructor({ speed, onToggle, onStep, onReplay, onSpeed, onSeek, onSeekKey }) {
     this.playBtn = h('button.play', { type: 'button', 'aria-label': 'Play', onclick: onToggle }, svg('play', true));
     this.segs = h('div.segs', { 'aria-hidden': 'true' });
     this.head = h('span.playhead', { 'aria-hidden': 'true' });
     this.range = h('input', { type: 'range', min: '0', max: '1000', value: '0', step: '1', 'aria-label': 'Position in the conversation',
-      oninput: () => onSeek(this.range.value / 1000) });
+      oninput: () => onSeek(this.range.value / 1000),
+      onpointerdown: () => { this.dragging = true; }, onpointerup: () => { this.dragging = false; }, onpointercancel: () => { this.dragging = false; },
+      onkeydown: (e) => { const k = SEEK_KEYS[e.key]; if (k && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); onSeekKey(k); } } });
     this.mk = h('span.nmk');
     this.nn = h('span.nn'); this.nv = h('span.nv'); this.nl = h('span.nl'); this.nt = h('span.nt');
     this.now = h('div.now', { 'data-state': 'loading' }, this.mk, this.nn, this.nv, this.nl, this.nt);
@@ -66,7 +58,7 @@ export class PlayerBar {
   }
 
   progress({ t, d, i, p, n }) {
-    if (document.activeElement !== this.range) this.range.value = String(Math.round((t / d) * 1000) || 0);
+    if (!this.dragging) this.range.value = String(Math.round((t / d) * 1000) || 0);
     this.range.setAttribute('aria-valuetext', `Line ${Math.max(1, i + 1)} of ${n}, ${fmtTime(t)}`);
     this.head.style.setProperty('--x', `${Math.min(100, (t / d) * 100) || 0}%`);
     this.timeEl.textContent = `${fmtTime(t)} / ${fmtTime(d)}`;

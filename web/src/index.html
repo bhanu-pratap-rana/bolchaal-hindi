@@ -13,6 +13,18 @@
 <link rel="preload" href="fonts/mukta-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<script>
+// Start the data and the route's own script now, instead of after all modules have loaded (js/data.js uses these responses)
+(function (w, d) {
+  var m = /^#\/(day|scene|words|about)(?:\/(d\d+))?/.exec(location.hash) || [], boot = w.bchBoot = {};
+  var get = function (u, o) { var p = fetch(u, o); p.catch(function () {}); return p; };
+  boot.course = { res: get('data/course.json', { cache: 'no-cache' }) };
+  if (m[2]) boot.lesson = { id: m[2], res: get('data/lessons/' + m[2] + '.json') };
+  (m[1] === 'scene' ? ['scene', 'scene-lines', 'scene-player-ui', 'player', 'check', 'record', 'report'] : m[1] ? ['pages'] : []).forEach(function (f) {
+    var l = d.createElement('link'); l.rel = 'modulepreload'; l.href = 'js/' + f + '.js'; d.head.append(l);
+  });
+})(window, document);
+</script>
 <script type="module" src="js/app.js"></script>
 <link rel="modulepreload" href="js/views.js">
 <link rel="modulepreload" href="js/state.js">
@@ -22,12 +34,13 @@
 <link rel="modulepreload" href="js/offline.js">
 <link rel="modulepreload" href="js/gloss.js">
 <link rel="modulepreload" href="js/route.js">
+<link rel="modulepreload" href="js/icons.js">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar" id="top">
   <a class="brand" href="#/">
-    <span class="brand-mark" aria-hidden="true">बो</span>
+    <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true"><path d="M0 13.91h38v2.26H0zM15.04 18.31Q16.3 18.31 17.11 18.57Q17.91 18.83 18.56 19.28L18.56 14.87L21.46 14.87L21.46 31L18.56 31L18.56 27.48Q18.21 27.8 17.37 28.12Q16.54 28.45 15.25 28.45Q14.15 28.45 13.13 28.11Q12.11 27.77 11.33 27.12Q10.55 26.46 10.08 25.48Q9.61 24.5 9.61 23.21Q9.61 22.05 10.01 21.14Q10.41 20.22 11.14 19.6Q11.86 18.99 12.86 18.65Q13.85 18.31 15.04 18.31zM12.59 23.31Q12.59 24.76 13.48 25.42Q14.36 26.08 15.6 26.08Q15.87 26.08 16.15 26.04Q16.43 26 16.7 25.89L13.37 21.41Q12.99 21.7 12.79 22.18Q12.59 22.67 12.59 23.31zM18.56 21.86Q18.1 21.35 17.31 21Q16.51 20.65 15.55 20.65Q15.33 20.65 15.1 20.68Q14.87 20.71 14.69 20.76L17.94 25.17Q18.56 24.63 18.56 23.74zM17.56 7.59Q18.05 7.32 18.78 7.16Q19.52 7 20.3 7Q22.37 7 23.74 8.05Q25.11 9.1 26.05 10.87L27.67 13.91L28.39 14.87L28.39 31L25.49 31L25.49 14.87L25.38 13.91L24.36 12.38Q23.5 11.06 22.66 10.41Q21.81 9.77 20.49 9.77Q19.95 9.77 19.43 9.89Q18.91 10.01 18.5 10.17z"/></svg>
     <span class="brand-text" aria-hidden="true"><span lang="hi" class="hi-ui">बोलचाल की हिंदी</span><span class="brand-en">Spoken Hindi</span></span><span class="sr-only">Bolchaal Hindi, home</span>
   </a>
   <nav class="bar-nav" aria-label="Main">
@@ -42,6 +55,26 @@
 <div id="preview-banner" class="banner" hidden></div>
 <div id="review-banner" class="banner review" hidden></div>
 <main id="main" tabindex="-1"></main>
+<footer class="foot" id="foot" hidden>
+  <section aria-labelledby="foot-name">
+    <h2 id="foot-name"><span lang="hi" class="hi-ui">बोलचाल की हिंदी</span></h2>
+    <p>Spoken Hindi for travellers and international students.</p>
+    <p><a href="#/about">About this course</a></p>
+  </section>
+  <section aria-labelledby="foot-checked">
+    <h2 id="foot-checked">Lessons and voices</h2>
+    <p>Lessons are drafted with AI help. Students and a Hindi teacher review them before they are published.</p>
+    <p>Each role has its own AI-generated voice, so you can tell speakers apart. They are not recordings of people.</p>
+  </section>
+  <nav aria-labelledby="foot-links">
+    <h2 id="foot-links">Help and credits</h2>
+    <ul>
+      <li id="foot-report"><a href="#/about">Report a problem on GitHub</a></li>
+      <li><button type="button" id="foot-voices">Voice names and licences</button></li>
+      <li><a href="#/about">Fonts and their licences</a></li>
+    </ul>
+  </nav>
+</footer>
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 
 <dialog id="settings" class="sheet" aria-labelledby="settings-title" closedby="any">
@@ -53,14 +86,14 @@
     <fieldset>
       <legend>I am learning as</legend>
       <p class="hint">Hindi verbs change with the speaker's gender. This changes your lines, what people say to you, and your voice.</p>
-      <div class="seg" role="radiogroup">
+      <div class="seg">
         <label><input type="radio" name="variant" value="m"><span>A man <span lang="hi" class="hi-ui">(आया हूँ)</span></span></label>
         <label><input type="radio" name="variant" value="f"><span>A woman <span lang="hi" class="hi-ui">(आई हूँ)</span></span></label>
       </div>
     </fieldset>
     <fieldset>
       <legend>Script</legend>
-      <div class="seg" role="radiogroup">
+      <div class="seg">
         <label><input type="radio" name="script" value="both"><span>Hindi + Roman</span></label>
         <label><input type="radio" name="script" value="roman"><span>Roman only</span></label>
         <label><input type="radio" name="script" value="hindi"><span>Hindi only</span></label>
@@ -77,7 +110,7 @@
     </fieldset>
     <fieldset>
       <legend>Theme</legend>
-      <div class="seg" role="radiogroup">
+      <div class="seg">
         <label><input type="radio" name="theme" value="system"><span>System</span></label>
         <label><input type="radio" name="theme" value="light"><span>Light</span></label>
         <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>

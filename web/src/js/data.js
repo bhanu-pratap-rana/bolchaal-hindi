@@ -1,9 +1,12 @@
 // Course data: a small index (course.json) plus one file per lesson, loaded on demand.
+// index.html starts the first requests before any module has loaded (window.bchBoot); they are used once, here.
+const boot = window.bchBoot || {};
+const early = (key, id) => { const b = boot[key]; if (!b || (id && b.id !== id)) return null; boot[key] = null; return b.res; };
 let coursePromise;
 const lessons = new Map();
 
 export function loadCourse() {
-  coursePromise ||= fetch('data/course.json', { cache: 'no-cache' }).then((r) => {
+  coursePromise ||= (early('course') || fetch('data/course.json', { cache: 'no-cache' })).then((r) => {
     if (!r.ok) throw new Error(`course.json ${r.status}`);
     return r.json();
   });
@@ -12,7 +15,7 @@ export function loadCourse() {
 
 export function loadLesson(id) {
   if (!lessons.has(id)) {
-    lessons.set(id, fetch(`data/lessons/${id}.json`).then((r) => {
+    lessons.set(id, (early('lesson', id) || fetch(`data/lessons/${id}.json`)).then((r) => {
       if (!r.ok) throw new Error(`${id}.json ${r.status}`);
       return r.json();
     }).catch((e) => { lessons.delete(id); throw e; }));

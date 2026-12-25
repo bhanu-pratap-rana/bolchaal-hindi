@@ -1,8 +1,9 @@
 // Record and compare. The recording lives in memory on this device and is never uploaded.
+export const MAX_TAKE = 15; // seconds: takes stop by themselves; `done` resolves either way, so the page can follow
 export const recordSupported = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
 export class Recorder {
-  constructor() { this.url = null; this.rec = null; this.stream = null; this.active = false; this.gen = 0; }
+  constructor() { this.url = null; this.rec = null; this.stream = null; this.active = false; this.gen = 0; this.mine = null; }
 
   async start() {
     this.discard();
@@ -24,7 +25,7 @@ export class Recorder {
     });
     this.rec.start();
     this.active = true;
-    this.timer = setTimeout(() => this.stop(), 15000); // keep takes short
+    this.timer = setTimeout(() => this.stop(), MAX_TAKE * 1000);
   }
 
   stop() {
@@ -35,12 +36,14 @@ export class Recorder {
 
   play() {
     if (!this.url) return Promise.resolve();
-    const a = new Audio(this.url);
+    this.mine?.pause();
+    const a = this.mine = new Audio(this.url);
     return new Promise((resolve) => { a.onended = resolve; a.onerror = resolve; a.play().catch(resolve); });
   }
 
   discard() {
     this.gen++;
+    this.mine?.pause();
     clearTimeout(this.timer);
     if (this.rec?.state === 'recording') { try { this.rec.stop(); } catch { /* already stopped */ } }
     if (this.url) URL.revokeObjectURL(this.url);

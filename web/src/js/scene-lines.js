@@ -1,7 +1,7 @@
 // Dialogue markup (plan 5 and 10): the cast strip, a line row with its speaker row, and glossary links inside the Hindi.
 // Pure DOM builders: the scene controller (scene.js) owns state, audio and modes and passes everything in.
 import { h, markEl } from './util.js';
-import { svg } from './scene-player-ui.js';
+import { svg } from './icons.js';
 
 /** Cast strip: mark, name and the "<voice>, AI voice" label per role, the learner first. Returns the list and its rows. */
 export function castStrip(roles, { learner, colors, marks, name, voice }) {
@@ -28,8 +28,8 @@ export function lineRow(x) {
       h('div.who-l', {}, markEl(x.mark, x.you), h('span.nm', {}, h('b', {}, x.name), h('span.dot', { 'aria-hidden': 'true' }, ' · '),
         h('span.role', { lang: 'hi', 'data-hi-only': '' }, x.role.hi), t.fem ? h('span.fem', {}, 'woman\'s form') : null)),
       h('div.tools', {},
-        h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: x.onReplay }, svg('replay')),
-        h('button.icon-btn', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`, onclick: x.onReport }, svg('flag')))),
+        h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: x.onReplay }, svg('play')),
+        h('button.icon-btn.flag', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`, onclick: x.onReport }, svg('flag')))),
     h('div.txt', {},
       h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, h('span.rekha', { 'aria-hidden': 'true' }), x.words(t.hi.replace(/(\d)।/g, '$1 ।'))),
       h('p.t-ro', { 'data-ro-only': '' }, t.roman),
@@ -39,11 +39,17 @@ export function lineRow(x) {
   return li;
 }
 
-/** kind 'first' hides everything (listen first); 'turn' hides Hindi and Roman but keeps the English cue */
+/**
+ * kind 'first' hides all three texts (listen first); 'turn' hides Hindi and Roman but keeps the English cue.
+ * Hidden text is out of the accessibility tree and inert, so its glossary words cannot be focused or clicked either.
+ */
 export function setHidden(el, hidden, kind = 'first') {
   el.dataset.hidden = hidden ? kind : 'false';
-  for (const t of el.querySelectorAll(kind === 'turn' ? '.t-hi, .t-ro' : '.t-hi, .t-ro, .t-en')) t.toggleAttribute('aria-hidden', hidden);
-  if (!hidden) for (const t of el.querySelectorAll('[aria-hidden]:is(.t-hi, .t-ro, .t-en)')) t.removeAttribute('aria-hidden');
+  for (const t of el.querySelectorAll('.t-hi, .t-ro, .t-en')) {
+    const off = hidden && !(kind === 'turn' && t.matches('.t-en'));
+    t.inert = off;
+    if (off) t.setAttribute('aria-hidden', 'true'); else t.removeAttribute('aria-hidden');
+  }
 }
 
 /** Hindi text with glossary words as buttons. vocab is sorted longest first; a match must not sit inside a longer word. */

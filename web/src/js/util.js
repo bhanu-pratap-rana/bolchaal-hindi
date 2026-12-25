@@ -45,6 +45,9 @@ export const store = {
   },
 };
 
+/** Tab title: "<page>: Bolchaal Hindi" */
+export const setTitle = (page) => { document.title = `${page}: Bolchaal Hindi`; };
+
 let statusTimer;
 /** Announce through the role="status" region (screen readers) */
 export function announce(msg) {
