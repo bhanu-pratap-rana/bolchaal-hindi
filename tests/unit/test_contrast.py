@@ -22,74 +22,42 @@ class CurrentTokens(unittest.TestCase):
         cls.css = cc.CSS.read_text(encoding="utf-8")
         cls.blocks = cc.load_blocks(cls.css)
 
-    def test_blocks_parsed(self):
-        for name, toks in self.blocks.items():
-            self.assertIn("kaagaz", toks, name)
-            self.assertGreaterEqual(len(toks), 20, name)
+    def test_every_pair_passes_on_every_surface_in_both_themes(self):
+        rows, problems = cc.evaluate(self.blocks)
+        self.assertEqual(problems, [])
+        self.assertEqual({r[0] for r in rows}, {"light", "dark"})
+        for surface in ("paper", "ink", "sheet", *(f"stock {s}" for s in cc.STOCKS)):
+            self.assertTrue(any(f"text-wait on {surface} bg" in r[1] for r in rows), surface)
 
     def test_dark_blocks_match(self):
         self.assertEqual(self.blocks["dark-media"], self.blocks["dark-attr"])
 
-    def test_no_new_failures_and_no_stale_known_failures(self):
-        _, problems = cc.evaluate(self.blocks)
-        self.assertEqual(problems, [])
-
-    def test_known_failures_empty(self):
-        self.assertEqual(cc.KNOWN_FAILURES, set())
-
-    def test_plan_tokens_present_in_every_block(self):
-        need = {"kaagaz", "panna", "panna-active", "syahi", "syahi-2", "syahi-3", "rekha", "rekha-ui", "neel",
-                "on-action", "hingul", "hartal", "hartal-soft", "ok", "warn", "focus", "s1", "s2", "s3", "s4"}
-        for name, toks in self.blocks.items():
-            self.assertEqual(need - set(toks), set(), name)
-
-    def test_plan_values(self):
-        # docs/redesign-plan.md 3.1: spot-check ratios the plan quotes.
-        L, D = self.blocks["light"], self.blocks["dark-attr"]
-        self.assertAlmostEqual(cc.ratio(L["syahi"], L["kaagaz"]), 15.13, places=1)
-        self.assertAlmostEqual(cc.ratio(L["rekha-ui"], L["kaagaz"]), 3.43, places=1)
-        self.assertAlmostEqual(cc.ratio(D["rekha-ui"], D["panna-active"]), 3.73, places=1)
-
-    def test_every_pair_runs_in_both_themes_and_passes(self):
-        rows, _ = cc.evaluate(self.blocks)
-        self.assertEqual({r[0] for r in rows}, {"light", "dark"})
-        self.assertTrue(all(r[4] == "pass" for r in rows))
-        self.assertGreaterEqual(sum(1 for r in rows if r[3] == cc.NONTEXT), 20)
-
-    def test_text_pairs_all_pass(self):
-        rows, _ = cc.evaluate(self.blocks)
-        bad = [r for r in rows if r[3] == cc.TEXT and r[4] != "pass"]
-        self.assertEqual(bad, [])
+    def test_dark_replaces_every_page_token_and_surfaces_set_every_text_token(self):
+        constants = {"ink", "white", "hot", "hot-lip", "on-hot"}
+        self.assertEqual(set(self.blocks["light"]) - set(self.blocks["dark-attr"]), constants)
+        need = {*cc.TEXT_FG, *cc.UI_FG, "raise", "tint", "halo"}
+        for name in ("ink", "print"):
+            self.assertEqual(need - set(self.blocks[name]), set(), name)
 
 
 class Detection(unittest.TestCase):
     def setUp(self):
-        self.blocks = {k: dict(v) for k, v in
-                       cc.load_blocks(cc.CSS.read_text(encoding="utf-8")).items()}
+        self.blocks = cc.load_blocks(cc.CSS.read_text(encoding="utf-8"))
+
+    def problems(self):
+        return cc.evaluate(self.blocks)[1]
 
     def test_dark_mismatch_reported(self):
-        self.blocks["dark-media"]["ink"] = "#FFFFFF"
-        _, problems = cc.evaluate(self.blocks)
-        self.assertTrue(any("dark blocks differ" in p for p in problems))
+        self.blocks["dark-media"]["text"] = "#FFFFFF"
+        self.assertTrue(any("dark blocks differ" in p for p in self.problems()))
 
-    def test_new_failure_reported(self):
-        self.blocks["light"]["syahi-3"] = "#CCCCCC"
-        _, problems = cc.evaluate(self.blocks)
-        self.assertTrue(any("syahi-3" in p for p in problems))
+    def test_pale_waiting_words_on_a_stock_are_reported(self):
+        self.blocks["print"]["text-wait"] = "#8A7A40"  # what fading words did in the prototype
+        self.assertTrue(any("text-wait on stock move" in p for p in self.problems()))
 
-    def test_weak_control_border_reported(self):
-        self.blocks["light"]["rekha-ui"] = cc.parse_tokens("--x:#D9DEEA")["x"]
-        _, problems = cc.evaluate(self.blocks)
-        self.assertTrue(any("rekha-ui on kaagaz" in p for p in problems))
-
-    def test_stale_known_failure_reported(self):
-        old = cc.KNOWN_FAILURES
-        cc.KNOWN_FAILURES = {("light", "ui rekha-ui on kaagaz")}
-        try:
-            _, problems = cc.evaluate(self.blocks)
-        finally:
-            cc.KNOWN_FAILURES = old
-        self.assertTrue(any("now passes" in p and "rekha-ui on kaagaz" in p for p in problems))
+    def test_weak_control_edge_reported(self):
+        self.blocks["light"]["line"] = "#D9DEEA"
+        self.assertTrue(any("line on paper bg" in p for p in self.problems()))
 
 
 if __name__ == "__main__":

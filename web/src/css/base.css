@@ -16,7 +16,7 @@
    Constants, then the four stocks, then surfaces. A surface sets what may be printed on it:
      --bg, --raise (a control or a sheet on it), --tint (hover, chosen row)
      --text, --text-2 (secondary), --text-wait (words not spoken yet; still 4.5:1)
-     --line (3:1, edges of controls), --hair (decorative rule), --mark (3:1 graphic accent), --ok, --no, --focus
+     --line (3:1, edges of controls), --hair (decorative rule), --mark (3:1 graphic accent, never text), --ok, --no, --focus
      --s1 to --s4 (speakers)
    tools/check_contrast.py reads these blocks and checks every pair on every surface, on all four stocks, in both themes. */
 :root{
@@ -30,14 +30,14 @@
 }
 /* Dark theme: the page becomes ink, the stocks and the white sheets are dimmed. These two blocks must stay identical. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --move:#E8AC22; --city:#E98CA3; --help:#7DC4AB; --folk:#92BDE4; --page:#D8DEEE;
+  --move:#E8AC22; --city:#F2A0B4; --help:#7DC4AB; --folk:#92BDE4; --page:#D8DEEE;
   --bg:#0A1033; --raise:#161D48; --tint:#202A5C;
   --text:#F3F5FA; --text-2:#C2CAE6; --text-wait:#9AA4CE;
   --line:#7C87B8; --hair:#2B3568; --mark:#FF7A52; --ok:#7ED6B4; --no:#FF9C88; --focus:#FFD37A; --halo:#0A1033;
   --s1:#58CBC6; --s2:#8CC8F5; --s3:#FFA3BD; --s4:#E8B587;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --move:#E8AC22; --city:#E98CA3; --help:#7DC4AB; --folk:#92BDE4; --page:#D8DEEE;
+  --move:#E8AC22; --city:#F2A0B4; --help:#7DC4AB; --folk:#92BDE4; --page:#D8DEEE;
   --bg:#0A1033; --raise:#161D48; --tint:#202A5C;
   --text:#F3F5FA; --text-2:#C2CAE6; --text-wait:#9AA4CE;
   --line:#7C87B8; --hair:#2B3568; --mark:#FF7A52; --ok:#7ED6B4; --no:#FF9C88; --focus:#FFD37A; --halo:#0A1033;
@@ -54,7 +54,7 @@
 .on-stock,.on-page{
   --raise:#FFFFFF; --tint:#FFFFFF;
   --text:#0A1033; --text-2:#262E55; --text-wait:#343C63;
-  --line:#3B4468; --hair:#3B4468; --mark:#A32A08; --ok:#0A4A3B; --no:#8A1A12; --focus:#0A1033; --halo:#FFFFFF;
+  --line:#3B4468; --hair:#3B4468; --mark:#A32A08; --ok:#0A4A3B; --no:#7A140E; --focus:#0A1033; --halo:#FFFFFF;
   --s1:#0A4A4A; --s2:#163F70; --s3:#6E1B3A; --s4:#553213;
   color-scheme:light}
 .on-stock{--bg:var(--stock)} .on-page{--bg:var(--page)}
@@ -119,7 +119,8 @@ main>[data-bleed]{margin-inline:0}
    In the flow on the part colour; over the picture when a page opens with one (main > [data-bleed="photo"]). */
 .bar{position:relative;z-index:var(--z-bar);display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;padding:10px var(--edge) 12px}
 .badge{display:block;flex:none;width:104px;margin:-4px auto 0 -8px;border-radius:50%}
-.badge img{width:100%;height:auto}
+.badge img{width:100%}
+.badge,.badge img{height:auto;aspect-ratio:1} /* the artwork is never stretched */
 .bar-nav{display:flex;gap:4px}
 .tab{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:5px 14px 0;border:0;border-radius:4px;background:var(--white);color:var(--ink);
   font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--rest);touch-action:manipulation}

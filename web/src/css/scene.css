@@ -42,7 +42,7 @@ body[data-route="scene"] .foot{position:relative;z-index:1;padding-bottom:calc(v
 .who-l .nm{display:flex;flex-wrap:wrap;gap:0 6px;font-size:var(--fs-s);line-height:1.3}
 .who-l .role{font-weight:500;color:var(--text-2)}
 .dot{display:none}
-.fem{color:var(--mark)}
+.fem{font-weight:500;color:var(--text-2)}
 .ln .tools{display:flex;flex:none;margin-right:-8px}
 .ln .t-hi{position:relative;padding-top:9px;font-size:1.75rem}
 .ln .t-ro{position:relative;font-size:var(--fs-ro)}
@@ -59,7 +59,8 @@ body[data-script="roman"] .ln .t-ro{padding-top:9px}
 .ln[data-heard="true"]:not([data-active="true"]) .rekha::after{opacity:0}
 /* hidden text keeps its place: a blank bar per line, out of the accessibility tree (js/scene-lines.js) */
 .ln:is([data-hidden="turn"],[data-hidden="first"]) .t-ro,.ln[data-hidden="first"] .t-en{visibility:hidden}
-.ln:is([data-hidden="turn"],[data-hidden="first"]) .t-hi{color:transparent}
+.ln:is([data-hidden="turn"],[data-hidden="first"]) .t-hi,
+body[data-script="roman"] .ln:is([data-hidden="turn"],[data-hidden="first"]) .t-ro{visibility:visible;color:transparent;background:repeating-linear-gradient(transparent 0 .35lh,var(--hair) .35lh .8lh,transparent .8lh 1lh) content-box}
 .ln:is([data-hidden="turn"],[data-hidden="first"]) .t-hi .w{visibility:hidden}
 .ln.found{outline:4px solid var(--stock);outline-offset:4px}
 /* a glossary word, and a short breadcrumb link, keep their text box; a centred pseudo-element gives them 44 px to press */

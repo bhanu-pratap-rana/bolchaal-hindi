@@ -187,7 +187,8 @@ def main() -> int:
 
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
                    and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
-                   and not {"media", "lessons", "photos", "art"} & set(p.relative_to(out).parts) and p.name != "sw.js")
+                   and not {"media", "lessons", "photos", "art"} & set(p.relative_to(out).parts)
+                   and p.name not in ("sw.js", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
     sw = (out / "sw.js").read_text().replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (out / "sw.js").write_text(sw)
     (out / ".nojekyll").write_text("")

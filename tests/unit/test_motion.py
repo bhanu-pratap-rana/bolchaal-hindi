@@ -1,9 +1,10 @@
-"""Motion budget (docs/redesign-plan.md section 7, plan step 18), checked statically on the shipped source.
+"""Motion rules, checked statically on the shipped source.
 
-- Every transition or animation in app.css is opt-in: inside @media (prefers-reduced-motion: no-preference).
-  The only exception is the reduced-motion backstop, which sets them to none.
-- Transitions move transform and opacity only, and each ends within the 240 ms handoff.
-- The only keyframe animation is the existing recording-dot pulse.
+- Movement that a hand can catch is a spring in js/physics.js, js/line.js, js/touch.js or js/world.js. All of them ask reduced().
+- Every CSS transition or animation is opt-in: inside @media (prefers-reduced-motion: no-preference).
+  The only exceptions are the reduced-motion backstops, which set them to none.
+- Transitions move transform and opacity only, and end within 240 ms.
+- Keyframes: pulse (recording, waiting) and the entrances of sheets and pages.
 - No script animation: no element.animate() anywhere in web/src/js.
 """
 import re
@@ -11,7 +12,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CSS = ROOT / "web" / "src" / "css" / "app.css"
+CSS = ROOT / "web" / "src" / "css"
 JS = ROOT / "web" / "src" / "js"
 OPT_IN = "prefers-reduced-motion:no-preference"
 REDUCE = "prefers-reduced-motion:reduce"
@@ -68,13 +69,13 @@ def motion_decls(css: str):
 
 class MotionBudget(unittest.TestCase):
     def setUp(self):
-        self.css = CSS.read_text(encoding="utf-8")
+        self.css = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS.glob("*.css")))
 
     def test_every_transition_and_animation_is_opt_in(self):
         for stack, prop, value in motion_decls(self.css):
             off = re.sub(r"\s*!important$", "", value).strip() == "none"
             if off:
-                self.assertTrue(any(REDUCE in s for s in stack), f"{stack} {prop}:{value} turns motion off outside the reduce block")
+                self.assertTrue(any(REDUCE in s or OPT_IN in s for s in stack), f"{stack} {prop}:{value} turns motion off outside a motion query")
                 continue
             self.assertTrue(any(OPT_IN in s for s in stack), f"{' > '.join(stack)} {{{prop}:{value}}} is not inside the {OPT_IN} block")
 
@@ -91,14 +92,17 @@ class MotionBudget(unittest.TestCase):
                 self.assertTrue(times, f"{item}: no duration")
                 self.assertLessEqual(sum(times[:2]), 240, f"{' > '.join(stack)}: {item} ends after 240 ms")
                 found += 1
-        self.assertGreaterEqual(found, 8, "the rekha handoff transitions are missing")
+        self.assertGreaterEqual(found, 1, "no transition was parsed")
 
-    def test_only_the_recording_pulse_is_a_keyframe_animation(self):
-        names = {m for m in re.findall(r"@keyframes\s+([\w-]+)", self.css)}
-        self.assertEqual(names, {"pulse"})
-        for stack, prop, value in motion_decls(self.css):
-            if prop.startswith("animation") and not value.startswith("none"):
-                self.assertTrue(any(s.startswith(".rec-dot") for s in stack), f"{stack} {prop}:{value}")
+    def test_keyframes_are_the_known_few_and_animate_transform_and_opacity(self):
+        self.assertEqual(set(re.findall(r"@keyframes\s+([\w-]+)", self.css)), {"pulse", "vt-up", "vt-in"})
+        for stack, body in rules(self.css):
+            if any(s.startswith("@keyframes") for s in stack):
+                self.assertLessEqual({p for p, _ in declarations(body)}, {"transform", "opacity"}, stack)
+
+    def test_every_spring_module_asks_for_reduced_motion(self):
+        for name in ("physics", "line", "touch", "world"):
+            self.assertRegex((JS / f"{name}.js").read_text(encoding="utf-8"), r"reduced\(\)", name)
 
     def test_no_script_animation(self):
         for f in JS.glob("*.js"):

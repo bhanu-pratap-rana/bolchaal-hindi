@@ -101,7 +101,7 @@
 .day-top{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:28px}
 .day-top>:not(.ph,.sr-only){margin-inline:var(--edge)}
 .day-top>.ph{height:min(40svh,360px)}
-.day-hi{margin-top:12px}
+.day-top>.day-hi{margin:0;padding:12px var(--edge) 0}
 .day-top h1{font-size:1.5rem}
 .day-done{color:var(--ok);font-weight:700}
 @media (min-width:900px){
