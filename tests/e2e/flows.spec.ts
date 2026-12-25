@@ -1,15 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
+import { allLines, answer, nextQuestion, openScene, position, seekTo, sheet, turnOf } from './scene';
 
 // What a learner does across pages: practising a turn, coming back, searching, and recovering from errors.
 
-async function openScene(page: Page, id: string) {
-  await page.goto(`./#/scene/${id}`);
-  await expect(page.locator(id.includes('mode=check') ? '.quiz' : '.lines .ln').first()).toBeVisible();
-  await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
-}
-const seekTo = (page: Page, v: number) => page.locator('.timeline input').evaluate((el: HTMLInputElement, x) => { el.value = String(x); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
-const position = (page: Page) => page.locator('.timeline input').evaluate((el: HTMLInputElement) => Number(el.value));
-const turnOf = (page: Page) => page.getByRole('group', { name: 'Your turn' });
 const player = (page: Page, name: string) => page.getByRole('region', { name: 'Player' }).getByRole('button', { name, exact: true });
 
 test.describe('hero line', () => {
@@ -43,11 +36,12 @@ test.describe('Speak turns', () => {
     await expect(turnOf(page)).toBeVisible({ timeout: 15_000 });
     await seekTo(page, 0);
     await expect(turnOf(page)).toHaveCount(0);
-    await expect(page.locator('.ln').first()).toHaveAttribute('data-hidden', 'turn');
+    await expect(sheet(page, 0)).toHaveAttribute('data-hidden', 'turn');
     await player(page, 'Play').click();
     await expect(turnOf(page)).toHaveCount(1);
-    // Play during a turn goes back to the turn instead of playing the answer
-    await player(page, 'Play').click();
+    // Space during a turn goes back to the turn instead of playing the answer
+    await page.locator('main h1').click();
+    await page.keyboard.press('Space');
     await expect(turnOf(page)).toHaveCount(1);
     await expect(turnOf(page).getByRole('button', { name: 'Record myself' })).toBeFocused();
   });
@@ -95,12 +89,13 @@ test.describe('hidden lines', () => {
     await openScene(page, 'd07s1');
     const lesson = await (await page.request.get('data/lessons/d07.json')).json();
     const line = lesson.scenes[0].lines[0];
-    const tree = await page.locator('.ln').first().ariaSnapshot();
-    for (const secret of [line.hi, line.roman, line.en]) expect(tree).not.toContain(secret.slice(0, 10));
-    const takesFocus = await page.locator('.ln').first().locator('button.w').first().evaluate((el: HTMLElement) => { el.focus(); return document.activeElement === el; });
+    const tree = async () => `${await sheet(page, 0).ariaSnapshot()}\n${await (await allLines(page)).first().ariaSnapshot()}`;
+    const before = await tree();
+    for (const secret of [line.hi, line.roman, line.en]) expect(before).not.toContain(secret.slice(0, 10));
+    const takesFocus = await sheet(page, 0).locator('.hw').first().evaluate((el: HTMLElement) => { el.tabIndex = 0; el.focus(); return document.activeElement === el; });
     expect(takesFocus).toBe(false);
-    await page.getByRole('button', { name: 'Play line 1' }).click();
-    await expect.poll(() => page.locator('.ln').first().ariaSnapshot()).toContain(line.roman.slice(0, 10));
+    await page.getByRole('button', { name: 'Play from line 1' }).click();
+    await expect.poll(() => sheet(page, 0).ariaSnapshot()).toContain(line.roman.slice(0, 10));
   });
 });
 
@@ -146,15 +141,18 @@ test.describe('Check', () => {
   test('results do not rest on colour: the right and the chosen answer are named', async ({ page }) => {
     await openScene(page, 'd07s1?mode=check');
     // answer until one is wrong, then look at it
-    for (let i = 0; i < 6; i++) {
-      await page.locator('.opt').nth(i % 2).click();
-      await expect(page.locator('.opt[data-r="ok"]')).toContainText('Correct answer');
+    for (let i = 0; i < 12; i++) {
+      await answer(page, i % 2);
+      if (await page.locator('.opt').count()) await expect(page.locator('.opt[data-r="ok"]')).toContainText('Correct answer');
       if (await page.locator('.opt[data-r="no"]').count()) break;
-      await page.getByRole('button', { name: /Next question|See my score/ }).click();
+      await nextQuestion(page);
       if (await page.locator('.score').count()) await page.getByRole('button', { name: 'Try new questions' }).click();
     }
     await expect(page.locator('.opt[data-r="no"]')).toContainText('Your answer');
-    await expect(page.locator('.feedback')).toContainText('The line was:');
+    // the line, its Roman and its English come back with the answer
+    await expect(page.locator('.verdict')).toHaveText(/Not quite/);
+    await expect(page.locator('.q-sheet .hang-ro')).toBeVisible();
+    await expect(page.locator('.q-sheet .hang-en')).toBeVisible();
   });
 });
 
@@ -182,7 +180,7 @@ test.describe('search', () => {
     await page.getByRole('searchbox').fill('ticket');
     await expect(page).toHaveURL(/#\/words\?q=ticket$/);
     await page.locator('a.phrase').first().click();
-    await expect(page.locator('.lines .ln').first()).toBeVisible();
+    await expect(page.locator('.pile .line-page').first()).toBeAttached();
     await page.goBack();
     await expect(page.getByRole('searchbox')).toHaveValue('ticket');
     await expect(page.locator('a.phrase').first()).toBeVisible();
@@ -300,8 +298,7 @@ test.describe('large text and forced colours', () => {
   test('with forced colours the active line and the chosen mode keep an outline', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await openScene(page, 'd07s1');
-    await page.getByRole('button', { name: 'Play line 1' }).click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('.cast .who[data-on="true"]')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('.modes button[aria-pressed="true"]')).toHaveCSS('border-bottom-style', 'solid');
   });
 });

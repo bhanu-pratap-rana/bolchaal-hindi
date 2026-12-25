@@ -1,13 +1,8 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { activeIndex, allLines, answer, atLine, closeList, nextQuestion, openScene as open, sheet, stage, topSheet, turnOf } from './scene';
 
 const SCENE = '#/scene/d07s1';
-
-async function openScene(page: Page, hash = SCENE) {
-  await page.goto('./' + hash);
-  await expect(page.locator(hash.includes('mode=check') ? '.quiz' : '.lines .ln').first()).toBeVisible();
-  await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
-}
-const activeIndex = (page: Page) => page.locator('.ln[data-active="true"]').getAttribute('data-i');
+const openScene = (page: Parameters<typeof open>[0], hash = SCENE) => open(page, hash);
 
 test.describe('course', () => {
   test('home shows all 20 days and the preview notice', async ({ page }) => {
@@ -38,7 +33,7 @@ test.describe('listening', () => {
   test('play highlights lines in order; pause resumes in the same line', async ({ page }) => {
     await openScene(page);
     await page.locator('.play').click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
+    await atLine(page, 0);
     await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('1');
     await page.getByRole('button', { name: 'Pause' }).click();
     await page.waitForTimeout(300);
@@ -53,8 +48,12 @@ test.describe('listening', () => {
 
   test('line replay plays one line and stops', async ({ page }) => {
     await openScene(page);
-    await page.getByRole('button', { name: 'Play line 2' }).click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '1');
+    await page.getByRole('button', { name: 'Next line' }).click();
+    await atLine(page, 1);
+    // a tap on the line itself (or R) hears it once
+
+    await page.keyboard.press('r');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible({ timeout: 15_000 });
     expect(await activeIndex(page)).toBe('1');
   });
@@ -62,11 +61,11 @@ test.describe('listening', () => {
   test('next and previous line move exactly one line', async ({ page }) => {
     await openScene(page);
     await page.getByRole('button', { name: 'Next line' }).click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '1');
+    await atLine(page, 1);
     await page.getByRole('button', { name: 'Next line' }).click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '2');
+    await atLine(page, 2);
     await page.getByRole('button', { name: 'Previous line' }).click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '1');
+    await atLine(page, 1);
   });
 
   test('space toggles play on the scene page', async ({ page }) => {
@@ -94,7 +93,7 @@ test.describe('regressions', () => {
     await openScene(page);
     await page.keyboard.press('Tab');
     await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
-    await expect(page.locator('.lines .ln').first()).toBeVisible();
+    await expect(sheet(page, 0)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('This page doesn\'t exist');
   });
 
@@ -140,9 +139,12 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('radio', { name: /A woman/ }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
+    await allLines(page);
     await expect(page.locator('.ln .fem').first()).toBeVisible();
     await expect(page.locator('.ln').filter({ has: page.locator('.fem') }).first()).toContainText('सकती');
     await page.reload();
+    await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+    await allLines(page);
     await expect(page.locator('.ln .fem').first()).toBeVisible();
   });
 
@@ -151,13 +153,18 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('radio', { name: 'Roman only' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
-    const visibleDevanagari = await page.evaluate(() => [...document.querySelectorAll('.lines *')]
+    await expect(topSheet(page).locator('.hang-line p')).toHaveAttribute('lang', 'hi-Latn'); // the Roman itself hangs now
+    await allLines(page);
+    const visibleDevanagari = await page.evaluate(() => [...document.querySelectorAll('.lines *, .pile *')]
       .filter((el) => el.children.length === 0 && /[ऀ-ॿ]/.test(el.textContent || '') && (el as HTMLElement).offsetParent !== null).length);
     expect(visibleDevanagari).toBe(0);
     await expect(page.locator('.ln .t-ro').first()).toBeVisible();
+    await closeList(page);
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('radio', { name: 'Hindi only' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(topSheet(page).locator('.hang-ro')).toHaveCount(0);
+    await allLines(page);
     await expect(page.locator('.ln .t-ro').first()).toBeHidden();
     await expect(page.locator('.ln .t-hi').first()).toBeVisible();
   });
@@ -195,8 +202,8 @@ test.describe('practice', () => {
     await expect(quiz).toContainText('Question 1 of');
     for (let i = 0; i < 6; i++) {
       if (await quiz.getByRole('heading', { name: /You got/ }).count()) break;
-      await quiz.locator('.opt').first().click();
-      await quiz.getByRole('button', { name: /Next question|See my score/ }).click();
+      await answer(page);
+      await nextQuestion(page);
     }
     await expect(quiz.getByRole('heading', { name: /You got \d of \d/ })).toBeVisible();
     await page.goto('./#/day/d07');
@@ -205,8 +212,9 @@ test.describe('practice', () => {
 
   test('tapping a word opens its meaning and marks it known', async ({ page }) => {
     await openScene(page, '#/scene/d07s3');
-    const word = page.locator('.ln button.w').first();
-    test.skip(await word.count() === 0, 'no glossary word in this scene');
+    const word = page.locator('.line-page button.hw').first();
+    const i = Number(await word.evaluate((e) => e.closest('.line-page')!.getAttribute('data-i')));
+    for (let k = 0; k < i; k++) await page.keyboard.press('l');
     await word.click();
     const dlg = page.locator('#gloss');
     await expect(dlg).toBeVisible();
@@ -231,7 +239,7 @@ test.describe('practice', () => {
     const first = page.locator('a.phrase').first();
     await expect(first).toBeVisible();
     await first.click();
-    await expect(page.locator('.ln.found')).toBeVisible();
+    await expect(page.locator('.line-page.found')).toBeVisible();
   });
 
   test('first visit asks how to learn and starts day 1', async ({ page }) => {
@@ -239,8 +247,9 @@ test.describe('practice', () => {
     const start = page.getByRole('region', { name: /Spoken Hindi for real/ });
     await start.getByRole('button', { name: 'A woman' }).click();
     await start.getByRole('link', { name: 'Start day 1' }).click();
-    await expect(page.locator('.lines .ln').first()).toBeVisible();
-    // Slice 5 (plan 4.2): the script question moved from the first-run form to the scene header
+    await expect(sheet(page, 0)).toBeVisible();
+    // the script question is not in the first-run form: it stands above the list of lines
+    await allLines(page);
     await page.getByRole('group', { name: 'Show the Hindi as' }).getByRole('button', { name: 'Roman only' }).click();
     await expect(page.locator('.ln .t-hi').first()).toBeHidden();
   });
@@ -250,12 +259,15 @@ test.describe('practice', () => {
     await page.locator('.play').click();
     const turn = page.getByRole('group', { name: 'Your turn' });
     await expect(turn).toBeVisible({ timeout: 15_000 });
-    const line = page.locator('.ln:has(.turn)');
+    const line = topSheet(page);
     await expect(line).toHaveAttribute('data-hidden', 'turn');
-    await expect(line.locator('.t-en')).toBeVisible();
-    const roman = await line.locator('.t-ro').textContent();
-    await expect(page.locator('.player .nt')).not.toContainText(roman!.trim().slice(0, 12));
-    await expect(page.locator('.player .nt')).toContainText('Say it in Hindi');
+    await expect(line.locator('.hang-en')).toBeVisible();
+    // the empty headline: no word can be read, by eye or by a screen reader
+    expect(await line.locator('.hw').evaluateAll((els) => els.every((e) => getComputedStyle(e).color === 'rgba(0, 0, 0, 0)'))).toBe(true);
+    const i = await line.getAttribute('data-i');
+    const said = (await (await page.request.get('data/lessons/d07.json')).json()).scenes[0].lines[Number(i)];
+    expect(await page.locator('main').ariaSnapshot()).not.toContain(said.roman.slice(0, 12));
+    await expect(turn).toContainText('Say it in Hindi');
   });
 });
 

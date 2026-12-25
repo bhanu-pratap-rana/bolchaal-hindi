@@ -1,20 +1,21 @@
 import { test, expect } from '@playwright/test';
+import { allLines } from './scene';
 
 // Plan step 14: tokens, type scale, 14 px floor, Hindi line boxes. Assertions read computed styles from the built site.
 const SCENE = './#/scene/d07s1';
 
 test('dialogue Hindi follows the type scale and keeps a line box of at least 1.4 times the font size', async ({ page }) => {
   await page.goto(SCENE);
-  const t = page.locator('.ln .t-hi').first();
-  await t.waitFor();
+  const t = (await allLines(page)).first().locator('.t-hi');
   const m = await t.evaluate((el) => { const c = getComputedStyle(el); return { fs: parseFloat(c.fontSize), lh: parseFloat(c.lineHeight), fam: c.fontFamily, wt: c.fontWeight, h: el.getBoundingClientRect().height, ov: c.overflow }; });
-  expect(m.fs).toBe(28);
+  expect(m.fs).toBe(22);
   expect(m.lh / m.fs).toBeGreaterThanOrEqual(1.4); // Anek's signs above and below need 1.32
   expect(m.h).toBeGreaterThanOrEqual(m.fs * 1.4);
   expect(m.fam).toContain('Anek');
   // the Roman is for learners who cannot read the Hindi: never small beside it
-  const ro = await page.locator('.ln .t-ro').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  expect(ro).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 1366) < 768 ? 22 : 26);
+  const px = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await px('.ln .t-ro')).toBeGreaterThanOrEqual(18);
+  expect(await px('.line-page .hang-ro')).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 1366) < 768 ? 22 : 26); // on the sheet, beside the large Hindi
   expect(m.ov).not.toBe('hidden');
 });
 
@@ -61,7 +62,7 @@ test('each part of the course prints on its own colour, and the scene stays ink 
   }
   expect(seen.size).toBe(4);
   await page.goto(SCENE);
-  await page.locator('.ln').first().waitFor();
+  await page.locator('.line-page').first().waitFor();
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(10, 16, 51)');
 });
 

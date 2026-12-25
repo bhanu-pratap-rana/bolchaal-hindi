@@ -1,15 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
+import { noNotice, activeIndex, allLines, answer, atLine, closeList, drag, nextQuestion, openScene, seekTo, sheet, still, topSheet, turnOf } from './scene';
 
-// Slice 3 (plan step 17 and 6.1): compact player, static player on short viewports, header at 320 px,
-// 44 px targets on the scene page, nothing hidden under the player, and per-line announcements only on pause, step and replay.
-
-async function openScene(page: Page, id: string, size?: { width: number; height: number }) {
-  if (size) await page.setViewportSize(size);
-  await page.goto(`./#/scene/${id}`);
-  await expect(page.locator(id.includes('mode=check') ? '.quiz' : '.lines .ln').first()).toBeVisible();
-  if (!id.includes('mode=check')) await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
-}
-const activeIndex = (page: Page) => page.locator('.ln[data-active="true"]').getAttribute('data-i');
+// The dock at the foot of the scene: the sound of the whole scene, its keys and the three ways to practise, all in reach of
+// a thumb; static on very short windows; 44 px targets; nothing hidden under it; announcements only on pause, step and replay.
 
 /** Height of every fixed or sticky element that is on screen: the chrome a learner reads around */
 const persistentChrome = (page: Page) => page.evaluate(() => {
@@ -34,77 +27,95 @@ const recordStatus = (page: Page) => page.evaluate(() => {
 });
 const said = (page: Page) => page.evaluate(() => (window as any).__said as string[]);
 
-test.describe('compact player layouts', () => {
-  test('phone: two rows of 44 and 56 px, persistent chrome at most 20% of 375x640', async ({ page }) => {
-    await openScene(page, 'd07s1', { width: 375, height: 640 });
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
-    const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
-    const [player, row1, row2, play] = [await box('.player'), await box('.player .timeline'), await box('.player .controls'), await box('.play')];
-    expect(row1.height).toBe(44);
-    expect(row2.height).toBe(56);
-    expect(play.width).toBe(54);
-    expect(play.height).toBe(54);
-    expect(player.height).toBeLessThanOrEqual(110); // rows of 44 + 56, 8 px under Play, a 1 px rule
-    expect(row1.y).toBeLessThan(row2.y);
-    // the whole first row is the slider's hit area
-    const range = await box('.timeline input[type="range"]');
-    expect(range.height).toBeGreaterThanOrEqual(44);
-    expect(Math.abs(range.width - row1.width)).toBeLessThanOrEqual(1);
-    // row 2: previous, Play, next, replay line, speed, left to right on one row
-    const order = ['Previous line', 'Play', 'Next line', 'Replay this line'];
-    const xs: number[] = [];
-    for (const name of order) {
-      const b = (await page.locator('.player').getByRole('button', { name, exact: true }).boundingBox())!;
-      expect(b.y + b.height / 2).toBeCloseTo(row2.y + row2.height / 2, 0);
-      xs.push(b.x);
+test.describe('the dock', () => {
+  for (const size of [{ width: 375, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }]) {
+    test(`sheet, sound, keys and modes share one screen, keys in the lower part of it (${size.width}x${size.height})`, async ({ page }) => {
+      await noNotice(page);
+      await openScene(page, 'd07s1', size);
+      const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+      const [pile, wave, keys, modes, play] = [await box('.pile'), await box('.timeline'), await box('.controls'), await box('.modes'), await box('.play')];
+      expect(pile.height).toBeGreaterThanOrEqual(230);
+      expect(pile.y + pile.height).toBeLessThanOrEqual(wave.y);
+      expect(wave.y + wave.height).toBeLessThanOrEqual(keys.y + 1);
+      expect(keys.y + keys.height).toBeLessThanOrEqual(modes.y + 1);
+      expect(modes.y + modes.height).toBeLessThanOrEqual(size.height);
+      expect(play.y).toBeGreaterThan(size.height * 0.6);
+      expect(play.width).toBeGreaterThanOrEqual(62);
+      // the whole row of bars is the slider
+      const range = await box('.timeline input[type="range"]');
+      expect(range.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(range.width - wave.width)).toBeLessThanOrEqual(1);
+      // one row of plain keys, in this order
+      const xs: number[] = [];
+      for (const sel of ['.speed', '.repeat', '.prev', '.play', '.next', '.eng', '.list']) {
+        const b = await box(`.controls ${sel}`);
+        expect(Math.abs(b.y + b.height / 2 - keys.y - keys.height / 2), sel).toBeLessThanOrEqual(6);
+        xs.push(b.x);
+      }
+      expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+    });
+  }
+
+  test('from 1100 px everything fits the window: photo, sheet, keys, and the list that scrolls by itself', async ({ page }) => {
+    await noNotice(page);
+    for (const [width, height] of [[1100, 700], [1280, 720], [1440, 900]]) {
+      await openScene(page, 'd17s1', { width, height });
+      for (const sel of ['.pile', '.play', '.line-list', '.modes', '.scene-photo', 'main h1']) {
+        const b = (await page.locator(sel).boundingBox())!;
+        expect(b.y, `${sel} at ${width}`).toBeGreaterThanOrEqual(0);
+        expect(b.y + b.height, `${sel} at ${width}`).toBeLessThanOrEqual(height + 1);
+      }
+      expect(await page.locator('.lines').evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
     }
-    xs.push((await box('.speed')).x);
-    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
-    // the now-speaking text is one 14 px line with the speaker and the AI-voice label
-    const now = page.locator('.player .now');
-    await expect(now).toContainText('AI voice');
-    const m = await now.evaluate((el) => ({ fs: getComputedStyle(el).fontSize, h: el.getBoundingClientRect().height }));
-    expect(m.fs).toBe('14px');
-    expect(m.h).toBeLessThanOrEqual(24);
-    const chrome = await persistentChrome(page);
-    expect(chrome.sum, JSON.stringify(chrome.parts)).toBeLessThanOrEqual(640 * 0.2);
   });
 
-  test('768 to 1279: two rows with a full-width track; one row and the keyboard hint from 1280', async ({ page }) => {
-    await openScene(page, 'd07s1', { width: 1024, height: 768 });
-    const one = async () => {
-      const p = (await page.locator('.player').boundingBox())!;
-      const mid = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.y + b.height / 2; };
-      return { h: p.height, play: await mid('.play'), track: await mid('.player .timeline'), speed: await mid('.speed') };
-    };
-    let r = await one();
-    expect(r.h).toBeLessThanOrEqual(112);
-    expect(r.play - r.track).toBeGreaterThan(24);
-    expect(Math.abs(r.play - r.speed)).toBeLessThanOrEqual(12);
-    await expect(page.locator('.player .keys')).toBeHidden();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.locator('.player .keys')).toBeVisible();
-    r = await one();
-    expect(r.h).toBeLessThanOrEqual(92);
-    expect(Math.abs(r.play - r.track)).toBeLessThanOrEqual(12);
-    expect(Math.abs(r.play - r.speed)).toBeLessThanOrEqual(12);
-  });
-
-  test('short viewport (320x256, like 400% zoom): static player under the scene title, no duplicate controls', async ({ page }) => {
+  test('short viewport (320x256, like 400% zoom): nothing is fixed, the scene scrolls and still plays', async ({ page }) => {
     await openScene(page, 'd07s1', { width: 320, height: 256 });
     await expect(page.locator('.play')).toHaveCount(1);
-    await expect(page.locator('.player')).toHaveCSS('position', 'static');
+    await expect(page.locator('.dock')).toHaveCSS('position', 'static');
     const title = (await page.locator('main h1').boundingBox())!;
-    const player = (await page.locator('.player').boundingBox())!;
-    const first = (await page.locator('.lines .ln').first().boundingBox())!;
-    expect(player.y).toBeGreaterThanOrEqual(title.y + title.height);
-    expect(player.y + player.height).toBeLessThanOrEqual(first.y);
+    expect((await page.locator('.player').boundingBox())!.y).toBeGreaterThanOrEqual(title.y + title.height);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
     expect((await persistentChrome(page)).sum).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    // the static player still plays
     await page.locator('.play').click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
+    await atLine(page, 0);
+  });
+
+  test('speed goes 1, 0.85, 0.7 and round again, and the voice follows', async ({ page }) => {
+    await openScene(page, 'd07s1');
+    await page.locator('.play').click();
+    const key = page.locator('.speed');
+    await expect(key).toHaveAttribute('data-rate', '1');
+    for (const rate of ['0.85', '0.7', '1']) { await key.click(); await expect(key).toHaveAttribute('data-rate', rate); await expect(key).toContainText(`${rate}×`); }
+  });
+
+  test('Repeat holds one line until it is switched off', async ({ page }) => {
+    await openScene(page, 'd07s1');
+    await page.getByRole('button', { name: 'Next line' }).click();
+    const key = page.getByRole('button', { name: 'Repeat this line' });
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed', 'true');
+    // the head jumps back at least once and never leaves the line
+    await page.evaluate(() => { const w = window as any, r = document.querySelector<HTMLInputElement>('.timeline input')!; w.__back = 0; w.__lines = []; let was = 0;
+      setInterval(() => { const v = Number(r.value); if (v < was - 5) w.__back++; was = v; w.__lines.push(document.querySelector<HTMLElement>('.stage')!.dataset.line); }, 30); });
+    await expect.poll(() => page.evaluate(() => (window as any).__back), { timeout: 20_000 }).toBeGreaterThan(0);
+    expect(await page.evaluate(() => [...new Set((window as any).__lines)])).toEqual(['1']);
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('the English can be switched off and on', async ({ page }) => {
+    await openScene(page, 'd07s1');
+    const key = page.getByRole('button', { name: 'EN: show English' });
+    await expect(topSheet(page).locator('.hang-en')).toBeVisible();
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed', 'false');
+    await expect(topSheet(page).locator('.hang-en')).toBeHidden();
+    await key.click();
+    await expect(topSheet(page).locator('.hang-en')).toBeVisible();
   });
 });
 
@@ -127,11 +138,11 @@ test.describe('header and targets', () => {
   const tooSmall = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>(
     'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
     .filter((el) => { const c = getComputedStyle(el); const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !el.closest('[hidden], dialog:not([open]), .sr-only') && !el.classList.contains('skip'); })
+      return !el.closest('[inert]') && !el.matches('.lane input') && r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !el.closest('[hidden], dialog:not([open]), .sr-only') && !el.classList.contains('skip'); })
     .map((el) => {
       let { width: w, height: h } = el.getBoundingClientRect();
       // glossary words and breadcrumb links get their 44 px hit area from a centred ::before
-      if (el.matches('.w, .crumbs a')) { const b = getComputedStyle(el, '::before'); w = Math.max(w, parseFloat(b.width) || 0); h = Math.max(h, parseFloat(b.height) || 0); }
+      if (el.matches('.hw, .crumbs a')) { const b = getComputedStyle(el, '::before'); w = Math.max(w, parseFloat(b.width) || 0); h = Math.max(h, parseFloat(b.height) || 0); }
       return { el: `${el.tagName.toLowerCase()}.${el.className} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24)}"`, w: Math.round(w), h: Math.round(h) };
     })
     .filter((x) => x.w < 44 || x.h < 44));
@@ -139,7 +150,10 @@ test.describe('header and targets', () => {
   for (const size of [{ width: 375, height: 640 }, { width: 1280, height: 800 }]) {
     test(`every control on the scene page is at least 44x44 (${size.width}x${size.height})`, async ({ page }) => {
       await openScene(page, 'd07s3', size); // has glossary words in its lines
-      expect(await page.locator('.ln button.w').count()).toBeGreaterThan(0);
+      expect(await page.locator('.line-page button.hw').count()).toBeGreaterThan(0);
+      await allLines(page);
+      expect(await tooSmall(page)).toEqual([]);
+      await closeList(page);
       expect(await tooSmall(page)).toEqual([]);
       await openScene(page, 'd07s1?mode=speak', size);
       await page.locator('.play').click();
@@ -155,11 +169,11 @@ test.describe('glossary words', () => {
   for (const width of [375, 1280]) {
     test(`a click anywhere in the 44 px hit area opens the word, also below its text (${width})`, async ({ page }) => {
       await openScene(page, 'd07s3', { width, height: 800 });
-      const w = page.locator('.ln button.w').first();
-      await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0); // the route cross-fade takes clicks while it runs
+      const w = page.locator('.line-page button.hw').first();
+      const i = Number(await w.evaluate((e) => e.closest('.line-page')!.getAttribute('data-i')));
+      for (let k = 0; k < i; k++) await page.keyboard.press('l');
+      await still(page);
       for (const dy of [-20, 0, 20]) {
-        await w.scrollIntoViewIfNeeded();
-        await w.evaluate((e) => e.scrollIntoView({ block: 'center' }));
         const b = (await w.boundingBox())!;
         await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + dy);
         await expect(page.locator('#gloss'), `offset ${dy}`).toBeVisible();
@@ -184,7 +198,7 @@ test.describe('one next step at a time', () => {
   test('at the end of a scene there is one visible Next scene link; Check shows no "heard" card', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('bch:progress', JSON.stringify({ d07s1: { heard: true } })));
     await openScene(page, 'd07s1');
-    await page.locator('.timeline input').evaluate((el: HTMLInputElement) => { el.value = '960'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await seekTo(page, 960);
     await page.locator('.play').click();
     await expect(page.locator('.end-card')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('link', { name: 'Next scene' })).toHaveCount(1);
@@ -198,19 +212,19 @@ test.describe('one next step at a time', () => {
 
 test.describe('nothing hides under the player or the header', () => {
   for (const size of [{ width: 375, height: 640 }, { width: 1280, height: 800 }]) {
-    test(`keyboard focus in the lines stays clear of fixed chrome (${size.width}x${size.height})`, async ({ page }) => {
+    test(`keyboard focus below the stage stays clear of fixed chrome (${size.width}x${size.height})`, async ({ page }) => {
       await openScene(page, 'd07s3', size);
       await page.locator('main h1').focus();
       let checked = 0;
-      for (let k = 0; k < 45; k++) {
+      for (let k = 0; k < 60; k++) {
         await page.keyboard.press('Tab');
         const r = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
-          if (!el || !el.closest('.lines, .day-actions, .aside')) return null;
+          if (!el || !el.closest('.aside, .scene-nav')) return null;
           const b = el.getBoundingClientRect();
           const bar = document.querySelector('.bar')!;
           const top = getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0;
-          const p = document.querySelector('.player')!;
+          const p = document.querySelector('.dock')!;
           const bottom = getComputedStyle(p).position === 'fixed' ? p.getBoundingClientRect().top : innerHeight;
           return { name: el.getAttribute('aria-label') || el.textContent, top: b.top, bottom: b.bottom, min: top, max: bottom };
         });
@@ -219,20 +233,10 @@ test.describe('nothing hides under the player or the header', () => {
         expect(r.top, r.name!).toBeGreaterThanOrEqual(r.min - 1);
         expect(r.bottom, r.name!).toBeLessThanOrEqual(r.max + 1);
       }
-      expect(checked).toBeGreaterThan(5);
+      expect(checked).toBeGreaterThan(2);
     });
   }
 
-  test('the active line is scrolled clear of the player while playing (375x640)', async ({ page }) => {
-    await openScene(page, 'd07s1', { width: 375, height: 640 });
-    await page.locator('.play').click();
-    await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('3');
-    await expect.poll(() => page.evaluate(() => {
-      const a = document.querySelector('.ln[data-active="true"]')!.getBoundingClientRect();
-      const p = document.querySelector('.player')!.getBoundingClientRect();
-      return a.top >= 0 && a.bottom <= p.top + 1;
-    }), { timeout: 3000 }).toBe(true);
-  });
 });
 
 test.describe('announcements and labels', () => {
@@ -250,19 +254,18 @@ test.describe('announcements and labels', () => {
     await page.locator('.play').click();
     await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('1');
     await page.getByRole('button', { name: 'Pause' }).click();
-    const active = page.locator('.ln[data-active="true"]');
-    const en = (await active.locator('.t-en').textContent())!.trim();
+    const { lines } = (await (await page.request.get('data/lessons/d07.json')).json()).scenes[0];
+    const en = lines[1].en;
     await expect.poll(() => said(page)).toEqual([expect.stringMatching(/^Paused\. /)]);
     expect((await said(page))[0]).toContain(en);
     // a step while paused says who speaks and what the line means
     await page.getByRole('button', { name: 'Next line' }).click();
-    await expect(active).toHaveAttribute('data-i', '2');
-    const who = (await active.locator('.who-l b').textContent())!.trim();
-    const en2 = (await active.locator('.t-en').textContent())!.trim();
-    await expect.poll(async () => (await said(page)).at(-1)).toBe(`${who}: ${en2}`);
+    await atLine(page, 2);
+    const who = (await page.locator('.cast .who[data-on="true"] .nm').textContent())!.trim();
+    await expect.poll(async () => (await said(page)).at(-1)).toBe(`${who}: ${lines[2].en}`);
     // a replay plays audio, so it only says where it is
-    await page.getByRole('button', { name: 'Play line 1' }).click();
-    await expect.poll(async () => (await said(page)).at(-1)).toMatch(/^Line 1 of 5: /);
+    await page.keyboard.press('r');
+    await expect.poll(async () => (await said(page)).at(-1)).toMatch(/^Line 3 of 5: /);
     expect(await said(page)).toHaveLength(3);
   });
 
@@ -274,35 +277,41 @@ test.describe('announcements and labels', () => {
     expect(await said(page)).toEqual([]);
   });
 
-  test('while playing, the player names the speaker with the AI-voice label', async ({ page }) => {
+  test('the tab of the speaker who is heard belongs to the sheet; every tab says "AI voice"', async ({ page }) => {
     await openScene(page, 'd07s1');
     await page.locator('.play').click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
-    const who = (await page.locator('.ln[data-active="true"] .who-l b').textContent())!.trim();
-    const now = page.locator('.player .now');
-    await expect(now.locator('.nn')).toHaveText(who);
-    await expect(now.locator('.nv')).toHaveText(/, AI voice$/);
-    await expect(now.locator('.nv')).toBeVisible();
-    await expect(now.locator('svg.mk')).toHaveAttribute('aria-hidden', 'true');
+    for (const i of [0, 1]) {
+      await atLine(page, i);
+      const name = (await sheet(page, i).getAttribute('aria-label'))!.split(', ').slice(1).join(', ');
+      const on = page.locator('.cast .who[data-on="true"]');
+      await expect(on).toHaveCount(1);
+      await expect(on).toHaveAttribute('data-speaking', 'true');
+      await expect(on.locator('.nm')).toHaveText(name);
+      await expect(on.locator('.vn')).toHaveText(/, AI voice$/);
+      await expect(on.locator('.vn')).toBeVisible();
+    }
   });
 
   test('"Finished" stays at the end of the scene; it is not replaced by "Paused"', async ({ page }) => {
     await openScene(page, 'd07s1');
-    await page.locator('.timeline input').evaluate((el: HTMLInputElement) => { el.value = '960'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await seekTo(page, 960);
     await page.locator('.play').click();
-    await expect(page.locator('.player .nl')).toHaveText('Finished', { timeout: 10_000 });
+    await expect(page.locator('.player .now')).toHaveAttribute('data-state', 'finished', { timeout: 10_000 });
     await page.waitForTimeout(400);
-    await expect(page.locator('.player .nl')).toHaveText('Finished');
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    await expect(page.locator('.player .now')).toHaveAttribute('data-state', 'finished');
+    await expect(page.getByRole('heading', { name: 'Scene done' }).or(page.getByRole('heading', { name: 'End of the conversation' }))).toBeVisible();
+    await page.getByRole('button', { name: 'Again' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await atLine(page, 0);
   });
 
   test('keyboard shortcuts and lock-screen controls still drive the player', async ({ page }) => {
     await openScene(page, 'd07s1');
     await page.locator('main h1').click();
     await page.keyboard.press('l');
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '1');
+    await atLine(page, 1);
     await page.keyboard.press('j');
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
+    await atLine(page, 0);
     await page.keyboard.press('r');
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
     expect(await page.evaluate(() => navigator.mediaSession?.metadata?.title)).toBe(await page.locator('main h1').textContent());

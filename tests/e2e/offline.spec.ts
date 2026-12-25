@@ -1,4 +1,5 @@
 import { test as base, expect, BrowserContext, Page } from '@playwright/test';
+import { atLine } from './scene';
 import { readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { SlowServer } from './slow-server';
@@ -38,7 +39,7 @@ async function visit(page: Page, srv: SlowServer, hash = '#/') {
 async function go(page: Page, hash: string) { await page.evaluate((h) => { location.hash = h; }, hash); }
 async function openScene(page: Page, hash: string) {
   await go(page, hash);
-  await expect(page.locator('.lines .ln').first()).toBeVisible();
+  await expect(page.locator('.pile .line-page').first()).toBeVisible();
   await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
 }
 const cached = (page: Page, cache: string, path: string) => page.evaluate(async ([c, p]) => {
@@ -308,7 +309,7 @@ test.describe('offline packs', () => {
     await expect.poll(() => page.locator('.day-top .ph img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true); // the day's photo came with the pack
     await openScene(page, '#/scene/d01s1');
     await page.locator('.play').click();
-    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');
+    await atLine(page, 0);
     await expect.poll(() => time(page)).toBeGreaterThan(0.5);
   });
 
