@@ -1,9 +1,9 @@
 import { test, expect, Page } from '@playwright/test';
 import { allLines, atLine, closeList, sheet, topSheet } from './scene';
 
-// Slice 5 (plan steps 20-21, section 4): the home hero (concept A) and the first run.
-// The first line of Day 1 Scene 1 is the hero, read from course.json; first-run home is header, title, hero line,
-// "I am learning as" and "Start day 1", with the CTA inside the first screen. Viewports are set explicitly because the
+// Home and the first run. Home is a pile of covers, each with one real line of the course (course.json "covers", chosen at
+// build time); under it "I am learning as" and "Start day 1", with the CTA inside the first screen. Start day 1 opens at the
+// immigration desk (#/start), where the passport is handed over by a throw or by a button. Viewports are set explicitly because the
 // phone project is a Pixel 7 profile.
 
 const settle = (page: Page) => page.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
@@ -33,9 +33,11 @@ test.describe('first run', () => {
           return text.some((t) => t.left < b.right && t.right > b.left && t.top + 4 < b.bottom && t.bottom > b.top); }).map((el) => el.className || el.tagName);
       });
       expect(covered).toEqual([]);
-      // the learner choice sits above it, also on the first screen
+      // the learner choice comes before it, also on the first screen, and the two do not touch
       const choice = (await page.getByRole('group', { name: 'I am learning as' }).boundingBox())!;
-      expect(choice.y + choice.height).toBeLessThanOrEqual(cta.y);
+      expect(choice.y).toBeGreaterThanOrEqual(0);
+      expect(choice.y + choice.height).toBeLessThanOrEqual(size.height);
+      expect(choice.x + choice.width).toBeLessThanOrEqual(cta.x);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     });
   }
@@ -47,25 +49,49 @@ test.describe('first run', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
-  test('the hero is the first line of day 1 scene 1, from course.json, with the speaker and the AI-voice label', async ({ page }) => {
+  test('each cover says a line of the course, word for word, with the speaker\'s AI-voice label', async ({ page }) => {
     await firstRun(page);
     const c = await course(page);
-    const lesson = await page.evaluate(async (id) => (await fetch(`data/lessons/${id}.json`)).json(), c.hero.day);
-    const line = lesson.scenes[0].lines[0];
-    const cover = page.locator('.cover');
-    await expect(cover.locator('.hang-line p')).toHaveAttribute('lang', 'hi');
-    // the words are separate elements that hang from the string; read as one line they are the lesson's own text
-    expect((await cover.locator('.hang-line').textContent())!.replace(/\s+/g, ' ').trim()).toBe(line.hi);
-    expect((await cover.locator('.hang-ro').textContent())!.replace(/\s+/g, ' ').trim()).toBe(line.roman);
-    await expect(cover.locator('.hang-en')).toHaveText(line.en);
-    await expect(cover.locator('.nm')).toHaveText('You (Traveller)');
-    await expect(cover.locator('.vn')).toHaveText(`${c.hero.voice.m}, AI voice`);
-    // the Roman is read from arm's length: 22 px or more on a phone, and nothing is clipped
-    expect(await cover.locator('.hang-ro').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(22);
-    expect(await cover.locator('.hw').evaluateAll((els) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; }).length)).toBe(0);
+    expect(c.covers.length).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('.cover')).toHaveCount(c.covers.length);
+    for (const [i, x] of c.covers.entries()) {
+      const lesson = await page.evaluate(async (id) => (await fetch(`data/lessons/${id}.json`)).json(), x.day);
+      const scene = lesson.scenes.find((s: any) => s.id === x.scene), line = scene.lines.find((l: any) => l.hi === x.hi);
+      expect(line, `${x.scene} has the line`).toBeTruthy();
+      const cover = page.locator('.cover').nth(i);
+      await expect(cover.locator('.hang-line p')).toHaveAttribute('lang', 'hi');
+      // the words are separate elements that hang from the string; read as one line they are the lesson's own text
+      expect((await cover.locator('.hang-line').textContent())!.replace(/\s+/g, ' ').trim()).toBe(line.hi);
+      expect((await cover.locator('.hang-ro').textContent())!.replace(/\s+/g, ' ').trim()).toBe(line.roman);
+      await expect(cover.locator('.hang-en')).toHaveText(line.en);
+      await expect(cover.locator('.ai')).toHaveText(`${x.voice.m}, AI voice`);
+      // the Roman is read from arm's length: 22 px or more on a phone, and nothing is clipped
+      expect(await cover.locator('.hang-ro').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(22);
+      expect(await cover.locator('.hw').evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetLeft < 0 || (e as HTMLElement).offsetLeft + (e as HTMLElement).offsetWidth > innerWidth).length)).toBe(0);
+    }
     // choosing "A woman" changes the voice at once
     await page.getByRole('group', { name: 'I am learning as' }).getByRole('button', { name: 'A woman' }).click();
-    await expect(cover.locator('.vn')).toHaveText(`${c.hero.voice.f}, AI voice`);
+    await expect(page.locator('.cover').first().locator('.ai')).toHaveText(`${c.covers[0].voice.f}, AI voice`);
+  });
+
+  test('the covers turn with the arrows and with a throw; only the one on top can be reached', async ({ page }) => {
+    await firstRun(page, { width: 390, height: 844 });
+    const c = await course(page);
+    const top = () => page.locator('.cover').evaluateAll((els) => els.findIndex((e) => !(e as HTMLElement).inert));
+    await expect.poll(top).toBe(0);
+    await page.getByRole('button', { name: 'Next cover' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(top).toBe(1);
+    await page.getByRole('button', { name: 'Previous cover' }).click();
+    await expect.poll(top).toBe(0);
+    await page.waitForTimeout(700);
+    const ph = (await page.locator('.cover .ph').first().boundingBox())!, y = ph.y + ph.height * 0.6;
+    await page.mouse.move(300, y); await page.mouse.down();
+    for (const x of [270, 220, 160, 100, 50]) { await page.mouse.move(x, y); await page.waitForTimeout(16); } // a hand takes time
+    await page.mouse.up();
+    await expect.poll(top).not.toBe(0);
+    expect(new URL(page.url()).hash, 'a throw is not a tap on the photo').not.toContain('scene');
+    expect(await page.locator('.cover').count()).toBe(c.covers.length);
   });
 
   test('the Start button is on the first screen with fallback fonts too, before the web fonts arrive', async ({ page }) => {
@@ -108,12 +134,12 @@ test.describe('first run', () => {
     page.on('request', (r) => seen.push(new URL(r.url()).pathname));
     await firstRun(page);
     const c = await course(page);
-    await expect.poll(() => seen.filter((p) => p.endsWith(`/data/lessons/${c.hero.day}.json`)).length).toBe(1);
-    await expect.poll(() => seen.some((p) => p.endsWith('/media/' + c.hero.audio.m))).toBe(true);
-    expect(seen.some((p) => p.endsWith('/media/' + c.hero.audio.f))).toBe(false);
+    await expect.poll(() => seen.filter((p) => p.endsWith(`/data/lessons/${c.open.day}.json`)).length).toBe(1);
+    await expect.poll(() => seen.some((p) => p.endsWith('/media/' + c.open.audio.m))).toBe(true);
+    expect(seen.some((p) => p.endsWith('/media/' + c.open.audio.f))).toBe(false);
     // picking the other variant fetches that file instead
     await page.getByRole('group', { name: 'I am learning as' }).getByRole('button', { name: 'A woman' }).click();
-    await expect.poll(() => seen.some((p) => p.endsWith('/media/' + c.hero.audio.f))).toBe(true);
+    await expect.poll(() => seen.some((p) => p.endsWith('/media/' + c.open.audio.f))).toBe(true);
     expect(seen.filter((p) => p.includes('/media/')).length).toBe(2);
   });
 
@@ -130,6 +156,7 @@ test.describe('first run', () => {
       expect(js.filter((f) => sceneOnly.includes(f))).toEqual([]);
       expect(new Set(js).size, 'each module is requested once').toBe(js.length);
       await page.getByRole('link', { name: 'Start day 1' }).click();
+      await page.getByRole('link', { name: 'Skip this' }).click();
       await expect(sheet(page, 0)).toBeVisible();
       expect(js.filter((f) => sceneOnly.includes(f)).sort()).toEqual([...sceneOnly].sort());
     });
@@ -154,22 +181,68 @@ test.describe('first run', () => {
     expect(seen.filter((p) => p.includes('/data/lessons/') || p.includes('/media/'))).toEqual([]);
   });
 
-  test('Start lands on the scene play-ready, with Play focused and no scroll', async ({ page }) => {
+  test('Start opens the passport desk; the button hands the passport over and the scene follows, ready to play', async ({ page }) => {
     await firstRun(page);
     const c = await course(page);
-    await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/media/scenes/')))).toBe(true);
     await page.getByRole('link', { name: 'Start day 1' }).click();
-    await expect(page).toHaveURL(new RegExp(`#/scene/${c.hero.scene}$`));
+    await expect(page).toHaveURL(/#\/start$/);
+    const lesson = await page.evaluate(async (id) => (await fetch(`data/lessons/${id}.json`)).json(), c.open.day);
+    const lines = lesson.scenes.find((s: any) => s.id === c.open.scene).lines;
+    const text = async (i: number) => (await page.locator('.desk-page .hang-line').nth(i).textContent())!.replace(/\s+/g, ' ').trim();
+    for (const i of [0, 1, 2]) expect(await text(i)).toBe(lines[i].hi);
+    for (const l of await page.locator('.desk-page .ai').all()) await expect(l).toContainText('AI voice');
+    const give = page.getByRole('button', { name: 'Hand it over' });
+    const box = (await give.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(640);
+    await give.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'You handed over your passport' })).toBeAttached();
+    const go = page.getByRole('link', { name: 'Go on with the conversation' });
+    await expect(go).toBeFocused();
+    await go.click();
+    await expect(page).toHaveURL(new RegExp(`#/scene/${c.open.scene}$`));
     const play = page.locator('.play');
     await expect(play).toBeEnabled({ timeout: 5000 });
     await expect(play).toBeFocused();
     expect(await page.evaluate(() => scrollY)).toBe(0);
-    const box = (await play.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(640);
+    const b = (await play.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual(640);
     // one press of the focused button plays the first line
     await page.keyboard.press('Enter');
     await atLine(page, 0);
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  });
+
+  test('Repeat, Slow and the scene link answer the mouse on a wide screen: nothing lies over them', async ({ page }) => {
+    await firstRun(page, { width: 1366, height: 860 });
+    const cover = page.locator('.cover').first();
+    for (const name of ['Repeat this line', 'Slow down']) {
+      await cover.getByRole('button', { name }).click({ timeout: 3000 });
+      await expect(cover.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+    }
+    await cover.locator('.from a').click({ timeout: 3000 });
+    await expect(page).toHaveURL(/#\/scene\//);
+  });
+
+  test('the passport can be thrown over the desk; a small drag lets it fall back', async ({ page }) => {
+    await firstRun(page, { width: 390, height: 844 });
+    await page.goto('./#/start');
+    const pass = page.locator('.passport'), go = page.getByRole('link', { name: 'Go on with the conversation' });
+    await expect(pass).toBeVisible();
+    await page.waitForTimeout(500);
+    const b = (await pass.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 20, y - 20, { steps: 5 }); await page.waitForTimeout(150); await page.mouse.up();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('button', { name: 'Hand it over' })).toBeVisible();
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 60, y - 380, { steps: 6 }); await page.mouse.up();
+    await expect(go).toBeVisible();
+    await expect.poll(async () => (await pass.boundingBox())!.y).toBeLessThan(y - 250);
+  });
+
+  test('the desk is for the first visit: afterwards Start goes straight to a scene', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('bch:setupDone', 'true'));
+    await page.goto('./');
+    await expect(page.getByRole('link', { name: 'Start day 1' })).toHaveAttribute('href', '#/scene/d01s1');
   });
 
   test('the full preview sentence comes after the Start button; the top banner does not push the first screen', async ({ page }) => {
@@ -197,7 +270,7 @@ test.describe('first run', () => {
 });
 
 test.describe('returning learner', () => {
-  test('sees Continue with the scene titles from course.json, no hero line and no lesson fetch (last = d17s1)', async ({ page }) => {
+  test('finds the scene to go on with on top, titles from course.json, and no lesson fetch (last = d17s1)', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('bch:last', JSON.stringify({ day: 'd17', scene: 'd17s1' }));
       localStorage.setItem('bch:progress', JSON.stringify({ d01s1: { heard: true } }));
@@ -206,19 +279,20 @@ test.describe('returning learner', () => {
     page.on('request', (r) => { if (r.url().includes('/data/lessons/') || r.url().includes('/media/')) lessons.push(r.url()); });
     await page.setViewportSize({ width: 375, height: 640 });
     await page.goto('./');
-    const go = page.getByRole('link', { name: 'Continue' });
+    const go = page.getByRole('link', { name: 'Go on with day 17' });
     await expect(go).toBeVisible();
     await settle(page);
     await expect(go).toHaveAttribute('href', '#/scene/d17s1');
     const c = await course(page);
     const day = c.days.find((d: any) => d.id === 'd17');
     const scene = day.scenes.find((s: any) => s.id === 'd17s1');
-    const block = page.getByRole('region', { name: 'Pick up where you left off' });
+    const block = page.getByRole('article', { name: scene.title_en, exact: true });
     await expect(block).toContainText(`Day ${day.day}: ${day.title_en}`);
-    await expect(block.locator('.who [lang="hi"]')).toHaveText(scene.title_hi);
-    await expect(block).toContainText(scene.title_en);
-    await expect(page.locator('.hero')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Play this line' })).toHaveCount(0);
+    expect((await block.locator('.hang-line').textContent())!.replace(/\s+/g, ' ').trim()).toBe(scene.title_hi);
+    await expect(block.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'I am learning as' })).toHaveCount(0);
+    await expect(page.locator('.band')).toContainText(`0 of ${day.scenes.length} scene`);
+    await expect(page.getByRole('link', { name: 'Passport: 0 of 20' })).toHaveAttribute('href', '#/passport');
     const box = (await go.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(640);

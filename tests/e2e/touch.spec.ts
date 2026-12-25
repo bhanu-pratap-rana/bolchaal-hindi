@@ -9,7 +9,7 @@ const spyAudio = (page: Page) => page.addInitScript(() => {
   window.Audio = function (...a: any[]) { const x = new Real(...a); (window as any).__audios.push(x); return x; } as any;
 });
 const audio = (page: Page) => page.evaluate(() => { const a = (window as any).__audios.at(-1) as HTMLAudioElement | undefined; return a ? { t: a.currentTime, rate: a.playbackRate, paused: a.paused } : { t: 0, rate: 1, paused: true }; });
-const key = (page: Page) => page.getByRole('button', { name: 'Play this line' });
+const key = (page: Page) => page.locator('.cover').first().getByRole('button', { name: /^Play: / });
 
 async function home(page: Page) {
   await spyAudio(page);
@@ -23,13 +23,13 @@ const middle = async (page: Page, sel: string) => { const b = (await page.locato
 test.describe('the hanging line', () => {
   test('a tap plays it once; holding repeats it; pulling down slows it; letting go returns to normal', async ({ page }) => {
     await home(page);
-    const at = await middle(page, '.hero .hw >> nth=0');
+    const at = await middle(page, '.cover .hw >> nth=0');
     await page.mouse.click(at.x, at.y);
     await expect.poll(async () => (await audio(page)).t).toBeGreaterThan(0);
     await expect(key(page)).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 }); // once, then quiet
     await page.mouse.move(at.x, at.y);
     await page.mouse.down();
-    await expect(page.locator('.hero')).toHaveClass(/held/);
+    await expect(page.locator('.cover .say').first()).toHaveClass(/held/);
     await expect(key(page)).toHaveAttribute('aria-pressed', 'true');
     // held: it comes back to its start by itself
     let high = 0, again = false;
@@ -37,11 +37,11 @@ test.describe('the hanging line', () => {
     await page.mouse.move(at.x, at.y + 200, { steps: 8 });
     await expect.poll(async () => (await audio(page)).rate).toBeLessThan(0.75);
     // the word is under the finger, within the room that is reserved for it
-    const drop = await page.locator('.hero .hw').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42 / parseFloat(getComputedStyle(el).fontSize));
+    const drop = await page.locator('.cover >> nth=0 >> .hw').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42 / parseFloat(getComputedStyle(el).fontSize));
     expect(drop).toBeGreaterThan(0.15);
     expect(drop).toBeLessThanOrEqual(0.37);
     await page.mouse.up();
-    await expect(page.locator('.hero')).not.toHaveClass(/held/);
+    await expect(page.locator('.cover .say').first()).not.toHaveClass(/held/);
     await expect.poll(async () => (await audio(page)).rate).toBe(1);
     await expect(key(page)).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 });
   });
@@ -60,7 +60,7 @@ test.describe('the hanging line', () => {
     await expect(key(page)).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 });
   });
 
-  test('Repeat and Slower keys switch what holding and pulling do', async ({ page }) => {
+  test('Repeat and Slow keys switch what holding and pulling do', async ({ page }) => {
     await home(page);
     const calls = await page.evaluate(async () => {
       const { holdKeys } = await import(new URL('js/voice.js', location.href.split('#')[0]).href);
@@ -70,15 +70,15 @@ test.describe('the hanging line', () => {
       slow.click(); repeat.click(); repeat.click(); slow.click();
       return { out, names: [repeat.getAttribute('aria-label'), slow.getAttribute('aria-label')], pressed: [repeat, slow].map((b: Element) => b.getAttribute('aria-pressed')) };
     });
-    expect(calls).toEqual({ out: ['rate 0.7', 'play true', 'rate 0.7', 'loop false', 'rate null'], names: ['Repeat this line', 'Slower'], pressed: ['false', 'false'] });
+    expect(calls).toEqual({ out: ['rate 0.7', 'play true', 'rate 0.7', 'loop false', 'rate null'], names: ['Repeat this line', 'Slow down'], pressed: ['false', 'false'] });
   });
 
   test('with reduced motion the words stay still while the voice lights them', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await home(page);
     await key(page).click();
-    await expect(page.locator('.hero .hw.said').first()).toBeAttached({ timeout: 10_000 });
-    const moved = await page.locator('.hero .hw').evaluateAll((els) => els.filter((e) => (e as HTMLElement).style.transform).length);
+    await expect(page.locator('.cover .hw.said').first()).toBeAttached({ timeout: 10_000 });
+    const moved = await page.locator('.cover >> nth=0 >> .hw').evaluateAll((els) => els.filter((e) => (e as HTMLElement).style.transform).length);
     expect(moved).toBe(0);
   });
 });
@@ -100,7 +100,7 @@ test.describe('the strip of days', () => {
     const y = Math.min(b.y + b.height / 2, vp.height - 20), x0 = Math.min(b.x + b.width - 20, vp.width - 20);
     await page.mouse.move(x0, y);
     await page.mouse.down();
-    await page.mouse.move(x0 - 160, y, { steps: 8 });
+    await page.mouse.move(x0 - 240, y, { steps: 8 }); // far enough to count without its speed, which a busy machine loses
     await page.mouse.up();
     await expect.poll(() => x(0)).toBeLessThan(before - 100);
     expect(new URL(page.url()).hash).not.toContain('day');

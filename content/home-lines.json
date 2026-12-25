@@ -1,0 +1,15 @@
+{
+  "note": "Which lines the home page may play. Only scene ids and a word to look for in the English are written here; the text, voice and times are read from the lesson at build time (tools/home_lines.py). A scene that is not built is left out.",
+  "covers": [
+    {"scene": "d08s1", "like": "fare"},
+    {"scene": "d03s6", "like": "coach"},
+    {"scene": "d07s6", "like": "food"},
+    {"scene": "d14s3", "like": "far"}
+  ],
+  "rails": [
+    {"day": "d03", "scenes": ["d03s4", "d03s3", "d03s5", "d03s2", "d03s1"]},
+    {"day": "d07", "scenes": ["d07s2", "d07s3", "d07s5", "d07s4", "d07s1"]},
+    {"day": "d09", "scenes": ["d09s6", "d09s5", "d09s2", "d09s3", "d09s1"]}
+  ],
+  "slow": {"scene": "d13s5", "like": "slow"}
+}

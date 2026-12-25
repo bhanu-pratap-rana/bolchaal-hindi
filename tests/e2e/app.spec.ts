@@ -247,6 +247,8 @@ test.describe('practice', () => {
     const start = page.getByRole('region', { name: /Spoken Hindi for real/ });
     await start.getByRole('button', { name: 'A woman' }).click();
     await start.getByRole('link', { name: 'Start day 1' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'At the immigration desk' })).toBeVisible();
+    await page.getByRole('link', { name: 'Skip this' }).click();
     await expect(sheet(page, 0)).toBeVisible();
     // the script question is not in the first-run form: it stands above the list of lines
     await allLines(page);
@@ -301,5 +303,65 @@ test.describe('reviewers and offline', () => {
     await page.locator('.play').click();
     await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('1');
     await context.setOffline(false);
+  });
+});
+
+test.describe('settings', () => {
+  test('a real line in the sheet follows the choices and is gone when the sheet closes; a scene has none', async ({ page }) => {
+    await page.goto('./#/course');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const box = page.locator('#settings-try');
+    const ai = await box.locator('.ai').textContent();
+    expect(ai).toContain('AI voice');
+    await page.getByRole('radio', { name: 'Roman only' }).check({ force: true });
+    await expect(box.locator('.hang-line p')).toHaveAttribute('lang', 'hi-Latn');
+    await page.getByRole('checkbox', { name: 'Show English' }).uncheck({ force: true });
+    await expect(box.locator('.hang-en')).toBeHidden();
+    await page.getByRole('radio', { name: /^A woman/ }).check({ force: true });
+    await expect(box.locator('.ai')).not.toHaveText(ai!);
+    await page.keyboard.press('Escape');
+    await expect(box).toBeHidden();
+    await openScene(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(box).toBeHidden();
+  });
+
+  test('a full stop does not hang from the string, where it would read as ा', async ({ page }) => {
+    await page.goto('./#/start');
+    const box = page.locator('.desk-page .hang-line').first();
+    await expect(box).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(2500); // the first wave has passed
+    const joined = await box.evaluate((b) => {
+      const words = [...b.querySelectorAll<HTMLElement>('.hw')].filter((e) => /।$/.test(e.textContent!));
+      if (!words.length) return 'no full stop in this line';
+      return words.some((w) => {
+        const r = document.createRange(), t = w.firstChild!; r.setStart(t, t.textContent!.length - 1); r.setEnd(t, t.textContent!.length);
+        const stop = r.getBoundingClientRect(), o = b.querySelector('.wire')!.getBoundingClientRect();
+        return [...b.querySelectorAll<SVGPathElement>('.wire path')].some((p) => { for (let y = stop.top; y < stop.top + stop.height * 0.6; y += 2) if (p.isPointInStroke(new DOMPoint(stop.left + stop.width / 2 - o.left, y - o.top))) return true; return false; });
+      });
+    });
+    expect(joined).toBe(false);
+  });
+
+  // भ, ध and थ have an opening in the headline; a string drawn across it turns them into म, घ and य
+  test('the string leaves the opening of भ, ध and थ open', async ({ page }) => {
+    await page.goto('./#/day/d17');
+    const words = page.locator('.day-t .hw, .day-t .hang-line .hw');
+    await expect(words.first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const covered = await page.locator('.day-t .hang-line').evaluate((box) => {
+      const w = [...box.querySelectorAll<HTMLElement>('.hw')].find((e) => /[थधभ]/.test(e.textContent!))!;
+      const p = w.parentElement!, l = p.offsetLeft + w.offsetLeft, r = l + w.offsetWidth;
+      return [...box.querySelectorAll<SVGPathElement>('.wire path')].some((path) => {
+        const y = path.getBBox().y + path.getBBox().height / 2, at = w.offsetTop + p.offsetTop;
+        if (y < at || y > at + w.offsetHeight) return false;
+        const pt = new DOMPoint(l + (r - l) / 2, y);
+        return path.isPointInStroke(pt);
+      });
+    });
+    expect(covered).toBe(false);
   });
 });

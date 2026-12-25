@@ -20,7 +20,7 @@ test.describe('course page', () => {
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeGreaterThanOrEqual(44);
     await page.locator('main h1').focus();
-    for (let k = 0; k < 3; k++) await page.keyboard.press('Tab');
+    for (let k = 0; k < 4; k++) await page.keyboard.press('Tab'); // the go-on button, then the parts
     await expect(tab).toBeFocused();
     expect(await tab.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe('none');
     await page.keyboard.press('Enter');
@@ -58,6 +58,34 @@ test.describe('course page', () => {
     await expect(page.locator('.place')).toHaveCount(20);
     await expect(page.locator('.place[data-state="done"]')).toHaveCount(1);
     await expect(page.locator('.place[data-state="done"]')).toContainText('Day 4.');
+  });
+
+  test('a stamp carries the date of the day\'s last scene; days heard before dates were kept have none', async ({ page }) => {
+    await page.goto('./');
+    const course = await (await page.request.get('data/course.json')).json();
+    await page.evaluate((c) => {
+      const ids = (n: number) => c.days[n].scenes.map((s: { id: string }) => s.id) as string[];
+      localStorage.setItem('bch:progress', JSON.stringify(Object.fromEntries([...ids(0), ...ids(1)].map((id) => [id, { heard: true }]))));
+      localStorage.setItem('bch:heardOn', JSON.stringify(Object.fromEntries(ids(0).map((id, i) => [id, i ? '2026-12-03' : '2026-11-30']))));
+    }, course);
+    await page.goto('./#/passport');
+    await page.reload();
+    await expect(page.locator('.pass-count')).toContainText('2 of 20 places stamped');
+    await expect(page.locator('.place').nth(0).locator('time')).toHaveText('3 Dec 2026');
+    await expect(page.locator('.place').nth(1).locator('time')).toHaveCount(0);
+    await expect(page.locator('.place').nth(1)).toContainText('Stamped');
+    await expect(page.locator('.place .stamp')).toHaveCount(2);
+    // the stamps have landed: nothing is left see-through
+    for (const s of await page.locator('.place .stamp').all()) { await s.scrollIntoViewIfNeeded(); await expect(s).toHaveCSS('opacity', '1'); }
+  });
+
+  test('on a phone the part switcher stays at the top and marks the part on the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('./#/course');
+    const nav = page.getByRole('navigation', { name: 'Parts of the course' });
+    await page.getByRole('link', { name: /Day 11\./ }).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await expect.poll(async () => (await nav.boundingBox())!.y).toBeLessThanOrEqual(1);
+    await expect(nav.locator('[aria-current]')).toHaveText('When you need help');
   });
 
   test('empty search results hide the empty Words heading', async ({ page }) => {

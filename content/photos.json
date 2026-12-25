@@ -241,7 +241,7 @@
   },
   {
     "file": "hero-1.webp",
-    "small": null,
+    "small": "hero-1-s.webp",
     "subject": "Flower market seen from above, Bengaluru",
     "title": "Flower market, Bengaluru (5407330828).jpg",
     "author": "Nishanth Jois",
@@ -253,7 +253,7 @@
   },
   {
     "file": "hero-2.webp",
-    "small": null,
+    "small": "hero-2-s.webp",
     "subject": "Travellers crossing the footbridge at sunrise, New Delhi railway station",
     "title": "New delhi railway station.jpg",
     "author": "Sai Subhang Boorlagadda",
@@ -265,7 +265,7 @@
   },
   {
     "file": "hero-3.webp",
-    "small": null,
+    "small": "hero-3-s.webp",
     "subject": "Birds over Albert Hall Museum, Jaipur",
     "title": "Albert Hall (Museum).JPG",
     "author": "chetan",

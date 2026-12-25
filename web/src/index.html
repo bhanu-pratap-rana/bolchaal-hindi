@@ -25,7 +25,7 @@
   boot.course = { res: get('data/course.json', { cache: 'no-cache' }) };
   if (m[2] && m[1] !== 'credits') boot.lesson = { id: m[2], res: get('data/lessons/' + m[2] + '.json') };
   if (m[1] === 'scene') link('stylesheet', 'css/scene.css');
-  (m[1] === 'scene' ? ['scene', 'scene-lines', 'scene-deck', 'scene-player-ui', 'scene-speak', 'scene-check', 'scene-finish', 'scene-hand', 'player', 'check', 'record', 'report', 'photo', 'voice', 'line', 'bars', 'touch', 'world'] : m[1] ? ['pages', 'photo'] : ['home', 'photo', 'voice', 'line', 'bars', 'touch']).forEach(function (f) { link('modulepreload', 'js/' + f + '.js'); });
+  (m[1] === 'scene' ? ['scene', 'scene-lines', 'scene-deck', 'scene-player-ui', 'scene-speak', 'scene-check', 'scene-finish', 'scene-hand', 'player', 'check', 'record', 'report', 'photo', 'voice', 'line', 'bars', 'touch', 'world'] : m[1] ? ['photo', 'cards', 'voice', 'line', 'bars', 'touch'].concat(/course|passport/.test(m[1]) ? 'course' : m[1] === 'start' ? 'start' : 'pages') : ['home', 'photo', 'cards', 'voice', 'line', 'bars', 'touch']).forEach(function (f) { link('modulepreload', 'js/' + f + '.js'); });
 })(window, document);
 </script>
 <script type="module" src="js/app.js"></script>
@@ -80,13 +80,14 @@
 </footer>
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 
-<dialog id="settings" class="sheet" aria-labelledby="settings-title" closedby="any">
+<dialog id="settings" class="sheet side" aria-labelledby="settings-title" closedby="any">
   <form method="dialog" id="settings-form">
     <div class="sheet-head">
       <h2 id="settings-title">Settings</h2>
       <button class="tool" value="close" aria-label="Close settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="sheet-body">
+    <section id="settings-try" class="try on-stock print move" aria-label="How a line looks and sounds with these settings" hidden></section>
     <fieldset>
       <legend>I am learning as</legend>
       <p class="hint">Hindi verbs change with the speaker's gender. This changes your lines, what people say to you, and your voice.</p>

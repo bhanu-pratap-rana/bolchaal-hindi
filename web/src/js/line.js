@@ -10,6 +10,8 @@ const PULL = 0.36;       // how far a phrase can be pulled, in em. The room for 
 const SLOWEST = 0.6;     // playback rate at full stretch
 const S = 1 / 240;
 const UPPER = /[िीेैोौंँॅॉॆॊ]|र्/; // signs that stand on the headline: no room for bars above these words
+const STOP = /[।॥!]$/;   // a full stop that hangs from the string would read as the vowel ा, so the string is cut there
+const OPEN = /[थधभ]/;   // letters with an opening in the headline. A string across it would make them य, घ and म, so there the word shows its own
 const BAR = [0.32, 0.42, 0.62, 1, 0.62, 0.42, 0.32];
 const LONG = 70;         // characters; longer lines are set in the text weight, smaller
 const NS = 'http://www.w3.org/2000/svg';
@@ -136,6 +138,9 @@ export class HangingLine {
     this.th = Math.max(2, (this.long ? 0.094 : 0.1075) * this.fs * (this.latin ? 0.72 : 1));
     this.sh = this.latin ? base - latinTop(css.font) * this.fs - this.th * 0.5 : base - SHIRO * this.fs;
     this.geo = this.el.map((e) => ({ l: e.offsetLeft + p.offsetLeft, t: e.offsetTop + p.offsetTop, w: e.offsetWidth }));
+    const ink = document.createElement('canvas').getContext('2d'); ink.font = css.font;
+    // h: how much of an open or stopped word is letters
+    this.geo.forEach((g, i) => { const w = this.words[i]; g.stop = !this.latin && STOP.test(w); g.open = !this.latin && OPEN.test(w); g.h = g.stop || g.open ? ink.measureText(w.replace(/[^\p{L}\p{M}]+$/u, '')).width / (ink.measureText(w).width || 1) - (g.stop ? this.th * 0.6 / g.w : 0) : 0; }); // the round end of the string stays clear of the stop
     this.rows = [];
     this.geo.forEach((g, i) => { const r = this.rows.at(-1); g.x = g.l + g.w / 2; if (r && Math.abs(r.t - g.t) < 4) r.i.push(i); else this.rows.push({ t: g.t, i: [i] }); });
     this.el.forEach((e) => { e.style.transformOrigin = `50% ${this.sh}px`; });
@@ -202,7 +207,7 @@ export class HangingLine {
     const { fs } = this, f = (n) => n.toFixed(1), g2 = (n) => n.toFixed(2);
     for (const r of this.rows) {
       const { y0 } = r, n = r.i.length, free = r !== this.rows[0] || !this.o.bleed;
-      let d = `M${f(r.a)} ${y0}`, px = r.a, py = y0, ps = 0;
+      let d = `M${f(r.a)} ${y0}`, px = r.a, py = y0, ps = 0, cut = false;
       r.i.forEach((i, j) => {
         const g = this.geo[i], y = this.y[i];
         const L = j ? this.geo[r.i[j - 1]].x : r.a, yl = j ? this.y[r.i[j - 1]] : free ? y : 0;
@@ -210,12 +215,17 @@ export class HangingLine {
         const m = clamp((yr - yl) / (R - L || 1), -0.5, 0.5), a = Math.atan(m), h = (g.w / 2) * Math.cos(a), q = (g.w / 2) * Math.sin(a);
         this.el[i].style.transform = Math.abs(y) < 0.03 && Math.abs(a) < 1e-4 ? '' : `translate3d(0,${g2(y)}px,0) rotate(${a.toFixed(4)}rad)`;
         const x1 = g.x - h, y1 = y0 + y - q, x2 = g.x + h, y2 = y0 + y + q, c = Math.max(0, x1 - px) / 3;
-        if (!j && free) d = `M${f(x1 - 0.02 * fs)} ${g2(y1)}L${f(x2)} ${g2(y2)}`;
-        else d += `C${f(px + c)} ${g2(py + c * ps)} ${f(x1 - c)} ${g2(y1 - c * m)} ${f(x1)} ${g2(y1)}L${f(x2)} ${g2(y2)}`;
-        px = x2; py = y2; ps = m;
+        const mid = `${f(x1 + (x2 - x1) * g.h)} ${g2(y1 + (y2 - y1) * g.h)}`;
+        // over the word: all of it, or all but its open letters, or up to its full stop
+        const over = (g.open ? `M${mid}` : g.stop ? `L${mid}` : '') + (g.stop ? '' : `L${f(x2)} ${g2(y2)}`);
+        if (!j && free) d = `M${f(x1 - 0.02 * fs)} ${g2(y1)}${over}`;
+        else if (cut) d += `M${f(x1)} ${g2(y1)}${over}`;
+        else d += `C${f(px + c)} ${g2(py + c * ps)} ${f(x1 - c)} ${g2(y1 - c * m)} ${f(x1)} ${g2(y1)}${over}`;
+        px = x2; py = y2; ps = m; cut = g.stop;
       });
+      if (cut) { px += 0.18 * fs; d += `M${f(px)} ${g2(py)}`; }
       const c = Math.max(0, r.b - px) / 3;
-      r.path.setAttribute('d', free ? `${d}l${f(0.02 * fs)} 0` : `${d}C${f(px + c)} ${g2(py + c * ps)} ${f(r.b - c)} ${y0} ${f(r.b)} ${y0}`);
+      r.path.setAttribute('d', free ? cut ? d : `${d}l${f(0.02 * fs)} 0` : `${d}C${f(px + c)} ${g2(py + c * ps)} ${f(r.b - c)} ${y0} ${f(r.b)} ${y0}`);
     }
     // what stands below makes room when the phrase is pulled down onto it, inside the space that is reserved for it
     const low = this.rows.at(-1).i.reduce((m, i) => Math.max(m, this.y[i]), 0), room = low < 3 ? 0 : Math.min(low, fs * PULL) - 3;

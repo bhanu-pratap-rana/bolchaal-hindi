@@ -1,15 +1,15 @@
 {
-  "note": "Byte ceilings for tools/check_budget.py (docs/redesign-plan.md section 8; 1 KB = 1000 bytes). Lower a ceiling when a change makes room; raise one only with a written reason in the PR. scene_audio_max is today's largest file, not the plan's 110 KB target: the Parler audio is far larger than the plan assumed and needs its own decision. City redesign: home_text_gzip and home_js_raw went up because the first screen is now itself a talking line: the hanging-line, touch, physics, voice-bar and photo modules (about 60 KB raw) are part of home, not a decoration loaded after it. Scene code and scene.css stay lazy. The fonts ceiling came down from 270,060 with the move to one family, and home_images is new: the pictures a phone downloads for the first screen. City scene: sw_install_extra went from 90,000 to 112,000 because the scene is now the sheets, the tiles, the voice comparison, the passport page and the stamp (five new modules and their styles, all loaded on a scene route only); they are in the install set so that a saved day still opens offline.",
+  "note": "Byte ceilings for tools/check_budget.py (docs/redesign-plan.md section 8; 1 KB = 1000 bytes). Lower a ceiling when a change makes room; raise one only with a written reason in the PR. scene_audio_max is today's largest file, not the plan's 110 KB target: the Parler audio is far larger than the plan assumed and needs its own decision. City redesign: home_text_gzip and home_js_raw went up because the first screen is now itself a talking line: the hanging-line, touch, physics, voice-bar and photo modules (about 60 KB raw) are part of home, not a decoration loaded after it. Scene code and scene.css stay lazy. The fonts ceiling came down from 270,060 with the move to one family, and home_images is new: the pictures a phone downloads for the first screen. City pages (home, opening of day 1, course, passport): home_text_gzip and home_js_raw went up by about 7 KB each because home is now a pile of covers that each speak a line of the course, with the lines themselves in course.json; the situations further down come later in data/home.json, and the opening and the course page are lazy modules. first_load stays under its old ceiling. sw_install_extra went up for those lazy modules, home.json and the new page styles, which have to be there offline. home_images: the first cover is the auto-rickshaw photo, 11 KB larger than the airport one. first_run_prefetch now measures what Start day 1 really plays, the passport conversation (104 KB of audio, against 57 KB for scene 1); it is fetched when the page is idle and never under Save-Data. City scene: sw_install_extra went from 90,000 to 112,000 because the scene is now the sheets, the tiles, the voice comparison, the passport page and the stamp (five new modules and their styles, all loaded on a scene route only); they are in the install set so that a saved day still opens offline.",
   "ceilings": {
-    "home_text_gzip": 78000,
-    "home_js_raw": 118000,
+    "home_text_gzip": 86000,
+    "home_js_raw": 127000,
     "fonts_count": 5,
     "fonts_raw": 224000,
     "first_load": 325000,
-    "sw_install_extra": 112000,
-    "first_run_prefetch": 62000,
+    "sw_install_extra": 126000,
+    "first_run_prefetch": 109000,
     "lesson_json_max": 45000,
     "scene_audio_max": 1165000,
-    "home_images": 155000
+    "home_images": 165000
   }
 }
