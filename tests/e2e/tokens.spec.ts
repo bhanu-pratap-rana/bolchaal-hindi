@@ -3,25 +3,19 @@ import { test, expect } from '@playwright/test';
 // Plan step 14: tokens, type scale, 14 px floor, Hindi line boxes. Assertions read computed styles from the built site.
 const SCENE = './#/scene/d07s1';
 
-test('dialogue Hindi follows the type scale and keeps a line box of at least 1.5 times the font size', async ({ page }) => {
+test('dialogue Hindi follows the type scale and keeps a line box of at least 1.4 times the font size', async ({ page }) => {
   await page.goto(SCENE);
   const t = page.locator('.ln .t-hi').first();
   await t.waitFor();
   const m = await t.evaluate((el) => { const c = getComputedStyle(el); return { fs: parseFloat(c.fontSize), lh: parseFloat(c.lineHeight), fam: c.fontFamily, wt: c.fontWeight, h: el.getBoundingClientRect().height, ov: c.overflow }; });
-  const phone = (page.viewportSize()?.width ?? 1366) < 768;
-  expect(m.fs).toBe(phone ? 22 : 24);
-  expect(m.lh / m.fs).toBeGreaterThanOrEqual(1.5);
-  expect(m.h).toBeGreaterThanOrEqual(m.fs * 1.5);
-  expect(m.fam).toContain('Tiro Devanagari Hindi');
-  expect(m.wt).toBe('400');
+  expect(m.fs).toBe(28);
+  expect(m.lh / m.fs).toBeGreaterThanOrEqual(1.4); // Anek's signs above and below need 1.32
+  expect(m.h).toBeGreaterThanOrEqual(m.fs * 1.4);
+  expect(m.fam).toContain('Anek');
+  // the Roman is for learners who cannot read the Hindi: never small beside it
+  const ro = await page.locator('.ln .t-ro').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(ro).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 1366) < 768 ? 22 : 26);
   expect(m.ov).not.toBe('hidden');
-});
-
-test('Hindi interface strings render at Mukta 600', async ({ page }) => {
-  await page.goto('./');
-  await page.locator('main h1').first().waitFor();
-  const bad = await page.evaluate(() => [...document.querySelectorAll('.hi-ui[lang="hi"]')].map((el) => { const c = getComputedStyle(el); return { t: el.textContent, f: c.fontFamily.split(',')[0], w: c.fontWeight }; }).filter((x) => x.w !== '600' || !x.f.includes('Mukta')));
-  expect(bad).toEqual([]);
 });
 
 test('no visible text is smaller than 14 px', async ({ page }) => {
@@ -45,28 +39,48 @@ test('no visible text is smaller than 14 px', async ({ page }) => {
 });
 
 test('colour tokens resolve in light and dark, and the dark theme attribute matches the media query', async ({ page }) => {
-  const read = () => page.evaluate(() => Object.fromEntries(['kaagaz', 'panna', 'syahi', 'neel', 'rekha-ui', 'hartal-soft', 's2', 's4'].map((k) => [k, getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim().toUpperCase()])));
+  const read = () => page.evaluate(() => Object.fromEntries(['bg', 'text', 'hot', 'on-hot', 'move', 'line', 's2', 's4'].map((k) => [k, getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim().toUpperCase()])));
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('./');
-  expect(await read()).toMatchObject({ kaagaz: '#F4F5F9', neel: '#2B3A9E', 'rekha-ui': '#7A83A6', s2: '#1F5F99', s4: '#7A4A21' });
+  expect(await read()).toMatchObject({ bg: '#F3F5FA', hot: '#FF5B2E', 'on-hot': '#0A1033', move: '#FFC233', line: '#6F79A0' });
   await page.emulateMedia({ colorScheme: 'dark' });
   const viaMedia = await read();
-  expect(viaMedia).toMatchObject({ kaagaz: '#10162F', neel: '#9AA8FF', 'rekha-ui': '#7C86B5', s2: '#7CC4F5', s4: '#E3A982' });
+  expect(viaMedia).toMatchObject({ bg: '#0A1033', hot: '#FF5B2E', 'on-hot': '#0A1033', move: '#E8AC22', line: '#7C87B8' });
   await page.emulateMedia({ colorScheme: 'light' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   expect(await read()).toEqual(viaMedia);
 });
 
-test('control borders use the 3:1 rule colour, not the decorative one', async ({ page }) => {
-  await page.goto('./');
-  await page.locator('main h1').first().waitFor();
+test('each part of the course prints on its own colour, and the scene stays ink in the light theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const seen = new Set<string>();
+  for (const id of ['d01', 'd07', 'd12', 'd18']) {
+    await page.goto(`./#/day/${id}`);
+    await expect(page.locator('main h1')).toContainText(`Day ${Number(id.slice(1))}`);
+    seen.add(await page.locator('.day-top').evaluate((el) => getComputedStyle(el).backgroundColor));
+  }
+  expect(seen.size).toBe(4);
+  await page.goto(SCENE);
+  await page.locator('.ln').first().waitFor();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(10, 16, 51)');
+});
+
+test('orange is for the action only: a plain button is not orange, the main one is, with ink text', async ({ page }) => {
+  await page.goto('./#/day/d07');
+  await page.locator('.day-top .btn.hot').first().waitFor();
+  const hot = await page.locator('.day-top .btn.hot').first().evaluate((el) => { const c = getComputedStyle(el); return [c.backgroundColor, c.color]; });
+  expect(hot).toEqual(['rgb(255, 91, 46)', 'rgb(10, 16, 51)']);
   await page.evaluate(() => { const b = document.createElement('button'); b.className = 'btn'; b.id = 'probe'; b.textContent = 'x'; document.body.append(b); });
-  const btn = page.locator('#probe');
-  const [border, ui, deco] = await Promise.all([
-    btn.evaluate((el) => getComputedStyle(el).borderTopColor),
-    page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--rekha-ui)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }),
-    page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--rekha)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }),
-  ]);
-  expect(border).toBe(ui);
-  expect(border).not.toBe(deco);
+  expect(await page.locator('#probe').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 91, 46)');
+});
+
+test('the badge is never stretched, in the masthead or in the footer', async ({ page }) => {
+  await page.goto('./#/about');
+  await page.locator('main h1').waitFor();
+  for (const img of await page.locator('img[src*="badge"]').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const r = await img.evaluate((i: HTMLImageElement) => ({ box: i.offsetWidth / i.offsetHeight, art: i.naturalWidth / i.naturalHeight }));
+    expect(Math.abs(r.box - r.art)).toBeLessThan(0.02);
+  }
 });

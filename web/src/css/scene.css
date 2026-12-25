@@ -44,7 +44,7 @@ body[data-route="scene"] .foot{position:relative;z-index:1;padding-bottom:calc(v
 .dot{display:none}
 .fem{font-weight:500;color:var(--text-2)}
 .ln .tools{display:flex;flex:none;margin-right:-8px}
-.ln .t-hi{position:relative;padding-top:9px;font-size:1.75rem}
+.ln .t-hi{position:relative;z-index:1;padding-top:9px;font-size:1.75rem}
 .ln .t-ro{position:relative;font-size:var(--fs-ro)}
 .ln .t-en{font-size:var(--fs-en)}
 body[data-script="roman"] .ln .t-ro{padding-top:9px}
@@ -145,7 +145,7 @@ body[data-script="roman"] .ln:is([data-hidden="turn"],[data-hidden="first"]) .t-
 @container (max-width:439px){.now:is([data-state="ready"],[data-state="playing"]) .nl{display:none}}
 .controls{display:flex;align-items:center;justify-content:space-between;height:56px}
 .ctl-main,.ctl-side{display:contents}
-.key.play{width:54px;height:54px;margin-top:-6px}
+.key.play{width:54px;height:54px}
 .speed{min-width:52px;min-height:44px;padding:4px 8px 0;border:0;border-radius:6px;background:none;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
 .time,.keys{display:none;color:var(--text-2);font-size:var(--fs-meta)}
 .time{min-width:88px;font-variant-numeric:tabular-nums;text-align:right}
@@ -170,6 +170,12 @@ body[data-script="roman"] .ln:is([data-hidden="turn"],[data-hidden="first"]) .t-
   .ln[data-heard="true"]:not([data-active="true"]) .rekha{transition:transform 160ms ease-in-out}
   .ln[data-heard="true"]:not([data-active="true"]) .rekha::before{transition:opacity 160ms ease-in-out 80ms}
   .rec-dot{animation:pulse 1s infinite}
+}
+@media (forced-colors:active){
+  .ln[data-active="true"]{outline:3px solid Highlight}
+  .rekha,.rekha::before,.rekha::after,.segs i,.segs i::after,.playhead{forced-color-adjust:none}
+  .modes button,.script button,.opt,.chip{border:2px solid ButtonText}
+  .modes button[aria-pressed="true"],.script button[aria-pressed="true"]{border-color:Highlight}
 }
 /* reduced: a full static string; scene.js stops writing --p. base.css turns every other movement off */
 @media (prefers-reduced-motion:reduce){.ln[data-active="true"] .rekha::after{transform:none}}

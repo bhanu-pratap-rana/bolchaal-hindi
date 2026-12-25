@@ -287,7 +287,9 @@ test.describe('offline packs', () => {
       navigator.storage.persist = async () => { (window as any).__persist = navigator.userActivation.isActive; return true; };
     });
     await visit(page, srv, '#/day/d01');
-    const bytes = files('d01', 'm').reduce((n, f) => n + size(f), 0);
+    const pictures: string[] = lesson('d01').photos;
+    expect(pictures.length).toBeGreaterThan(0);
+    const bytes = [...files('d01', 'm'), ...pictures].reduce((n, f) => n + size(f), 0);
     await expect(page.locator('#save-hint')).toContainText(`${(bytes / 1e6).toFixed(1)} MB`);
     await save(page).click();
     await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
@@ -303,6 +305,7 @@ test.describe('offline packs', () => {
     await page.reload();
     await go(page, '#/day/d01');
     await expect(page.getByRole('button', { name: 'Remove offline copy' })).toBeVisible();
+    await expect.poll(() => page.locator('.day-top .ph img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true); // the day's photo came with the pack
     await openScene(page, '#/scene/d01s1');
     await page.locator('.play').click();
     await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '0');

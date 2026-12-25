@@ -54,7 +54,8 @@ function setup(P) {
     cur.line?.at(t, k); cur.key?.style.setProperty('--prog', p.toFixed(3)); cur.onTick?.(t, p, k);
   });
   player.addEventListener('state', () => { if (cur && player.playing) cur.key?.classList.remove('busy'); });
-  player.addEventListener('blocked', () => { finish(false); toast('Tap play to start the audio'); });
+  // a file that cannot load also rejects play(); that is the error below, not a browser waiting for a tap
+  player.addEventListener('blocked', ({ detail }) => { if (detail?.name !== 'NotAllowedError') return; finish(false); toast('Tap play to start the audio'); });
   player.addEventListener('error', () => { src = ''; finish(false); fail(); });
 }
 const fail = () => toast('Couldn\'t play this line. Check your connection.');

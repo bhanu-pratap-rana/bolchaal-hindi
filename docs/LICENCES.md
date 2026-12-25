@@ -4,8 +4,9 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 
 | Asset | Used for | Licence | Commercial use | Ships to learners? | Source |
 | --- | --- | --- | --- | --- | --- |
-| Mukta (Ek Type) | Interface font | SIL Open Font License 1.1 (`web/src/fonts/OFL-Mukta.txt`) | Yes | Yes (self-hosted woff2) | npm `@fontsource/mukta` 5.3.0 |
-| Tiro Devanagari Hindi (Tiro Typeworks) | Dialogue font | SIL Open Font License 1.1 (`web/src/fonts/OFL-Tiro-Devanagari-Hindi.txt`) | Yes | Yes (self-hosted woff2) | npm `@fontsource/tiro-devanagari-hindi` 5.3.0 |
+| Anek Devanagari and its Latin (Ek Type), subset and cut to the widths and weights in use | Every text in the app | SIL Open Font License 1.1 (`web/src/fonts/OFL-Anek-Devanagari.txt`) | Yes | Yes (self-hosted woff2) | github.com/EkType/Anek |
+| Course badge (`web/src/img/badge*.webp`, and the app icons cut from it) | Logo | Supplied by the project owner; not redrawn. Rights stay with the owner | Owner to confirm | Yes | Owner's artwork |
+| Paper grain (`web/src/img/grain.png`) | Faint print texture | Project work (generated noise) | Yes | Yes | Made for this project |
 | Piper voice `hi_IN-pratham-medium` | Demo voice male_1 | CC BY-NC-SA 4.0 (trained on AI4Bharat data) | **No** | Yes, as generated audio in the preview | huggingface.co/rhasspy/piper-voices |
 | Piper voice `hi_IN-priyamvada-medium` | Demo voices female_1, female_2 (pitch-shifted) | CC BY-NC-SA 4.0 | **No** | Yes, as generated audio in the preview | huggingface.co/rhasspy/piper-voices |
 | Piper voice `hi_IN-rohan-medium` | Demo voice male_2 | IIT Madras IndicTTS licence (unverified wording; check before commercial use) | Unverified | Yes, as generated audio in the preview | huggingface.co/rhasspy/piper-voices |

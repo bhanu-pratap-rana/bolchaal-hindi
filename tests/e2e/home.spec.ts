@@ -24,6 +24,14 @@ test.describe('first run', () => {
       expect(cta.y).toBeGreaterThanOrEqual(0);
       expect(cta.y + cta.height).toBeLessThanOrEqual(size.height);
       expect(cta.height).toBeGreaterThanOrEqual(44);
+      // the promise on the photo is not covered by the badge or the Preview control
+      const covered = await page.evaluate(() => {
+        const r = document.createRange(); r.selectNodeContents(document.querySelector('#home-title')!);
+        const text = [...r.getClientRects()].filter((b) => b.width && b.height);
+        return [...document.querySelectorAll('.bar .badge img, .preview-chip span')].filter((el) => { const b = el.getBoundingClientRect();
+          return text.some((t) => t.left < b.right && t.right > b.left && t.top + 4 < b.bottom && t.bottom > b.top); }).map((el) => el.className || el.tagName);
+      });
+      expect(covered).toEqual([]);
       // the learner choice sits above it, also on the first screen
       const choice = (await page.getByRole('group', { name: 'I am learning as' }).boundingBox())!;
       expect(choice.y + choice.height).toBeLessThanOrEqual(cta.y);
@@ -43,40 +51,28 @@ test.describe('first run', () => {
     const c = await course(page);
     const lesson = await page.evaluate(async (id) => (await fetch(`data/lessons/${id}.json`)).json(), c.hero.day);
     const line = lesson.scenes[0].lines[0];
-    const hero = page.locator('.hero');
-    await expect(hero.locator('.t-hi')).toHaveText(line.hi);
-    await expect(hero.locator('.t-hi')).toHaveAttribute('lang', 'hi');
-    await expect(hero.locator('.t-ro')).toHaveText(line.roman);
-    await expect(hero.locator('.t-en')).toHaveText(line.en);
-    await expect(hero.locator('.nm')).toHaveText('You (Traveller)');
-    await expect(hero.locator('.vn')).toHaveText(`${c.hero.voice.m}, AI voice`);
-    await expect(hero.locator('svg.mk')).toHaveAttribute('aria-hidden', 'true');
-    // hero Hindi: Tiro 400 at 26 px on phones, line box at least 1.5 times the size, never clipped
-    const m = await hero.locator('.t-hi').evaluate((el) => { const s = getComputedStyle(el); return { fs: parseFloat(s.fontSize), lh: parseFloat(s.lineHeight), fam: s.fontFamily, wt: s.fontWeight, ov: s.overflow }; });
-    expect(m).toMatchObject({ fs: 26, wt: '400', ov: 'visible' });
-    expect(m.fam).toContain('Tiro Devanagari Hindi');
-    expect(m.lh / m.fs).toBeGreaterThanOrEqual(1.5);
-    // choosing "A woman" changes the voice in the hero at once
+    const cover = page.locator('.cover');
+    await expect(cover.locator('.hang-line p')).toHaveAttribute('lang', 'hi');
+    // the words are separate elements that hang from the string; read as one line they are the lesson's own text
+    expect((await cover.locator('.hang-line').textContent())!.replace(/\s+/g, ' ').trim()).toBe(line.hi);
+    expect((await cover.locator('.hang-ro').textContent())!.replace(/\s+/g, ' ').trim()).toBe(line.roman);
+    await expect(cover.locator('.hang-en')).toHaveText(line.en);
+    await expect(cover.locator('.nm')).toHaveText('You (Traveller)');
+    await expect(cover.locator('.vn')).toHaveText(`${c.hero.voice.m}, AI voice`);
+    // the Roman is read from arm's length: 22 px or more on a phone, and nothing is clipped
+    expect(await cover.locator('.hang-ro').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(22);
+    expect(await cover.locator('.hw').evaluateAll((els) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; }).length)).toBe(0);
+    // choosing "A woman" changes the voice at once
     await page.getByRole('group', { name: 'I am learning as' }).getByRole('button', { name: 'A woman' }).click();
-    await expect(hero.locator('.vn')).toHaveText(`${c.hero.voice.f}, AI voice`);
+    await expect(cover.locator('.vn')).toHaveText(`${c.hero.voice.f}, AI voice`);
   });
 
-  test('the hero slot reserves its height: the Start button does not move when the web fonts arrive', async ({ page }) => {
-    // fallback fonts only (every woff2 request fails), then the real fonts: the CTA must sit at the same place
+  test('the Start button is on the first screen with fallback fonts too, before the web fonts arrive', async ({ page }) => {
     await page.route('**/*.woff2', (r) => r.abort());
     await firstRun(page);
     expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').length)).toBe(0);
-    const fallback = (await page.getByRole('link', { name: 'Start day 1' }).boundingBox())!;
-    const slot = await page.locator('.hero').evaluate((el) => ({ min: parseFloat(getComputedStyle(el).minHeight), h: el.getBoundingClientRect().height }));
-    expect(slot.min).toBeGreaterThanOrEqual(220);
-    expect(slot.h).toBeCloseTo(slot.min, 0);
-    await page.unroute('**/*.woff2');
-    await page.reload();
-    await expect(page.getByRole('link', { name: 'Start day 1' })).toBeVisible();
-    await settle(page);
-    expect(await page.evaluate(() => document.fonts.check('26px "Tiro Devanagari Hindi"', 'क्षमा'))).toBe(true);
-    const real = (await page.getByRole('link', { name: 'Start day 1' }).boundingBox())!;
-    expect(Math.abs(real.y - fallback.y)).toBeLessThanOrEqual(1);
+    const cta = (await page.getByRole('link', { name: 'Start day 1' }).boundingBox())!;
+    expect(cta.y + cta.height).toBeLessThanOrEqual(640);
   });
 
   test('cumulative layout shift on first-run home stays at or under 0.05 on a throttled network', async ({ page }) => {
@@ -175,10 +171,10 @@ test.describe('first run', () => {
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   });
 
-  test('the full preview sentence sits directly under the Start button; the top banner does not push the first screen', async ({ page }) => {
+  test('the full preview sentence comes after the Start button; the top banner does not push the first screen', async ({ page }) => {
     await firstRun(page);
     await expect(page.locator('#preview-banner')).toBeHidden();
-    const note = page.locator('.home .preview-note');
+    const note = page.locator('main .preview-note');
     await expect(note).toBeVisible();
     await expect(note).toContainText('AI-generated');
     const cta = (await page.getByRole('link', { name: 'Start day 1' }).boundingBox())!;
@@ -218,9 +214,10 @@ test.describe('returning learner', () => {
     const scene = day.scenes.find((s: any) => s.id === 'd17s1');
     const block = page.getByRole('region', { name: 'Pick up where you left off' });
     await expect(block).toContainText(`Day ${day.day}: ${day.title_en}`);
-    await expect(block.locator('[lang="hi"]')).toHaveText(scene.title_hi);
+    await expect(block.locator('.who [lang="hi"]')).toHaveText(scene.title_hi);
     await expect(block).toContainText(scene.title_en);
     await expect(page.locator('.hero')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Play this line' })).toHaveCount(0);
     const box = (await go.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(640);

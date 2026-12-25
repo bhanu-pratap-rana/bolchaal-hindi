@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
-// Plan step 8 and 3.2: five font files, and every Hindi string really renders in Mukta or Tiro Devanagari Hindi.
+// Five font files, all Anek, and every Hindi string really renders in it.
 // CSS.getPlatformFontsForNode reports the font Chromium drew with, so a silent fall back to a system font fails here.
 
 /** Text nodes with Devanagari in them that are on screen, with the fonts used to draw each */
@@ -32,11 +32,11 @@ async function hindiFonts(page: Page) {
   return out;
 }
 
-test('every visible Hindi string renders in Mukta or Tiro, on home, a scene, Settings and Words', async ({ page }) => {
+test('every visible Hindi string renders in Anek Devanagari, on home, a scene, Settings and Words', async ({ page }) => {
   const check = async (where: string) => {
     const used = await hindiFonts(page);
     expect(used.length, where).toBeGreaterThan(0);
-    expect(used.filter((x) => !x.fonts.some((f) => /^(Mukta|Tiro Devanagari Hindi)/.test(f)) || x.fonts.some((f) => f.endsWith('(system)'))), where).toEqual([]);
+    expect(used.filter((x) => !x.fonts.some((f) => /^Anek Devanagari/.test(f)) || x.fonts.some((f) => f.endsWith('(system)'))), where).toEqual([]);
   };
   await page.goto('./');
   await page.locator('.hero').waitFor();
@@ -60,4 +60,19 @@ test('home asks for at most five font files, and the site ships no others', asyn
   expect(fonts.length).toBeLessThanOrEqual(5);
   const shell = await (await page.request.get('sw.js')).text();
   expect([...new Set(shell.match(/fonts\/[\w-]+\.woff2/g))].length).toBe(5);
+});
+
+test('English and Roman text render in Anek too: a browser drops a face whose weight range has no Hindi partner', async ({ page }) => {
+  await page.goto('./#/scene/d07s1');
+  await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+  for (const selector of ['.ln .t-ro', '.ln .t-en', '.ln .nm b', 'main h1', '.foot h2']) {
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+    expect(fonts.map((f) => [f.isCustomFont, /^Anek/.test(f.familyName)]), `${selector}: ${JSON.stringify(fonts)}`).toEqual(fonts.map(() => [true, true]));
+    expect(fonts.length, selector).toBeGreaterThan(0);
+  }
 });

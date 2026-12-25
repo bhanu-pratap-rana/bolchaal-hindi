@@ -46,7 +46,7 @@ const recordFlips = (page: Page) => page.evaluate(() => {
       if (r.attributeName !== 'data-active' || el.dataset.active !== 'true' || r.oldValue === 'true') continue;
       const i = Number(el.dataset.i);
       const prev = document.querySelector<HTMLElement>(`.ln[data-i="${i - 1}"]`);
-      getComputedStyle(el, '::after').transform; // flush style so this change's transitions exist
+      getComputedStyle(el.querySelector('.rekha')!, '::after').transform; // flush style so this change's transitions exist
       w.__flips.push({ i, t: w.__audio?.currentTime ?? -1, playing: !!w.__audio && !w.__audio.paused,
         prevHeard: prev?.dataset.heard ?? null, prevActive: prev?.dataset.active ?? null,
         nn: document.querySelector('.player .nn')?.textContent, who: el.querySelector('.who-l b')?.textContent,
@@ -68,13 +68,11 @@ const sampleAnimations = (page: Page) => page.evaluate(() => {
   tick();
 });
 
-/** Computed state of a line's handoff layers: tint, left bar, rekha track, fill, ink */
+/** Computed state of a line's handoff layers: the white sheet, rekha track, fill, ink */
 const layers = (page: Page, sel: string) => page.locator(sel).evaluate((li) => {
   const r = li.querySelector('.rekha')!;
   const cs = (el: Element, p?: string) => getComputedStyle(el, p);
-  return { tint: cs(li, '::before').opacity, bar: cs(li, '::after').transform, barW: cs(li, '::after').width, barH: cs(li, '::after').height,
-    rule: parseFloat(cs(li).borderTopWidth), barColor: cs(li, '::after').backgroundColor, color: (() => { const d = document.createElement('i'); d.style.color = 'var(--c)'; li.append(d); const c = cs(d).color; d.remove(); return c; })(),
-    liH: li.getBoundingClientRect().height, track: cs(r).transform, fill: cs(r, '::after').transform, fillOpacity: cs(r, '::after').opacity,
+  return { sheet: cs(li).backgroundColor, track: cs(r).transform, fill: cs(r, '::after').transform, fillOpacity: cs(r, '::after').opacity,
     ink: cs(r, '::before').opacity, p: (r as HTMLElement).style.getPropertyValue('--p') };
 });
 
@@ -112,27 +110,23 @@ test.describe('the rekha passes the turn', () => {
       // 1. the finished line's rekha thins (scaleY) and turns to ink (opacity)
       expect(has(f.i - 1, 'rekha', '', 'transform'), `thin, line ${f.i - 1}`).toBeTruthy();
       expect(has(f.i - 1, 'rekha', '::before', 'opacity'), `ink, line ${f.i - 1}`).toBeTruthy();
-      // 2. 60 ms later the next line's bar grows (scaleY) and its tint fades in (opacity)
-      expect(has(f.i, 'ln', '::after', 'transform')?.delay, `bar, line ${f.i}`).toBe(60);
-      expect(has(f.i, 'ln', '::before', 'opacity')?.delay, `tint, line ${f.i}`).toBe(60);
+      // 2. 60 ms later the next line's rekha thickens
       expect(has(f.i, 'rekha', '', 'transform')?.delay, `track, line ${f.i}`).toBe(60);
       // 3. the fill itself never transitions: it follows the audio through --p
       expect(has(f.i, 'rekha', '::after', 'transform')).toBeFalsy();
     }
     expect(seen.map((f) => f.i)).toEqual([1, 2, 3]);
+    // the white sheet is under the line being spoken, and under no other
+    await expect(page.locator('.ln.on-page')).toHaveCount(1);
   });
 
-  test('after the handoff: a full bar and tint, a fill that tracks the audio, thin ink on heard lines', async ({ page }) => {
+  test('after the handoff: one white sheet, a fill that tracks the audio, thin ink on heard lines', async ({ page }) => {
     await openScene(page);
     await page.locator('.play').click();
     await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '1', { timeout: 15_000 });
     await page.waitForTimeout(400);
     const now = await layers(page, '.ln[data-active="true"]');
-    expect(now.tint).toBe('1');
-    expect(FULL).toContain(now.bar);
-    expect(now.barW).toBe('3px');
-    expect(parseFloat(now.barH)).toBeCloseTo(now.liH - now.rule, 0); // full height of the row inside its border, if it has one
-    expect(now.barColor).toBe(now.color);
+    expect(now.sheet).toBe('rgb(255, 255, 255)');
     expect(FULL).toContain(now.track);
     expect(Number(now.p)).toBeGreaterThan(0);
     expect(now.fill).toMatch(/^matrix\(0\.\d+, 0, 0, 1, 0, 0\)$/);
@@ -140,8 +134,7 @@ test.describe('the rekha passes the turn', () => {
     expect(heard.ink).toBe('1');
     expect(heard.fillOpacity).toBe('0');
     expect(heard.track).toBe('matrix(1, 0, 0, 0.3334, 0, 0)');
-    expect(heard.tint).toBe('0');
-    expect(heard.bar).toBe('matrix(1, 0, 0, 0, 0, 0)');
+    expect(heard.sheet).toBe('rgba(0, 0, 0, 0)');
     const unheard = await layers(page, '.ln[data-i="3"]');
     expect(unheard.ink).toBe('0');
     expect(unheard.fill).toBe('matrix(0, 0, 0, 1, 0, 0)');
@@ -161,14 +154,14 @@ test.describe('the rekha passes the turn', () => {
     expect(FULL).toContain(l.track);
     expect(l.ink).toBe('0');
     expect(l.fillOpacity).toBe('1');
-    expect(l.tint).toBe('1');
+    expect(l.sheet).toBe('rgb(255, 255, 255)');
   });
 });
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('during playback document.getAnimations() stays empty; the active line shows a static full rekha, bar and tint, and --p is never written', async ({ page }) => {
+  test('during playback document.getAnimations() stays empty; the active line shows a static full rekha on its sheet, and --p is never written', async ({ page }) => {
     await holdAudio(page);
     await openScene(page);
     const { cues, duration } = await cuesOf(page);
@@ -187,8 +180,7 @@ test.describe('reduced motion', () => {
     expect(l.p).toBe('');
     expect(FULL).toContain(l.fill);
     expect(FULL).toContain(l.track);
-    expect(FULL).toContain(l.bar);
-    expect(l.tint).toBe('1');
+    expect(l.sheet).toBe('rgb(255, 255, 255)');
     expect(await page.locator('.rekha[style*="--p"]').count()).toBe(0);
     // the player's timeline still shows the position
     expect(await page.locator('.timeline input').inputValue()).not.toBe('0');

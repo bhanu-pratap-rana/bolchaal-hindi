@@ -96,77 +96,77 @@ test.describe('dialogue rows', () => {
     await expect(page.locator('.cast .vn').first()).toContainText('AI voice');
   });
 
-  test('the active line gets a left bar in the speaker colour', async ({ page }) => {
+  test('the line being spoken lies on a white sheet with ink text, whatever the theme; no coloured side bar', async ({ page }) => {
     await openScene(page, 'd01s1');
     await page.locator('.play').click();
     const active = page.locator('.ln[data-active="true"]');
     await expect(active).toHaveAttribute('data-i', '0');
-    // Slice 4: the bar is a 3 px ::after layer (it grows by transform in the handoff), no longer an inset box-shadow
-    const bar = () => active.evaluate((el) => {
-      const b = getComputedStyle(el, '::after');
-      const probe = document.createElement('i'); probe.style.color = 'var(--c)'; el.append(probe);
-      const c = getComputedStyle(probe).color; probe.remove();
-      return { w: b.width, left: b.left, full: ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(b.transform), color: b.backgroundColor === c,
-        tall: Math.abs(parseFloat(b.height) - (el.getBoundingClientRect().height - parseFloat(getComputedStyle(el).borderTopWidth))) <= 1 };
-    });
-    await expect.poll(bar).toEqual({ w: '3px', left: '0px', full: true, color: true, tall: true });
+    await expect(page.locator('.ln.on-page')).toHaveCount(1);
+    const c = await active.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, ink: getComputedStyle(el.querySelector('.t-hi')!).color, left: s.borderLeftWidth, side: getComputedStyle(el, '::after').content }; });
+    expect(c).toEqual({ bg: 'rgb(255, 255, 255)', ink: 'rgb(10, 16, 51)', left: '0px', side: 'none' });
   });
 });
 
-// Pictures left the scene pages: one per day, beside the scenes, from 1280 px.
-test.describe('day picture', () => {
+// Photographs: one per day, shared by its scenes, with a credit; off with "Hide pictures" and with Save-Data.
+test.describe('photographs', () => {
   const openDay = async (page: Page, id: string) => { await page.goto(`./#/day/${id}`); await expect(page.locator('main h1')).toContainText('Day'); };
+  const drawn = (page: Page, sel: string) => expect.poll(() => page.locator(sel).evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 
-  test('scenes have no picture, phones never request one, the day page shows one from 1280 px', async ({ page }) => {
-    const art: string[] = [];
-    page.on('request', (r) => { if (r.url().includes('/art/') && !r.serviceWorker()) art.push(r.url()); });
-    await page.setViewportSize({ width: 375, height: 640 });
-    await openDay(page, 'd01');
-    await expect(page.locator('.day-art img')).toHaveCount(0);
-    await openScene(page, 'd01s1');
-    expect(art).toEqual([]);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.locator('.scene img')).toHaveCount(0);
-    expect(art).toEqual([]);
-    await openDay(page, 'd01');
-    await expect(page.locator('.day-art img')).toHaveCount(1);
+  test('every day and scene has its photograph; the day names what it shows, the scene keeps it decorative', async ({ page }) => {
+    const credits: any[] = await (await page.request.get('data/photos.json')).json();
+    for (const id of ['d01', 'd17']) {
+      await openDay(page, id);
+      await drawn(page, '.day-top .ph img');
+      await expect(page.locator('.day-top .ph img')).toHaveAttribute('alt', credits.find((c) => c.file === `${id}.webp`).subject);
+      await openScene(page, `${id}s1`);
+      await drawn(page, '.scene-photo img');
+      await expect(page.locator('.scene-photo img')).toHaveAttribute('alt', '');
+    }
   });
 
-  test('a mapped day shows a decorative, lazy, aria-hidden picture; an unmapped one shows none', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openDay(page, 'd01');
-    const img = page.locator('.day-art img');
-    await expect(img).toHaveAttribute('alt', '');
-    await expect(img).toHaveAttribute('loading', 'lazy');
-    await expect(page.locator('.day-art')).toHaveAttribute('aria-hidden', 'true');
-    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    await openDay(page, 'd17'); // not mapped yet in content/scene-settings.json
-    await expect(page.locator('main h1')).toContainText('Day 17');
-    await expect(page.locator('.day-art')).toHaveCount(0);
+  test('a phone takes the small file where the picture is small', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('./#/course');
+    const img = page.locator('.stop .ph img').first();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('d01-s.webp');
   });
 
-  test('"Hide pictures" in Settings removes it at once and is remembered', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test('the credit of a day\'s photo opens at that photo, with author, licence, source and changes', async ({ page }) => {
+    await openDay(page, 'd07');
+    await page.locator('main').getByRole('link', { name: 'Photo credit' }).click();
+    await expect(page).toHaveURL(/#\/credits\/d07$/);
+    const c = (await (await page.request.get('data/photos.json')).json()).find((x: any) => x.file === 'd07.webp');
+    const row = page.locator('main li').filter({ hasText: c.subject });
+    await expect(row).toBeInViewport();
+    await expect(row).toContainText(c.author);
+    await expect(row).toContainText(c.changes);
+    await expect(row.getByRole('link', { name: c.licence, exact: true })).toHaveAttribute('href', c.licence_url);
+    await expect(row.getByRole('link', { name: 'source' })).toHaveAttribute('href', c.source);
+  });
+
+  test('"Hide pictures" in Settings removes them at once and is remembered', async ({ page }) => {
     await openDay(page, 'd01');
-    await expect(page.locator('.day-art img')).toHaveCount(1);
+    await expect(page.locator('main .ph img')).not.toHaveCount(0);
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByLabel('Hide pictures').check();
-    await expect(page.locator('.day-art img')).toHaveCount(0);
+    await expect(page.locator('main .ph img')).toHaveCount(0);
     await expect(page.locator('body')).toHaveAttribute('data-pictures', 'off');
+    const asked: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/photos/')) asked.push(r.url()); });
     await page.reload();
     await expect(page.locator('.scene-card').first()).toBeVisible();
-    await expect(page.locator('.day-art img')).toHaveCount(0);
+    await expect(page.locator('main .ph img')).toHaveCount(0);
+    expect(asked).toEqual([]);
     await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByLabel('Hide pictures')).toBeChecked();
     await page.getByLabel('Hide pictures').uncheck();
-    await expect(page.locator('.day-art img')).toHaveCount(1);
+    await expect(page.locator('main .ph img')).not.toHaveCount(0);
   });
 
-  test('Save-Data hides the picture without a setting', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test('Save-Data loads no photograph, without a setting', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
     await openDay(page, 'd01');
     await expect(page.locator('.scene-card').first()).toBeVisible();
-    await expect(page.locator('.day-art img')).toHaveCount(0);
+    await expect(page.locator('main .ph img')).toHaveCount(0);
   });
 });

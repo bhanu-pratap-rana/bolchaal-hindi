@@ -13,13 +13,19 @@ const turnOf = (page: Page) => page.getByRole('group', { name: 'Your turn' });
 const player = (page: Page, name: string) => page.getByRole('region', { name: 'Player' }).getByRole('button', { name, exact: true });
 
 test.describe('hero line', () => {
-  test('plays on the home page, fills the headline bar, and can be paused', async ({ page }) => {
+  test('plays on the home page, lights Hindi and Roman together, and can be stopped', async ({ page }) => {
     await page.goto('./');
-    await page.getByRole('button', { name: 'Play this line' }).click();
-    const fill = () => page.locator('.hero').evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--p') || getComputedStyle(el.querySelector('.rekha')!).getPropertyValue('--p') || 0));
-    await expect.poll(fill, { timeout: 10_000 }).toBeGreaterThan(0.1);
-    await page.locator('.hero-play').click();
-    await expect(page.getByRole('button', { name: 'Play this line' })).toBeVisible();
+    const key = page.getByRole('button', { name: 'Play this line' });
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => key.evaluate((el) => Number(el.style.getPropertyValue('--prog') || 0)), { timeout: 10_000 }).toBeGreaterThan(0.1);
+    const lit = await page.locator('.hero').evaluate((el) => ({ hi: el.querySelectorAll('.hw.said').length, ro: el.querySelectorAll('.rw.said').length, now: el.querySelectorAll('.rw.now').length }));
+    expect(lit.hi).toBeGreaterThan(0);
+    expect(lit.ro).toBeGreaterThan(0);
+    expect(lit.now).toBe(1);
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.hero .said')).toHaveCount(0);
   });
 
   test('a line that cannot load says so', async ({ page, context }) => {
@@ -57,7 +63,7 @@ test.describe('Speak turns', () => {
     await expect(turnOf(page).getByRole('button')).toHaveCount(1);
     await page.clock.fastForward(15_500);
     await expect(turnOf(page).getByRole('button', { name: 'Play mine, then the model' })).toBeVisible();
-    await expect(turnOf(page).locator('.btn.primary')).toHaveCount(1);
+    await expect(turnOf(page).locator('.btn.hot')).toHaveCount(1);
   });
 
   test('skipping every line ends with an honest message, not praise', async ({ page }) => {
@@ -79,7 +85,7 @@ test.describe('Speak turns', () => {
     await player(page, 'Play').click();
     await turnOf(page).getByRole('button', { name: 'Record myself' }).click();
     await expect(turnOf(page)).toContainText(/microphone/i);
-    await expect(turnOf(page).locator('.btn.primary')).toHaveText(['Hear it']);
+    await expect(turnOf(page).locator('.btn.hot')).toHaveText(['Hear it']);
   });
 });
 
@@ -208,7 +214,7 @@ test.describe('finding the way', () => {
       await page.goto(`./${hash}`);
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page).toHaveTitle(/not found/i);
-      await expect(page.locator('main a[href="#/"]').first()).toBeVisible();
+      await expect(page.locator('main a[href="#/course"]').first()).toBeVisible();
     });
   }
 
@@ -221,10 +227,9 @@ test.describe('finding the way', () => {
     await expect(page.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '#/scene/d07s3');
   });
 
-  test('Back restores the scroll position and the open range of days', async ({ page }) => {
+  test('Back restores the scroll position on the course page', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 640 });
-    await page.goto('./');
-    await page.locator('.route details.grp summary').nth(2).click();
+    await page.goto('./#/course');
     const link = page.getByRole('link', { name: /Day 12\./ });
     await link.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const y = await page.evaluate(() => scrollY);
@@ -241,7 +246,7 @@ test.describe('finding the way', () => {
     test.use({ serviceWorkers: 'block' });
     test('a tap answers with a loading bar and one announcement', async ({ page }) => {
       await page.goto('./');
-      await expect(page.locator('.route .stop').first()).toBeAttached();
+      await expect(page.locator('.strip .ticket').first()).toBeAttached();
       let release = () => {};
       const gate = new Promise<void>((r) => { release = r; });
       await page.route('**/data/lessons/d02.json', async (r) => { await gate; await r.continue(); });

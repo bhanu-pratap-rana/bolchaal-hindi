@@ -12,10 +12,10 @@ const activeIndex = (page: Page) => page.locator('.ln[data-active="true"]').getA
 test.describe('course', () => {
   test('home shows all 20 days and the preview notice', async ({ page }) => {
     await page.goto('./');
-    await expect(page.locator('.route .stop')).toHaveCount(20);
-    // Slice 5 (plan 4.2): on home the full preview sentence sits under the Start button instead of the top banner
-    await expect(page.locator('.home .preview-note')).toBeVisible();
-    await expect(page.locator('.home .preview-note')).toContainText('AI-generated');
+    await expect(page.locator('.strip .ticket')).toHaveCount(20);
+    // on home the full preview sentence is part of the page instead of the top banner
+    await expect(page.locator('main .preview-note')).toBeVisible();
+    await expect(page.locator('main .preview-note')).toContainText('AI-generated');
   });
 
   test('loads nothing from third-party hosts', async ({ page }) => {
@@ -117,7 +117,7 @@ test.describe('regressions', () => {
     await page.goto('./#/scene/d09s1');
     await page.goto('./#/');
     await page.waitForTimeout(1600);
-    await expect(page.locator('.route .stop')).toHaveCount(20);
+    await expect(page.locator('.strip .ticket')).toHaveCount(20);
     await expect(page.locator('.player')).toHaveCount(0);
   });
 });
@@ -236,7 +236,7 @@ test.describe('practice', () => {
 
   test('first visit asks how to learn and starts day 1', async ({ page }) => {
     await page.goto('./');
-    const start = page.getByRole('region', { name: 'Before you start' });
+    const start = page.getByRole('region', { name: /Spoken Hindi for real/ });
     await start.getByRole('button', { name: 'A woman' }).click();
     await start.getByRole('link', { name: 'Start day 1' }).click();
     await expect(page.locator('.lines .ln').first()).toBeVisible();

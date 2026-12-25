@@ -42,8 +42,8 @@ test.describe('compact player layouts', () => {
     const [player, row1, row2, play] = [await box('.player'), await box('.player .timeline'), await box('.player .controls'), await box('.play')];
     expect(row1.height).toBe(44);
     expect(row2.height).toBe(56);
-    expect(play.width).toBe(56);
-    expect(play.height).toBe(56);
+    expect(play.width).toBe(54);
+    expect(play.height).toBe(54);
     expect(player.height).toBeLessThanOrEqual(110); // rows of 44 + 56, 8 px under Play, a 1 px rule
     expect(row1.y).toBeLessThan(row2.y);
     // the whole first row is the slider's hit area
@@ -176,9 +176,9 @@ test.describe('one next step at a time', () => {
     await page.locator('.play').click();
     const turn = page.getByRole('group', { name: 'Your turn' });
     await expect(turn).toBeVisible({ timeout: 15_000 });
-    await expect(turn.locator('.btn.primary')).toHaveText(['Record myself']);
+    await expect(turn.locator('.btn.hot')).toHaveText(['Record myself']);
     await turn.getByRole('button', { name: 'Hear it' }).click();
-    await expect(turn.locator('.btn.primary')).toHaveText(['Next line']);
+    await expect(turn.locator('.btn.hot')).toHaveText(['Next line']);
   });
 
   test('at the end of a scene there is one visible Next scene link; Check shows no "heard" card', async ({ page }) => {
