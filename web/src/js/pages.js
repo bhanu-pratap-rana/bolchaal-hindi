@@ -1,8 +1,7 @@
 // Day page, Words page, About page and photo credits. Imported on those routes only.
-// TEMPORARY LAYOUT: working and complete on the new foundation; the magazine pages are still to be built.
 import { lineText, loadLesson } from './data.js';
-import { dayProgress, progress, setWord, settings, words } from './state.js';
-import { aiVoice, h, markEl, roleColors, roleMarks, setTitle, speakerName, toast } from './util.js';
+import { dayProgress, onSettings, progress, setSetting, setWord, settings, words } from './state.js';
+import { $$, aiVoice, h, markEl, roleColors, roleMarks, setTitle, speakerName, toast } from './util.js';
 import { saveControl } from './offline.js';
 import { exportCSV, reviewCounts, reviewOn } from './review.js';
 import { currentRoute, onLeave } from './route.js';
@@ -11,7 +10,10 @@ import { svg } from './icons.js';
 import { hang } from './line.js';
 import { partOf } from './parts.js';
 import { creditLine, creditLink, loadCredits, photo } from './photo.js';
-import { crumbs, loadFailed, loading, notFound, scenes, voiceItems } from './views.js';
+import { rail } from './touch.js';
+import { playKey, voice } from './voice.js';
+import { dayStrip, startHref } from './cards.js';
+import { crumbs, loadFailed, loading, notFound, offlineNote, scenes, voiceItems } from './views.js';
 
 // ---------- day ----------
 export async function renderDay(main, course, dayId) {
@@ -28,44 +30,72 @@ export async function renderDay(main, course, dayId) {
   const vocab = lesson.vocab || [];
   const known = vocab.filter((w) => words[w.hi] === 'known').length;
   const nextDay = course.days[course.days.indexOf(day) + 1];
-  const sceneHref = (d) => `#/scene/${(d.scenes.find((s) => !progress[s.id]?.heard) || d.scenes[0]).id}`;
-  const say = h('div.day-hi', { 'aria-hidden': 'true', 'data-hi-only': '', 'data-sheet': '' });
+  const sceneHref = (d) => startHref(course, d) || `#/scene/${(d.scenes.find((s) => !progress[s.id]?.heard) || d.scenes[0]).id}`;
+  const say = h('div.day-hi', { 'aria-hidden': 'true', 'data-hi-only': '' });
+  const pick = (value, label) => h('button', { type: 'button', 'data-as': value, 'aria-pressed': String(settings.variant === value), onclick: () => setSetting('variant', value) }, label);
+  const list = lesson.scenes.length === 1 ? onlyScene(course, lesson) : sceneList(course, lesson);
+  const wordRail = vocab.length ? h('div.rail', {}, h('div.track', {}, vocab.slice(0, 10).map((w, i) => wordCard(w, i)))) : null;
+  const strip = dayStrip(course, { id: 'other-days', title: 'Other days', at: day, small: true });
   main.replaceChildren(
     h('header.day-top.on-stock.print', { class: `day-top on-stock print ${partOf(day.day).id}`, 'data-bleed': 'photo' },
       photo(day.id, { eager: true, sizes: '(min-width:900px) 58vw, 100vw', cls: 'vt', alt: true }),
-      say, h('p.sr-only', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
-      h('h1', {}, `Day ${day.day}. ${lesson.title_en}`),
-      done ? h('p.day-done', {}, `Day ${day.day} complete: you've heard every scene.`) : null,
-      h('div.acts', {},
-        done && nextDay ? [h('a.btn.hot', { href: sceneHref(nextDay) }, `Start day ${nextDay.day}`), h('a.btn', { href: `#/scene/${day.scenes[0].id}` }, 'Listen again')]
-          : h('a.btn.hot', { href: sceneHref(day) }, done ? 'Listen again' : pr.heard ? 'Next scene' : `Start day ${day.day}`)),
-      h('p.hint', {}, `${pr.heard} of ${scenes(pr.total)} heard. ${known} of ${vocab.length} words marked as known.`)),
-    crumbs([`Day ${day.day}`]),
-    h('div.day', {},
-      lesson.scenes.length === 1 ? onlyScene(course, lesson) : sceneList(lesson),
-      h('div.day-side', {},
-        vocab.length ? h('section', { 'aria-labelledby': 'day-words' },
-          h('h2#day-words', {}, 'Words for this day'),
-          h('ul.day-words', {}, vocab.slice(0, 8).map((w) => h('li', {}, hearWord(w), h('span.dw', {},
-            h('span.wh', { lang: 'hi', 'data-hi-only': '' }, w.hi), ' ', h('span.wr', { 'data-ro-only': '' }, w.roman), h('span.we', {}, w.en))))),
-          h('a.more', { href: `#/words/${dayId}` }, `All ${vocab.length} words`)) : null,
-        h('div.save', {}, saveControl(lesson, course.version)),
-        reviewOn() ? reviewPanel(lesson) : null, creditLink(day.id))));
-  const line = hang(say, { hi: lesson.title_hi }, { silent: true, bars: false, max: innerWidth >= 900 ? 150 : 84, rows: innerWidth >= 900 ? 2 : 3 });
+      h('b.big.day-n', { 'aria-hidden': 'true' }, day.day),
+      h('div.day-t', { 'data-sheet': '' }, say, h('p.sr-only', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
+        h('h1', {}, h('span', {}, `Day ${day.day}. `), lesson.title_en)),
+      h('div.day-go', {},
+        done ? h('p.day-done', {}, h('img', { src: 'img/badge-s.webp', width: 240, height: 240, alt: '' }), `Day ${day.day} complete: you've heard every scene.`) : null,
+        h('div.acts', {},
+          done && nextDay ? [h('a.btn.hot.large', { href: sceneHref(nextDay) }, `Start day ${nextDay.day}`), h('a.btn', { href: `#/scene/${day.scenes[0].id}` }, 'Listen again')]
+            : h('a.btn.hot.large', { href: done ? `#/scene/${day.scenes[0].id}` : sceneHref(day) }, done ? 'Listen again' : pr.heard ? 'Next scene' : `Start day ${day.day}`),
+          h('div.choose', {}, h('span#day-as', {}, 'I speak as'), h('div.seg', { role: 'group', 'aria-labelledby': 'day-as' }, pick('m', 'A man'), pick('f', 'A woman')))),
+        h('p.hint', {}, `${pr.heard} of ${scenes(pr.total)} heard. ${known} of ${vocab.length} words marked as known.`))),
+    h('div.day-bar', {}, crumbs([`Day ${day.day}`]), offlineNote()),
+    list,
+    ...(vocab.length ? [h('section.day-words', { 'data-bleed': '', class: partOf(day.day).id, 'aria-labelledby': 'day-words' },
+      h('header', {}, h('h2#day-words.big', {}, 'Words for this day'), h('p.ai', {}, 'Tap a word to hear it in an AI voice.'), h('a.btn', { href: `#/words/${dayId}` }, `All ${vocab.length} words`)), wordRail)] : []),
+    h('div.day-extra', {}, h('div.save', {}, h('h2', {}, 'Take this day with you'), saveControl(lesson, course.version)),
+      reviewOn() ? reviewPanel(lesson) : null, creditLink(day.id)),
+    ...(nextDay ? [photo(nextDay.id, { tag: 'a', sizes: '100vw', cls: `next-day shade ${partOf(nextDay.day).id}`, attrs: { href: `#/day/${nextDay.id}`, 'data-bleed': '' } })] : []),
+    strip.el);
+  if (nextDay) main.querySelector('.next-day').append(h('span', {}, h('b.big', {}, `Day ${nextDay.day}`), nextDay.title_en));
+  const line = hang(say, { hi: lesson.title_hi }, { silent: true, bars: false, max: innerWidth >= 900 ? 170 : 84, rows: innerWidth >= 900 ? 2 : 3, maxH: innerWidth >= 900 ? 340 : 1e4 });
   say.addEventListener('pointerdown', (e) => line.dip(line.near(e.clientX, e.clientY), 2));
-  line.strum(1);
-  onLeave(() => line.destroy());
+  setTimeout(() => line.strum(1), 380);
+  const wr = wordRail && rail(wordRail);
+  strip.start();
+  const off = onSettings((k) => {
+    if (k !== 'variant') return;
+    voice.stop();
+    for (const b of $$('[data-as]', main)) b.setAttribute('aria-pressed', String(b.dataset.as === settings.variant));
+    main.querySelector('.day-scenes').replaceWith(lesson.scenes.length === 1 ? onlyScene(course, lesson) : sceneList(course, lesson));
+  });
+  onLeave(() => { off(); voice.stop(); line.destroy(); wr?.destroy(); strip.stop(); });
 }
 
-function sceneList(lesson) {
-  return h('section.day-scenes', { 'aria-labelledby': 'scenes-title' }, h('h2#scenes-title', {}, 'Scenes'),
-    h('ol.scene-list', {}, lesson.scenes.map((s, i) => {
-      const p = progress[s.id];
-      return h('li', {}, h('a.scene-card', { href: `#/scene/${s.id}`, 'data-done': String(!!p?.heard) },
-        h('span.scene-n', { 'aria-hidden': 'true' }, p?.heard ? svg('check') : i + 1),
-        h('span.t-hi', { lang: 'hi', 'data-hi-only': '' }, s.title_hi),
-        h('span.t-en', {}, s.title_en),
-        h('span.t-meta', {}, `${s.lines.length} lines${p?.best != null ? `, best check ${p.best} of ${p.total}` : ''}`)));
+/** A word as a printed card in the strip: the whole card is the key */
+const wordCard = (w, i) => h('button.wd', { type: 'button', class: `w${i % 3} ${i % 3 === 1 ? 'on-page' : 'on-stock'}`, 'data-press': '', disabled: !w.audio, onclick: () => playWord(w.audio) },
+  h('span.big', { lang: 'hi', 'data-hi-only': '' }, w.hi), h('b', { 'data-ro-only': '' }, w.roman), h('span', {}, w.en));
+
+/** The line of a scene that says most in one breath: the learner's own, of medium length */
+function sample(lesson, s) {
+  const cost = (l) => (lesson.roles[l.role].learner ? 0 : 60) + Math.abs(l.hi.length - 24) + (/thank/i.test(l.en) ? 40 : 0);
+  return s.lines.reduce((m, l, i) => (cost(l) < cost(s.lines[m]) ? i : m), 0);
+}
+
+function sceneList(course, lesson) {
+  const v = settings.variant;
+  return h('section.day-scenes', { 'aria-labelledby': 'scenes-title' }, h('h2#scenes-title.sr-only', {}, 'Scenes'),
+    h('ol.scene-list', {}, lesson.scenes.map((s) => {
+      const p = progress[s.id], i = sample(lesson, s), t = lineText(s.lines[i], v), x = s.variants[v];
+      const label = aiVoice(course.voices[lesson.roles[s.lines[i].role].voice[v]]?.label);
+      return h('li', {}, playKey(`Play: ${t.en}`, (o) => voice.play({ src: x.audio, cues: x.cues, i, hi: t.hi }, o), 'sm'),
+        h('div', {},
+          h('a.scene-card', { href: `#/scene/${s.id}`, 'data-done': String(!!p?.heard) },
+            h('span.big.t-title', { lang: 'hi', 'data-hi-only': '' }, s.title_hi),
+            h('span.t-name', {}, s.title_en, p?.heard ? h('span.t-ok', {}, svg('check'), 'Heard') : null),
+            s.situation ? h('span.t-sit', {}, s.situation) : null,
+            h('span.t-meta', {}, `${s.lines.length} lines${p?.best != null ? `, best check ${p.best} of ${p.total}` : ''}`)),
+          h('p.t-line', {}, h('q', {}, settings.script === 'hindi' ? t.en : t.roman), ' ', h('span.ai', {}, label))));
     })));
 }
 
@@ -74,16 +104,18 @@ function onlyScene(course, lesson) {
   const s = lesson.scenes[0];
   const colors = roleColors(lesson), marks = roleMarks(lesson), v = settings.variant;
   const who = (r) => [markEl(marks[r], lesson.roles[r].learner), h('span.nm', {}, speakerName(lesson.roles[r]))];
+  const label = (r) => aiVoice(course.voices[lesson.roles[r].voice[v]]?.label);
   return h('section.day-scenes.only', { 'aria-label': s.title_en },
     s.situation ? h('p.situation', {}, s.situation) : null,
     h('ul.cast', { 'aria-label': 'Who speaks in this scene' }, [...new Set(s.lines.map((l) => l.role))].map((r) => h('li.who', { style: { '--c': colors[r] } },
-      who(r), h('span.vn', {}, aiVoice(course.voices[lesson.roles[r].voice[v]]?.label))))),
-    h('ol.opening', {}, s.lines.slice(0, 2).map((ln) => {
-      const t = lineText(ln, v);
-      return h('li', { style: { '--c': colors[ln.role] } }, h('p.op-who', {}, who(ln.role)),
-        h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, t.hi), h('p.t-ro', { 'data-ro-only': '' }, t.roman), h('p.t-en', {}, t.en));
+      who(r), h('span.vn', {}, label(r))))),
+    h('ol.opening', {}, s.lines.slice(0, 2).map((ln, i) => {
+      const t = lineText(ln, v), x = s.variants[v];
+      return h('li', { style: { '--c': colors[ln.role] } }, playKey(`Play: ${t.en}`, (o) => voice.play({ src: x.audio, cues: x.cues, i, hi: t.hi }, o), 'sm'),
+        h('div', {}, h('p.op-who', {}, who(ln.role), h('span.ai', {}, label(ln.role))),
+          h('p.big.op-hi', { lang: 'hi', 'data-hi-only': '' }, t.hi), h('p.t-ro', { 'data-ro-only': '' }, t.roman), h('p.t-en', {}, t.en)));
     })),
-    h('a.more', { href: `#/scene/${s.id}` }, `All ${s.lines.length} lines`));
+    h('a.go', { href: `#/scene/${s.id}` }, `All ${s.lines.length} lines`));
 }
 
 function reviewPanel(lesson) {
@@ -180,13 +212,20 @@ export async function renderWords(main, course, dayId) {
     oninput: (e) => { query = e.target.value; limit = PAGE; paint(); clearTimeout(timer); timer = setTimeout(keep, 200); }, onchange: keep });
   const sel = h('select', { 'aria-label': 'Show', onchange: (e) => { filter = e.target.value; limit = PAGE; paint(); } },
     h('option', { value: 'all' }, 'All words'), h('option', { value: 'learning' }, 'Still learning'), h('option', { value: 'known' }, 'Known'));
-  const daySel = h('select', { 'aria-label': 'Day', onchange: (e) => { dayId = e.target.value; clearTimeout(timer); location.hash = address(); } },
-    h('option', { value: '' }, 'Every day'), course.days.map((d) => h('option', { value: d.id, selected: d.id === dayId }, `Day ${d.day}`)));
-  main.replaceChildren(crumbs(['Words and phrases']),
-    h('header.page-head', {}, h('h1', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
-      h('p.hint', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.')),
-    h('div.words-tools', {}, search, daySel, sel), count, gone, none, phraseHead, phrases, wordHead, list, more);
-  onLeave(() => clearTimeout(timer));
+  // the days as a strip of numbers to throw; a search stays when you change the day
+  const dayLink = (d) => h('a', { href: `#/words${d ? `/${d.id}` : ''}`, 'aria-current': (d?.id || '') === (dayId || '') ? 'page' : null, class: d ? partOf(d.day).id : '',
+    onclick: (e) => { if (query.trim()) e.currentTarget.href = `#/words${d ? `/${d.id}` : ''}?q=${encodeURIComponent(query.trim())}`; } }, d ? [h('b.big', {}, h('span.sr-only', {}, 'Day '), d.day), ' ', d.title_en] : h('b.big', {}, 'Every day'));
+  const dayRail = h('div.rail', {}, h('div.track', {}, dayLink(null), course.days.map(dayLink)));
+  main.replaceChildren(
+    h('header.words-top.on-stock.print', { 'data-bleed': 'photo', class: `words-top on-stock print ${partOf(dayId || 'd01').id}` }, photo(dayId || 'd09', { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'vt' }),
+      h('div', {}, h('h1.big', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
+        h('p', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.'))),
+    h('div.words-tools', {}, search, sel),
+    h('nav.word-days', { 'data-bleed': '', 'aria-label': 'Words by day' }, dayRail),
+    count, gone, none, phraseHead, phrases, wordHead, list, more);
+  const strip = rail(dayRail);
+  strip.to(dayId ? course.days.findIndex((d) => d.id === dayId) : 0, { jump: true });
+  onLeave(() => { clearTimeout(timer); strip.destroy(); });
 
   // The page is usable at once; lessons join as they arrive, and a day that can't be fetched doesn't take the others with it
   const got = new Array(days.length);
@@ -207,11 +246,16 @@ export function renderAbout(main, course) {
   const part = (id, title, ...kids) => h('section', { 'aria-labelledby': id }, h(`h2#${id}`, {}, title), kids);
   const p = (...kids) => h('p', {}, kids);
   const sceneCount = course.days.reduce((n, d) => n + d.scenes.length, 0);
-  main.replaceChildren(crumbs(['About']), h('article.about', {},
-    h('header.page-head', {}, h('h1', {}, 'About this course'),
-      h('p.lede', {}, 'Spoken Hindi for travellers and international students. You hear short everyday conversations, follow them line by line, then practise your side.')),
+  main.replaceChildren(
+    h('header.about-top.on-stock.print', { 'data-bleed': 'photo', class: 'about-top on-stock print folk' }, photo('hero-2', { eager: true, sizes: '100vw', cls: 'vt', alt: true }),
+      h('div', {}, h('h1.big', {}, 'About this course'),
+        h('p.lede', {}, 'Spoken Hindi for travellers and international students. You hear short everyday conversations, follow them line by line, then practise your side.'))),
+    h('article.about', {},
     part('about-course', 'What is in it',
-      p(`${course.days.length} days, ${sceneCount} scenes. Each line is shown in Hindi, in Roman letters and in English. Hindi verbs change with the speaker, so the course has a version for a man and one for a woman.`)),
+      p(`${course.days.length} days, ${sceneCount} scenes. Each line is shown in Hindi, in Roman letters and in English. Hindi verbs change with the speaker, so the course has a version for a man and one for a woman.`),
+      h('dl.three', {}, [['Listen', 'Hear the conversation. Each word is marked as it is spoken. Hold a phrase to repeat it, pull it down to slow it, or use the keys beside it.'],
+        ['Speak', 'The voice stops before your lines, so you can say them and record yourself.'],
+        ['Check', 'A few quick listening questions.']].map(([a, b]) => h('div', {}, h('dt.big', {}, a), h('dd', {}, b))))),
     part('about-voices', 'The voices are AI-generated',
       p('Every voice in this course is AI-generated text-to-speech, not a recording of a person. Each role has its own voice, so you can tell speakers apart. A word may sound slightly off.'),
       h('ul', {}, voiceItems(course))),
@@ -238,10 +282,10 @@ export async function renderCredits(main, course, id) {
   let list;
   try { list = await loadCredits(); } catch { if (my === currentRoute()) loadFailed(main, () => renderCredits(main, course, id), 'The credits'); return; }
   if (my !== currentRoute()) return;
-  main.replaceChildren(crumbs(['Photo credits']), h('header.page-head', {}, h('h1', {}, 'Photo credits'),
+  main.replaceChildren(h('header.top.on-stock', { 'data-bleed': '', class: 'top on-stock move' }, h('h1.big', {}, 'Photo credits'),
     h('p.lede', {}, 'Every photograph shows a real place in India and is used under its licence.')),
-  h('ul.credits', {}, list.map((c) => { const pid = c.file.replace(/\.webp$/, ''); return h('li', { id: `credit-${pid}`, 'data-here': pid === id },
-    photo(pid, { sizes: '140px' }), h('p', {}, creditLine(c))); })));
+  h('ul.credits', {}, list.map((c, i) => { const pid = c.file.replace(/\.webp$/, ''); return h('li', { id: `credit-${pid}`, class: `c${i % 5}`, 'data-here': pid === id },
+    photo(pid, { sizes: '(min-width:900px) 420px, 92vw' }), h('p', {}, creditLine(c))); })));
   if (id) requestAnimationFrame(() => document.getElementById(`credit-${id}`)?.scrollIntoView({ block: 'center' }));
 }
 

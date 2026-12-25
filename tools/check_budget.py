@@ -16,7 +16,8 @@ What is counted:
 - first_load: home_text_gzip + fonts_raw.
 - sw_install_extra: the service-worker shell minus what home already loaded. Fonts are not counted again because the
   worker precaches them with the default cache mode (seen as one request per font in Chromium; not checked elsewhere).
-- first_run_prefetch: day 1's lesson JSON (gzip) and the man variant's first scene audio, which home idle-prefetches.
+- first_run_prefetch: day 1's lesson JSON (gzip) and the man variant's audio that "Start day 1" plays first (course.open, the
+  passport desk; without one the first scene), which home idle-prefetches.
 - lesson_json_max / scene_audio_max: the largest single lesson file (raw) and scene MP3.
 """
 from __future__ import annotations
@@ -75,13 +76,13 @@ def measure(dist: Path = DIST) -> dict[str, int]:
     home = [p.resolve() for p in home if p.exists()]
     home_text = sum(wire(p) for p in home)
     fonts_raw = sum(p.stat().st_size for p in fonts if p.exists())
-    first = (course.get("hero") or {}).get("day") or (course["days"][0]["id"] if course["days"] else "")
+    first = ((course.get("covers") or [None])[0] or course.get("hero") or {}).get("day") or (course["days"][0]["id"] if course["days"] else "")
     images = [p for p in (dist / "img" / "badge.webp", dist / "photos" / f"{first}.webp") if p.exists()]
     loaded = set(home) | set(fonts) | {p.resolve() for p in images}
     extra = [dist / f for f in shell_files(dist)]
     sw_extra = sum(wire(p) for p in extra if p.exists() and p.resolve() not in loaded)
     prefetch = 0
-    hero = course.get("hero")
+    hero = course.get("open") or course.get("hero")
     if hero:
         prefetch = gz((dist / "data" / "lessons" / f"{hero['day']}.json").read_bytes())
         audio = dist / "media" / hero["audio"]["m"]

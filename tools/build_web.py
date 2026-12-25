@@ -11,7 +11,8 @@ included lessons use, and stamps the service worker with a build version. Scenes
 `backdrop` name in their lesson data (drawings in web/src/art; the current design shows photographs instead).
 Photos: content/photos.json is written to data/photos.json (credits page) and, reduced to what a picture needs, into
 course.json (`photos`); each lesson lists its own files for the offline pack. They are not in the service worker shell. course.json also carries a small `hero` entry for the home page (docs/redesign-plan.md 4.1):
-the first line of the first scene of the first built day, read from the lesson here, never copied by hand.
+the first line of the first scene of the first built day, read from the lesson here, never copied by hand. The other lines
+that talk outside a scene come from tools/home_lines.py: `covers` and `open` in course.json, and data/home.json.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from home_lines import home_lines, opening  # noqa: E402
 from tts.text import scene_fingerprint  # noqa: E402
 SRC, MEDIA = ROOT / "web/src", ROOT / "media"
 LEVELS = {"published": {"published"}, "review": {"published", "review"}, "all": {"published", "review", "draft"}}
@@ -181,6 +183,11 @@ def main() -> int:
         if hero_size >= HERO_MAX_BYTES:
             print(f"WARNING: the home hero entry is {hero_size} bytes (budget {HERO_MAX_BYTES})", file=sys.stderr)
         course["hero"] = hero
+        # other lines that talk outside a scene: the covers of home come with the course, the rest is fetched by home and course
+        course["covers"], more = home_lines(json.loads((ROOT / "content/home-lines.json").read_text(encoding="utf-8")), keep, manifest)
+        if desk := opening(first, manifest["lessons"][first["id"]]["scenes"]):
+            course["open"] = desk
+        (out / "data/home.json").write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")))
     (out / "data/course.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
 
     (out / "data/photos.json").write_text(json.dumps(credits, ensure_ascii=False, separators=(",", ":")))

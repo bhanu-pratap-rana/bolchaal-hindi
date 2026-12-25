@@ -1,6 +1,6 @@
 // Boot, hash router, header, footer and settings sheet.
 import { loadCourse, loadLesson } from './data.js';
-import { applySettings, settings, setSetting } from './state.js';
+import { applySettings, onSettings, settings, setSetting } from './state.js';
 import { loadFailed, previewNotice, notFound, voiceItems } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
@@ -22,12 +22,13 @@ let syncPreview = () => {};
 const pages = () => import('./pages.js'), courses = () => import('./course.js');
 const ROUTES = {
   '': { load: () => import('./home.js'), draw: (m) => m.renderHome(main, course), nav: 'home' },
+  start: { load: () => import('./start.js'), draw: (m) => m.renderStart(main, course), ink: true, nav: 'course' }, // the first visit of day 1
   course: { load: courses, draw: (m) => m.renderCourse(main, course), bar: 'stock' },
   passport: { load: courses, draw: (m) => m.renderPassport(main, course), bar: 'stock' },
   day: { load: pages, draw: (m, id) => m.renderDay(main, course, id), id: true, part: true, nav: 'course' },
   words: { load: pages, draw: (m, id) => m.renderWords(main, course, id), part: true },
   about: { load: pages, draw: (m) => m.renderAbout(main, course) },
-  credits: { load: pages, draw: (m, id) => m.renderCredits(main, course, id) },
+  credits: { load: pages, draw: (m, id) => m.renderCredits(main, course, id), bar: 'stock' },
   scene: { load: () => Promise.all([import('./scene.js'), loadStyle('scene')]).then(([m]) => m), draw: (m, id) => m.renderScene(main, course, id), id: true, part: true, bar: 'small', ink: true, nav: 'course' },
 };
 let sceneMod = null;
@@ -92,7 +93,7 @@ async function route() {
   $(`[data-nav="${r?.nav ?? kind}"]`)?.setAttribute('aria-current', 'page');
   // Fetch first, outside the view transition, so the animation only wraps a quick DOM swap
   // and a slow network can't hold up the next navigation.
-  const lessonId = kind === 'day' || kind === 'scene' ? id?.replace(/s\d+$/, '') : null;
+  const lessonId = kind === 'day' || kind === 'scene' ? id?.replace(/s\d+$/, '') : kind === 'start' ? course.open?.day : null;
   let mod = null;
   if (r) {
     if (kind === 'scene') leaveScene();
@@ -165,6 +166,24 @@ function initSettings() {
     $('#voice-list').replaceChildren(...voiceItems(course));
     $('#storage-info').textContent = await storageSummary() || 'Nothing saved yet. Open a day and choose "Save for offline".';
     dlg.showModal();
+    tryLine();
+  };
+  // A real line on top of the sheet shows and says what the choices below do. It is fetched when the sheet opens.
+  const tryLine = async () => {
+    const box = $('#settings-try'), x = course?.covers?.[0] || course?.hero;
+    if (!x || location.hash.startsWith('#/scene/')) return; // on a scene the lesson behind the sheet shows it, and may be playing
+    try {
+      const [{ talker, voiceOf }, { voice }] = await Promise.all([import('./cards.js'), import('./voice.js')]);
+      if (!dlg.open) return;
+      voice.stop();
+      const say = h('div.say'), ai = h('span.ai', {}, voiceOf(x)), keys = h('div.keys');
+      box.replaceChildren(say, keys);
+      box.hidden = false;
+      const t = talker(say, x, { max: 56, rows: 2 }, { cls: 'sm' });
+      keys.append(...t.keys, ai);
+      const off = onSettings((k) => { if (k === 'variant') { voice.stop(); t.set(); ai.textContent = voiceOf(x); } });
+      dlg.addEventListener('close', () => { off(); voice.stop(); t.line.destroy(); box.hidden = true; box.replaceChildren(); }, { once: true });
+    } catch { box.hidden = true; } // offline and not cached: the settings work without it
   };
   $('#open-settings').addEventListener('click', open);
   for (const d of $$('dialog.sheet')) dressSheet(d);
