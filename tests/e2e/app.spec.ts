@@ -20,7 +20,7 @@ test.describe('course', () => {
 
   test('loads nothing from third-party hosts', async ({ page }) => {
     const foreign: string[] = [];
-    page.on('request', (r) => { if (!r.url().startsWith('http://localhost:8788/bolchaal-hindi/')) foreign.push(r.url()); });
+    page.on('request', (r) => { if (!r.url().startsWith(`http://localhost:${process.env.E2E_PORT || '8788'}/bolchaal-hindi/`)) foreign.push(r.url()); });
     await openScene(page);
     expect(foreign).toEqual([]);
   });
