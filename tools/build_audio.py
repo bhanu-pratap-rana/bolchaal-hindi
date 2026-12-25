@@ -22,6 +22,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,7 +39,15 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,
 
 
 def ff(args: list[str], data: bytes | None = None) -> bytes:
-    return subprocess.run(["ffmpeg", "-v", "error", "-y", *args], input=data, capture_output=True, check=True).stdout
+    """Run ffmpeg. A run killed by a signal (seen once on a busy Mac) is tried again; a real error is not."""
+    for attempt in range(3):
+        run = subprocess.run(["ffmpeg", "-v", "error", "-y", *args], input=data, capture_output=True)
+        if run.returncode == 0:
+            return run.stdout
+        if run.returncode > 0 or attempt == 2:
+            raise RuntimeError(f"ffmpeg failed ({run.returncode}): {run.stderr.decode(errors='replace')[-400:]}")
+        time.sleep(2 * (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def post_filter(spec: dict) -> str:
@@ -83,8 +92,10 @@ def main() -> int:
             if spec["provider"] not in providers:
                 providers[spec["provider"]] = get_provider(spec["provider"])
             wav = providers[spec["provider"]].synthesize(spoken, spec)
-            mp3.write_bytes(ff(["-f", "wav", "-i", "-", "-af", post_filter(spec), "-ac", "1", "-ar", str(SR),
+            part = mp3.with_suffix(".part")  # renamed when complete, so a stopped build leaves no half clip
+            part.write_bytes(ff(["-f", "wav", "-i", "-", "-af", post_filter(spec), "-ac", "1", "-ar", str(SR),
                                 "-b:a", "48k", "-f", "mp3", "-"], wav))
+            part.replace(mp3)
             stats["synthesised"] += 1
             if stats["synthesised"] % 25 == 0:
                 print(f"  {stats['synthesised']} clips synthesised, {stats['cached']} reused", flush=True)
