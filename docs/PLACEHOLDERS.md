@@ -1,5 +1,7 @@
 # Placeholders
 
+The newest list is "City redesign" at the end. Tables of earlier slices describe the design before it; where they differ, the last section is right.
+
 UI text that is not final. Rule (redesign work): UI strings come from existing strings, or are added here as `[placeholder]` with the file and a reason, so the owner and the Hindi reviewers can replace them. Hindi, Roman and English lesson wording is never a placeholder and is never edited by the redesign.
 
 | Placeholder | Where | Why | Owner action |
@@ -99,3 +101,24 @@ New English interface strings. All are `[placeholder]` until the owner confirms 
 Left out on purpose, for the owner to supply: the institution's name, a contact address, the names of the teacher or reviewers, and a credit for the source text. The README names Kendriya Hindi Sansthan as the source of the course text, but its written permission is still open, so the page does not name it: a name there could read as an endorsement.
 
 Removed strings: the player detail "Play again, or try Speak or Check" (the end card says it), "Nothing matches." (replaced as above).
+
+## City redesign
+
+New English interface strings, all `[placeholder]` until the owner confirms them. No lesson wording was changed.
+
+| String | Where |
+| --- | --- |
+| "On the move", "Eat, sleep, shop", "When you need help", "With people" | the four parts of the course (`js/parts.js`); they replace "Days 1–5" and so on |
+| "Spoken Hindi for real life in India. 20 days of conversations, free." | home |
+| "Go on with day N", "See the whole course", "From the airport to a festival at a friend's home.", "Hold any phrase and it repeats. Pull it down and it slows." | home |
+| "The officer wants your passport. Throw it over the desk.", "Hand it over", "The officer has your passport.", "The officer is waiting for your answer.", "Go on with the conversation", "Skip this" | passport desk (`js/start.js`); the speaker's name comes from the lesson |
+| "The officer wants your passport. Throw it over, or press the button." | day 1, scene 2, when the desk was skipped |
+| "पासपोर्ट", "Passport" | on the drawn passport: a label in Hindi for the reviewers to check |
+| "N of 20 places stamped", "Not visited yet", "Hear every scene of a day and its place is stamped with the date." | passport page |
+| "Hold to repeat. Pull down to slow.", "Repeat", "Slow", "All lines", "Repeat this line", "Slow down" | scene and covers |
+| "Show the words", "Record again", "Play mine, then the model", "Slide your bars along the voice's. They show rhythm only." | Speak |
+| "Build the line you hear", "Tap or throw the words up, in order.", "Show the next word", "Right, first time", "You built the line", "With a little help. Next time without.", "Not quite" | Check |
+| "Scene done", "End of the scene", "Next day", "Hear it all to get stamp N.", "This scene has its stamp.", "A line to keep", "Passport page", "Now say your side of it.", "Again" | end of a scene |
+| "Every photograph shows a real place in India and is used under its licence." and the photo paragraph on About | photo credits, About |
+
+Decision for the owner: in Check, a line finished with "Show the next word" does not count as right.

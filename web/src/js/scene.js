@@ -637,7 +637,7 @@ class SceneView {
       h('div.end-top', {}, h('h2#end-title', { tabindex: '-1' }, dayDone ? `Day ${this.lesson.day} complete` : done ? 'Scene done' : 'End of the scene'),
         h('button.link-btn', { type: 'button', onclick: () => { this.interrupt(); this.player.seek(0); this.syncDeck(); this.togglePlay(); } }, 'Again'),
         next ? h('a.go.onward', { href: `#/scene/${next.id}` }, 'Next scene')
-          : h('a.go.onward', { href: `#/day/${nextDay || this.lesson.id}` }, nextDay ? 'Start the next day' : 'Back to the day')),
+          : h('a.go.onward', { href: `#/day/${nextDay || this.lesson.id}` }, nextDay ? 'Next day' : 'Back to the day')),
       h('p', {}, speaking && !saidAll ? 'You reached the end. Try the lines you skipped.'
         : speaking ? 'You said every one of your lines.'
           : dayDone ? 'You\'ve heard every scene of this day.'

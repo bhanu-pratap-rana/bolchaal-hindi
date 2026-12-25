@@ -18,7 +18,6 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 | ffmpeg | Build-time audio encoding | LGPL/GPL (build tool) | Build tool only | No | ffmpeg.org |
 | python-docx | Build-time DOCX extraction | MIT | Yes | No | pypi.org/project/python-docx |
 | Playwright | Tests | Apache-2.0 | Yes | No | playwright.dev |
-| Project-original SVG backdrops (web/src/art/) | Decorative scene backdrops | Project work; licence to be set by owner | To be set by owner | Yes | Written by Claude as SVG markup from `docs/ART_STYLE_GUIDE.md`; reviewed by the owner |
 | Course text (बोलचाल की हिंदी: संवादात्मक पाठ) | Lesson content | Kendriya Hindi Sansthan course material | **Get written permission before a public launch** | Yes | Course DOCX (not committed) |
 
 The course audio is built with the `launch-parler` profile (`content/voices.json`; Indic Parler-TTS via `tools/tts/parler_tts.py`). The Piper and Kokoro rows apply only if the `demo-piper` or `natural-kokoro` profile is rebuilt. Before a public or commercial launch, confirm permission to publish the course text.

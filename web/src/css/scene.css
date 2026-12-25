@@ -237,6 +237,7 @@ body[data-script="roman"] .tile-w i{font-size:1.5rem;line-height:1.5}
 .card-shot{position:relative;flex:1 1 40%;min-height:72px}
 .card-photo{position:absolute;inset:0}
 .badge-stamp{position:absolute;right:-4px;top:-2px;width:clamp(96px,34%,190px);height:auto;aspect-ratio:1;transform:rotate(-12deg)}
+@media (max-width:699px){.badge-stamp{width:88px;top:-8px}}
 .photo-card .say{flex:none;margin-top:14px;padding:0 8px}
 .photo-card .pass-foot{padding:8px 4px 10px 8px}
 .card-play{display:flex;align-items:center;gap:12px}
