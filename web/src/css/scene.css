@@ -42,7 +42,7 @@ body[data-route="scene"] .preview-chip{right:14px}
 .pile{min-height:0}
 .pile>.page{min-width:0;height:100%;color:var(--text);box-shadow:var(--raised);border-radius:2px}
 .page-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 20px 14px;overflow:hidden;transform-origin:50% 100%}
-.footed>.page-in{bottom:43px;padding-bottom:0}
+.footed>.page-in{bottom:45px;padding-bottom:0}
 .footed .hang-en{padding-right:0!important}
 .more{position:absolute;left:20px;bottom:4px;gap:.4em;text-decoration:none;white-space:pre;font-weight:500;color:var(--text)}
 .more b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}

@@ -483,14 +483,22 @@ test.describe('an update while a tab is open', () => {
       srv.root = dir;
       await visit(page, srv);
       srv.root = 'dist';
+      // After the live version the new worker stayed "activating" for up to a second before its activate handler ran, and Chromium
+      // already sent it the page's requests. Here that second is made certain.
+      srv.fault = (path) => (path === 'sw.js' ? { body: (b) => {
+        const t = b.toString(), late = t.replace(/(addEventListener\('activate', \(e\) => \{\s*e\.waitUntil\(\(async \(\) => \{)/, '$1 await new Promise((ok) => setTimeout(ok, 1500));');
+        if (late === t) throw new Error('the activate handler was not found');
+        return Buffer.from(late);
+      } } : undefined);
       const version = JSON.parse(readFileSync('dist/data/course.json', 'utf8')).version;
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r!.update()).then(() => {}));
       await expect.poll(() => page.evaluate((v) => caches.has(`bch-shell-${v}`), version)).toBe(true);
-      await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !r!.installing && !r!.waiting));
-      // At once: the worker is still activating (up to a second), and the live version broke exactly then
+      const state = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => (r!.installing || r!.waiting || r!.active)!.state));
+      await expect.poll(state, { intervals: [30] }).toBe('activating');
       await openScene(page, '#/scene/d03s1');
       expect(await page.evaluate(() => (window as any).__build)).toBe('old1');
       await expect(page.getByRole('heading', { name: /didn't load/ })).toHaveCount(0);
+      await expect.poll(state).toBe('activated');
       await page.reload();
       await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
       expect(await page.evaluate(() => (window as any).__build)).toBeUndefined();
