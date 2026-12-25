@@ -1,7 +1,7 @@
 // Settings and progress, kept in this browser only.
 import { store } from './util.js';
 
-const DEFAULTS = { variant: 'm', script: 'both', english: true, listenFirst: false, theme: 'system', speed: 1 };
+const DEFAULTS = { variant: 'm', script: 'both', english: true, listenFirst: false, theme: 'system', speed: 1, hidePictures: false };
 
 export const settings = { ...DEFAULTS, ...store.get('settings', {}) };
 const listeners = new Set();
@@ -20,6 +20,12 @@ export function applySettings() {
   if (settings.theme === 'system') root.removeAttribute('data-theme'); else root.dataset.theme = settings.theme;
   document.body.dataset.script = settings.script;
   document.body.dataset.english = String(settings.english);
+  document.body.dataset.pictures = picturesHidden() ? 'off' : 'on';
+}
+
+/** Decorative scene pictures are off when the learner hid them or the browser asks to save data */
+export function picturesHidden() {
+  return settings.hidePictures || !!navigator.connection?.saveData;
 }
 
 // progress: { [sceneId]: { heard: true, spoke: true, best: 4, total: 5 } }

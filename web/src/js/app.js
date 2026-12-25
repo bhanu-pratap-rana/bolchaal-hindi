@@ -1,16 +1,22 @@
 // Boot, hash router and settings sheet.
 import { loadCourse, loadLesson } from './data.js';
 import { applySettings, settings, setSetting } from './state.js';
-import { renderDay, renderHome, renderWords, notFound } from './views.js';
-import { leaveScene, renderScene } from './scene.js';
+import { loadFailed, previewNotice, renderDay, renderHome, renderWords, notFound } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
 import { $, $$, h, store, toast, transition } from './util.js';
-import { currentRoute, nextRoute } from './route.js';
+import { currentRoute, nextRoute, takeLanding } from './route.js';
 
 const main = document.getElementById('main');
 let course;
+let syncPreview = () => {};
+
+// The scene page (scene.js with the player, Speak, Check, recording and report) is imported only on a scene route
+// (plan step 12), so home parses about half the script. The service worker precaches it for later visits.
+let sceneMod = null;
+const loadSceneModule = () => import('./scene.js').then((m) => (sceneMod = m));
+const leaveScene = () => sceneMod?.leaveScene();
 
 async function route() {
   const hash = location.hash;
@@ -24,27 +30,46 @@ async function route() {
   // Fetch the lesson first, outside the view transition, so the animation only wraps a quick DOM swap
   // and a slow network can't hold up the next navigation.
   const lessonId = parts[0] === 'day' ? parts[1] : parts[0] === 'scene' ? parts[1]?.replace(/s\d+$/, '') : null;
+  let sceneView = null;
   if (lessonId) {
     if (parts[0] === 'scene') leaveScene();
     main.setAttribute('aria-busy', 'true');
-    await loadLesson(lessonId).catch(() => {});
+    [, sceneView] = await Promise.all([loadLesson(lessonId).catch(() => {}),
+      parts[0] === 'scene' ? loadSceneModule().catch(() => null) : null]);
     main.removeAttribute('aria-busy');
     if (my !== currentRoute()) return;
   }
   const render = async () => {
     if (parts[0] !== 'scene') leaveScene();
+    syncPreview(!parts.length);
     if (!parts.length) { nav('home'); renderHome(main, course); document.title = 'Bolchaal Hindi: spoken Hindi for travellers'; }
     else if (parts[0] === 'day' && parts[1]) { nav('home'); await renderDay(main, course, parts[1]); document.title = `Day ${parseInt(parts[1].slice(1), 10) || ''}: Bolchaal Hindi`; }
-    else if (parts[0] === 'scene' && parts[1]) { nav('home'); await renderScene(main, course, parts[1]); document.title = `${$('#scene-title')?.textContent || 'Scene'}: Bolchaal Hindi`; }
+    // a browser remembers a failed module import for the life of the page, so only a reload can fetch it again
+    else if (parts[0] === 'scene' && parts[1] && !sceneView) { nav('home'); loadFailed(main, () => location.reload()); }
+    else if (parts[0] === 'scene' && parts[1]) { nav('home'); await sceneView.renderScene(main, course, parts[1]); document.title = `${$('#scene-title')?.textContent || 'Scene'}: Bolchaal Hindi`; }
     else if (parts[0] === 'words') { nav('words'); await renderWords(main, course, parts[1]); document.title = 'Words: Bolchaal Hindi'; }
     else notFound(main);
   };
+  const land = takeLanding();
   await transition(render);
   if (my !== currentRoute()) return;
   window.scrollTo(0, 0);
   const t = main.querySelector('h1') || main;
   if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+  // "Start day 1" lands play-ready: Play takes focus as soon as the audio can play (prefetched on home, so usually at once)
+  const play = land === 'play' && parts[0] === 'scene' ? main.querySelector('.play') : null;
+  if (play && !play.disabled) { play.focus({ preventScroll: true }); return; }
   t.focus({ preventScroll: true });
+  if (play) whenEnabled(play).then(() => { if (my === currentRoute() && document.activeElement === t) play.focus({ preventScroll: true }); });
+}
+
+function whenEnabled(btn, wait = 8000) {
+  return new Promise((done) => {
+    const mo = new MutationObserver(() => { if (!btn.disabled) finish(); });
+    const timer = setTimeout(finish, wait);
+    function finish() { mo.disconnect(); clearTimeout(timer); done(); }
+    mo.observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+  });
 }
 
 function initSettings() {
@@ -57,6 +82,7 @@ function initSettings() {
     }
     form.english.checked = settings.english;
     form.listenFirst.checked = settings.listenFirst;
+    form.hidePictures.checked = settings.hidePictures;
   };
   form.addEventListener('change', (e) => {
     const t = e.target;
@@ -75,15 +101,18 @@ function initSettings() {
 function banners() {
   if (course.preview) {
     const b = $('#preview-banner');
+    let opened = false; // opened with the Preview control during this visit
+    const show = (on) => { b.hidden = !on; chip.setAttribute('aria-expanded', String(on)); };
     const chip = h('button.preview-chip', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'preview-banner', onclick: () => {
-      b.hidden = !b.hidden; chip.setAttribute('aria-expanded', String(!b.hidden)); store.set('previewSeen', b.hidden);
+      opened = b.hidden; show(opened); store.set('previewSeen', !opened);
     } }, 'Preview');
     $('#top .bar-nav').before(chip);
     b.replaceChildren(
-      h('p', {}, h('b', {}, 'Preview. '), 'Lessons drafted with AI help, still being checked by a Hindi teacher. Voices are AI-generated.'),
-      h('button.link-btn', { type: 'button', onclick: () => { b.hidden = true; chip.setAttribute('aria-expanded', 'false'); store.set('previewSeen', true); } }, 'Got it'));
-    b.hidden = !!store.get('previewSeen', false);
-    chip.setAttribute('aria-expanded', String(!b.hidden));
+      h('p', {}, previewNotice()),
+      h('button.link-btn', { type: 'button', onclick: () => { opened = false; show(false); store.set('previewSeen', true); } }, 'Got it'));
+    // Home carries the full notice under the Start button (plan 4.2), so there the top banner opens only on request;
+    // on every other route it shows until "Got it", as before.
+    syncPreview = (home) => show(opened || (!home && !store.get('previewSeen', false)));
   }
   if (reviewOn()) {
     const b = $('#review-banner');
@@ -100,7 +129,7 @@ function banners() {
     b.replaceChildren(
       h('p', {}, h('b', {}, 'Reviewer mode. '), 'Mark each line OK or Fix. Lines that are the same for both learners are marked once.'),
       h('div.review-tools', {}, name,
-        h('div.seg.mini', { role: 'group', 'aria-label': 'Learner version to review' }, vbtn('m', 'Man learner'), vbtn('f', 'Woman learner')),
+        h('div.seg', { role: 'group', 'aria-label': 'Learner version to review' }, vbtn('m', 'Man learner'), vbtn('f', 'Woman learner')),
         exportAll,
         h('button.link-btn', { type: 'button', onclick: () => { setReview(false); location.href = location.pathname + location.hash; } }, 'Turn off')));
     b.hidden = false;

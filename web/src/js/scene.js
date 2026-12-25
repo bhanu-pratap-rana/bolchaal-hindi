@@ -4,26 +4,16 @@ import { ScenePlayer, mediaSession } from './player.js';
 import { buildQuestions } from './check.js';
 import { Recorder, micErrorMessage, recordSupported } from './record.js';
 import { mark, marks, reviewOn, reviewer, setReviewer } from './review.js';
-import { markScene, onSettings, progress, setLastPlace, setSetting, settings, words } from './state.js';
-import { announce, fmtTime, h, initial, roleColors, toast } from './util.js';
+import { markScene, onSettings, picturesHidden, progress, setLastPlace, setSetting, settings, words } from './state.js';
+import { aiVoice, announce, h, roleColors, roleMarks, speakerName, toast } from './util.js';
 import { loadFailed, loading, notFound, playWord } from './views.js';
 import { openGloss } from './gloss.js';
 import { currentRoute } from './route.js';
 import { openReport } from './report.js';
+import { PlayerBar, svg } from './scene-player-ui.js';
+import { castStrip, lineRow, linkWords, setHidden } from './scene-lines.js';
 
 const SPEEDS = [0.6, 0.8, 1, 1.2];
-const ICON = {
-  play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
-  prev: '<path d="M6 6v12M18 6l-9 6 9 6z"/>', next: '<path d="M18 6v12M6 6l9 6-9 6z"/>',
-  replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-};
-const svg = (name, fill = false) => {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-  if (fill) s.style.cssText = 'fill:currentColor;stroke:none';
-  s.innerHTML = ICON[name];
-  return s;
-};
 
 let active = null; // the scene currently on screen, so the router can tear it down
 
@@ -57,6 +47,7 @@ class SceneView {
     this.startLine = params.has('line') ? Number(params.get('line')) : null;
     this.seen = new Set(); // lines that became active while audio was playing
     this.colors = roleColors(lesson);
+    this.marks = roleMarks(lesson);
     this.learner = Object.keys(lesson.roles).find((r) => lesson.roles[r].learner);
     this.heard = new Set();
     this.review = reviewOn();
@@ -64,6 +55,19 @@ class SceneView {
     this.player.setRate(settings.speed);
     this.recorder = recordSupported ? new Recorder() : null;
     this.vocab = [...(lesson.vocab || [])].sort((a, b) => b.hi.length - a.hi.length);
+    // Reduced motion (plan 7) is read live: flipping it mid-scene takes the static path at once (a full rekha, no --p writes)
+    this.motionMq = matchMedia('(prefers-reduced-motion: reduce)');
+    this.still = this.motionMq.matches;
+    this.onMotion = () => {
+      this.still = this.motionMq.matches;
+      if (this.still) for (const r of this.body.querySelectorAll('.rekha')) r.style.removeProperty('--p');
+      else this.player.tick(); // repaint the fill at the current position
+    };
+    this.motionMq.addEventListener('change', this.onMotion);
+    // Below 768 px the first screen belongs to the dialogue: no backdrop, and the cast strip sits with the voice note
+    this.wideMq = matchMedia('(min-width: 768px)');
+    this.onWide = () => { this.placeCast(); this.paintBackdrop(); };
+    this.wideMq.addEventListener('change', this.onWide);
     setLastPlace({ day: lesson.id, scene: this.scene.id });
     this.build();
     this.bind();
@@ -71,35 +75,35 @@ class SceneView {
     this.offSettings = onSettings((k) => {
       if (k === 'variant') this.loadAudio(true);
       if (['variant', 'listenFirst'].includes(k)) this.renderBody();
+      if (k === 'script') this.paintScript();
       if (k === 'speed') this.player.setRate(settings.speed);
+      if (k === 'hidePictures' || k === 'theme') this.paintBackdrop();
     });
   }
 
   get v() { return settings.variant; }
   get variant() { return this.scene.variants[this.v] || this.scene.variants.m; }
-  roleName(r) { const x = this.lesson.roles[r]; return x.learner ? `You (${x.en})` : x.en; }
+  roleName(r) { return speakerName(this.lesson.roles[r]); }
   voiceLabel(r) {
     const slot = this.lesson.roles[r].voice[this.v];
-    const vc = this.course.voices[slot];
-    return vc ? `${vc.label}, AI voice` : 'AI voice';
+    return aiVoice(this.course.voices[slot]?.label);
   }
 
   build() {
     const { lesson, scene } = this;
     const sceneRoles = [...new Set(scene.lines.map((l) => l.role))];
     sceneRoles.sort((a) => (a === this.learner ? -1 : 1));
-    this.castEls = {};
-    const cast = h('ul.cast', { 'aria-label': 'Who speaks in this scene', tabindex: '0' }, sceneRoles.map((r) => {
-      const el = h('li.who', { class: r === this.learner ? 'who you' : 'who', style: { '--c': this.colors[r] } },
-        h('span.av', { 'aria-hidden': 'true' }, initial(lesson.roles[r].en)),
-        h('span', {}, this.roleName(r)), h('span.vn', {}, this.voiceLabel(r)));
-      this.castEls[r] = el;
-      return el;
-    }));
+    const { el: cast, items } = castStrip(sceneRoles, { learner: this.learner, colors: this.colors, marks: this.marks,
+      name: (r) => this.roleName(r), voice: (r) => this.voiceLabel(r) });
+    this.castEls = items;
+    this.castEl = cast;
     this.modeBtns = ['listen', 'speak', 'check'].map((m) => h('button', { type: 'button', 'data-mode': m, 'aria-pressed': String(this.mode === m),
       onclick: () => this.setMode(m) },
     h('span.hi-ui', { lang: 'hi', 'data-hi-only': '' }, { listen: 'सुनें', speak: 'बोलें', check: 'जाँचें' }[m]),
     { listen: 'Listen', speak: 'Speak', check: 'Check' }[m]));
+    // The script question from the old first-run form lives here now (plan 4.2), with the two existing options; Settings keeps all three
+    this.scriptBtns = [['both', 'Hindi + Roman'], ['roman', 'Roman only']].map(([value, label]) => h('button', { type: 'button',
+      'data-script': value, 'aria-pressed': String(settings.script === value), onclick: () => setSetting('script', value) }, label));
     this.body = h('div.scene-body');
     this.aside = h('aside.aside', { 'aria-label': 'About this scene' });
     const prev = lesson.scenes[this.idx - 1], next = lesson.scenes[this.idx + 1];
@@ -111,67 +115,120 @@ class SceneView {
         h('span', {}, `Scene ${this.idx + 1} of ${lesson.scenes.length}`)),
       h('div.scene', {},
         h('div', {},
-          h('header.scene-head', {},
+          this.sceneHead = h('header.scene-head', {},
             h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
             h('h1', { tabindex: '-1', id: 'scene-title' }, scene.title_en),
             scene.situation ? h('p.situation', {}, scene.situation) : null,
-            h('div.modes', { role: 'group', 'aria-label': 'Practice mode' }, this.modeBtns),
-            cast),
+            h('div.head-tools', {},
+              h('div.seg.modes', { role: 'group', 'aria-label': 'Practice mode' }, this.modeBtns),
+              h('div.script-row', {}, h('span.script-q#script-q', {}, 'Show the Hindi as'),
+                h('div.seg.script', { role: 'group', 'aria-labelledby': 'script-q' }, this.scriptBtns)))),
           h('div', { style: { marginTop: '20px' } }, this.body),
           h('nav.day-actions', { 'aria-label': 'Other scenes', style: { marginTop: '24px' } },
             prev ? h('a.btn', { href: `#/scene/${prev.id}` }, 'Previous scene') : null,
-            next ? h('a.btn', { href: `#/scene/${next.id}` }, 'Next scene') : h('a.btn', { href: `#/day/${lesson.id}` }, `Back to day ${lesson.day}`))),
+            next ? h('a.btn.onward', { href: `#/scene/${next.id}` }, 'Next scene') : h('a.btn.onward', { href: `#/day/${lesson.id}` }, `Back to day ${lesson.day}`))),
         this.aside));
     this.buildPlayer();
+    this.sceneHead.after(this.playerEl); // fixed at the bottom; in the page flow under the title on short viewports
     this.renderBody();
     this.renderAside();
+    this.paintBackdrop();
+  }
+
+  placeCast() {
+    if (this.wideMq.matches) this.sceneHead.append(this.castEl); else this.voicesTitle.after(this.castEl);
+  }
+
+  /** Decorative backdrop for scenes mapped in content/scene-settings.json: aria-hidden, lazy, off when pictures are hidden */
+  paintBackdrop() {
+    this.backdropEl?.remove();
+    this.backdropEl = null;
+    if (this.backdropUrl) URL.revokeObjectURL(this.backdropUrl);
+    this.backdropUrl = null;
+    const name = this.scene.backdrop;
+    if (!name || picturesHidden() || !this.wideMq.matches) return;
+    const img = h('img', { src: `art/${name}.svg`, alt: '', 'aria-hidden': 'true', width: '1600', height: '700', loading: 'lazy', decoding: 'async' });
+    this.backdropEl = h('div.backdrop', { 'aria-hidden': 'true' }, img);
+    this.sceneHead.prepend(this.backdropEl);
+    // An <img> follows the system colour scheme, not a theme chosen in Settings. When they differ, restyle a copy.
+    const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    if (settings.theme !== 'system' && (settings.theme === 'dark') !== sysDark) {
+      const mine = this.backdropEl;
+      fetch(`art/${name}.svg`).then((r) => r.text()).then((svgText) => {
+        if (this.backdropEl !== mine) return;
+        const dark = svgText.replace(/@media\s*\(prefers-color-scheme:\s*dark\)/g, settings.theme === 'dark' ? '@media all' : '@media not all');
+        this.backdropUrl = URL.createObjectURL(new Blob([dark], { type: 'image/svg+xml' }));
+        img.src = this.backdropUrl;
+      }).catch(() => {});
+    }
   }
 
   buildPlayer() {
-    this.playBtn = h('button.play', { type: 'button', 'aria-label': 'Play' }, svg('play', true));
-    this.segs = h('div.segs', { 'aria-hidden': 'true' });
-    this.head = h('span.playhead', { 'aria-hidden': 'true' });
-    this.range = h('input', { type: 'range', min: '0', max: '1000', value: '0', step: '1', 'aria-label': 'Position in the conversation' });
-    this.timeEl = h('span.time', {}, '0:00 / 0:00');
-    this.nowL = h('div.nl', {}, 'Now speaking');
-    this.nowT = h('div.nt', {}, 'Press play to start');
-    this.speedBtn = h('button.speed', { type: 'button', 'aria-label': `Speed ${settings.speed} times` }, `${settings.speed}×`);
-    this.playerEl = h('section.player', { 'aria-label': 'Player' }, h('div.player-in', {},
-      h('div.timeline', {}, this.segs, this.head, this.range),
-      h('div.controls', {},
-        h('button.icon-btn', { type: 'button', 'aria-label': 'Previous line', 'aria-keyshortcuts': 'J', onclick: () => this.step(-1) }, svg('prev')),
-        this.playBtn,
-        h('button.icon-btn', { type: 'button', 'aria-label': 'Next line', 'aria-keyshortcuts': 'L', onclick: () => this.step(1) }, svg('next')),
-        h('button.icon-btn', { type: 'button', 'aria-label': 'Replay this line', 'aria-keyshortcuts': 'R', onclick: () => this.replay(Math.max(0, this.player.index)) }, svg('replay')),
-        h('div.now', {}, this.nowL, this.nowT),
-        this.speedBtn, this.timeEl),
-      h('p.keys', {}, 'Keyboard: Space plays or pauses, J and L move a line, R replays the line.')));
-    document.getElementById('main').before(this.playerEl); // tab order: header, player, then the lines
-    this.playerEl.hidden = this.mode === 'check';
-    this.playBtn.addEventListener('click', () => this.togglePlay());
-    this.speedBtn.addEventListener('click', () => {
-      const n = SPEEDS[(SPEEDS.indexOf(settings.speed) + 1) % SPEEDS.length] || 1;
-      setSetting('speed', n);
-      this.speedBtn.textContent = `${n}×`;
-      this.speedBtn.setAttribute('aria-label', `Speed ${n} times`);
-      announce(`Speed ${n} times`);
+    this.bar = new PlayerBar({
+      speed: settings.speed,
+      onToggle: () => this.togglePlay(),
+      onStep: (d) => this.step(d),
+      onReplay: () => this.replay(Math.max(0, this.player.index)),
+      onSpeed: () => {
+        const n = SPEEDS[(SPEEDS.indexOf(settings.speed) + 1) % SPEEDS.length] || 1;
+        setSetting('speed', n);
+        this.bar.setSpeed(n);
+        announce(`Speed ${n} times`);
+      },
+      onSeek: (f) => { this.pendingTurn = null; this.finished = false; this.player.seek(f * this.player.duration); },
     });
-    this.range.addEventListener('input', () => { this.pendingTurn = null; this.player.seek((this.range.value / 1000) * this.player.duration); });
+    this.playerEl = this.bar.el;
+    this.playerEl.hidden = this.mode === 'check';
+    // html scroll-padding-bottom and the page's bottom padding follow the real height the fixed bar covers (0 when static or hidden)
+    const root = document.documentElement;
+    const cover = () => root.style.setProperty('--player-h', `${Math.round(this.bar.coverHeight())}px`);
+    this.coverObs = new ResizeObserver(cover);
+    this.coverObs.observe(this.playerEl);
+    this.shortMq = matchMedia('(max-height: 479px)');
+    this.shortMq.addEventListener('change', cover);
+    this.offCover = () => { this.coverObs.disconnect(); this.shortMq.removeEventListener('change', cover); root.style.removeProperty('--player-h'); };
+    // Keyboard focus that lands under the fixed bar or the sticky header is scrolled clear (WCAG 2.4.11)
+    this.onFocus = (e) => {
+      const el = e.target;
+      if (!(el instanceof Element) || el.closest('.player, .bar') || !this.main.contains(el)) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom > innerHeight - this.bar.coverHeight() || r.top < this.topCover()) el.scrollIntoView({ block: 'nearest' });
+    };
+    document.addEventListener('focusin', this.onFocus);
+  }
+
+  /** Bottom edge of the sticky header, or 0 where the header scrolls with the page (phones, short viewports) */
+  topCover() {
+    const bar = document.querySelector('.bar');
+    return bar && getComputedStyle(bar).position === 'sticky' ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  }
+
+  /** Script changed (scene header or Settings): the CSS shows or hides each line; the rekha moves to the Roman line in
+      Roman-only. Done in place, so playback, a Speak turn and the heard state are kept. */
+  paintScript() {
+    for (const b of this.scriptBtns) b.setAttribute('aria-pressed', String(b.dataset.script === settings.script));
+    for (const el of this.lineEls || []) {
+      const ro = el.querySelector('.t-ro');
+      const has = ro?.querySelector(':scope > .rekha');
+      if (settings.script === 'roman' && ro && !has) ro.prepend(h('span.rekha', { 'aria-hidden': 'true' }));
+      if (settings.script !== 'roman') has?.remove();
+    }
+    this.player.tick();
+    this.paintNow();
   }
 
   paintSegs() {
     const { cues, duration } = this.variant;
-    this.segEls = cues.map(([a], i) => h('i', { style: { '--c': this.colors[this.scene.lines[i].role],
-      flex: `${((cues[i + 1]?.[0] ?? duration) - a) / duration} 1 0` } }));
-    this.segs.replaceChildren(...this.segEls);
+    this.bar.segments(cues, duration, (i) => this.colors[this.scene.lines[i].role]);
   }
 
   loadAudio(keepPlace = false) {
     const at = keepPlace && this.player.index >= 0 ? this.variant.cues[this.player.index]?.[0] ?? 0 : 0;
     const wasPlaying = keepPlace && this.player.playing;
-    this.playBtn.disabled = true;
-    this.nowT.textContent = 'Loading the conversation…';
+    this.bar.setDisabled(true);
+    this.audioFailed = false;
     this.player.load('media/' + this.variant.audio, this.variant.cues, { at });
+    this.paintNow();
     this.paintSegs();
     for (const r of Object.keys(this.castEls)) this.castEls[r].querySelector('.vn').textContent = this.voiceLabel(r);
     if (wasPlaying) this.player.audio.addEventListener('canplay', () => { if (this.mode === 'speak') this.continueSpeak(Math.max(0, this.player.index)); else this.player.play(); }, { once: true });
@@ -180,8 +237,8 @@ class SceneView {
   bind() {
     const p = this.player;
     p.addEventListener('ready', () => {
-      this.playBtn.disabled = false;
-      if (!p.playing && p.index <= 0 && this.mode !== 'speak') this.nowT.textContent = 'Press play to start';
+      this.bar.setDisabled(false);
+      this.paintNow();
       this.errorEl?.remove();
       if (this.startLine != null && this.variant.cues[this.startLine]) {
         const i = this.startLine;
@@ -195,11 +252,12 @@ class SceneView {
     p.addEventListener('blocked', () => toast('Tap play to start the audio'));
     p.addEventListener('state', () => {
       const playing = p.playing;
-      this.playBtn.replaceChildren(svg(playing ? 'pause' : 'play', true));
-      this.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-      this.speedBtn.dataset.rate = String(p.audio.playbackRate); // the rate actually applied (checked by tests)
-      if (!playing && p.index >= 0 && this.mode !== 'check') this.nowL.textContent = 'Paused';
-      if (playing && p.index >= 0) this.onLine(p.index); // refresh the "now speaking" text when playback starts
+      this.bar.setPlaying(playing);
+      this.bar.setRate(p.audio.playbackRate);
+      if (playing) { this.started = true; this.finished = false; }
+      if (playing && p.index >= 0) this.onLine(p.index); // reveal and scroll to the line when playback starts
+      this.paintCast();
+      this.paintNow();
     });
     p.addEventListener('line', (e) => this.onLine(e.detail));
     p.addEventListener('progress', (e) => this.onProgress(e.detail));
@@ -217,27 +275,80 @@ class SceneView {
       { prev: () => this.step(-1), next: () => this.step(1) });
   }
 
-  step(d) { this.pendingTurn = null; this.player.step(d); }
-  replay(i) { this.pendingTurn = null; this.player.playLine(i); }
-
-  /** kind 'first' hides everything (listen first); 'turn' hides Hindi and Roman but keeps the English cue */
-  setHidden(el, hidden, kind = 'first') {
-    el.dataset.hidden = hidden ? kind : 'false';
-    for (const t of el.querySelectorAll(kind === 'turn' ? '.t-hi, .t-ro' : '.t-hi, .t-ro, .t-en')) t.toggleAttribute('aria-hidden', hidden);
-    if (!hidden) for (const t of el.querySelectorAll('[aria-hidden]:is(.t-hi, .t-ro, .t-en)')) t.removeAttribute('aria-hidden');
+  // Per-line announcements happen only here (pause, step, replay), never for each line of continuous playback:
+  // the learner is listening to Hindi audio, and English speech over it would drown it out (finding 7).
+  step(d) {
+    this.pendingTurn = null; this.finished = false;
+    this.player.step(d);
+    this.announceLine(this.player.index, this.player.playing ? 'moving' : 'step');
   }
+  replay(i) {
+    this.pendingTurn = null; this.finished = false;
+    this.player.playLine(i);
+    this.announceLine(i, 'moving');
+  }
+
+  /** 'pause' and 'step' say who speaks and what the line means; 'moving' (audio is about to play) only says where.
+      A line that is still hidden (listen first, or the learner's turn) is never given away. Check mode says nothing. */
+  announceLine(i, kind) {
+    const ln = this.scene.lines[i];
+    if (!ln || this.mode === 'check') return;
+    const name = this.roleName(ln.role);
+    const where = `Line ${i + 1} of ${this.scene.lines.length}: ${name}`;
+    const hidden = (this.lineEls?.[i]?.dataset.hidden ?? 'false') !== 'false';
+    const line = hidden ? where : `${name}: ${lineText(ln, this.v).en}`;
+    announce(kind === 'pause' ? `Paused. ${line}` : kind === 'step' ? line : where);
+  }
+
+  /** Now-speaking line of the player: derived from the audio and the scene, so no event can leave a stale label */
+  paintNow() {
+    const p = this.player;
+    if (!this.bar) return;
+    if (this.audioFailed) return this.bar.show('error');
+    if (!p.ready) return this.bar.show('loading');
+    const turn = !p.playing && this.mode === 'speak' ? this.body.querySelector('.turn')?.closest('.ln') : null;
+    if (turn) {
+      const j = Number(turn.dataset.i);
+      return this.bar.show('turn', { who: this.speaker(j), text: `Say it in Hindi: “${lineText(this.scene.lines[j], this.v).en}”` });
+    }
+    if (this.finished && !p.playing) return this.bar.show('finished');
+    const i = Math.max(0, p.index);
+    const ln = this.scene.lines[i];
+    const t = lineText(ln, this.v);
+    const state = p.playing ? 'playing' : this.started ? 'paused' : 'ready';
+    const turnPending = this.mode === 'speak' && ln.role === this.learner && !this.heard.has(i);
+    const atStart = state === 'ready' && p.index <= 0 && p.time < 0.05;
+    const hindi = !turnPending && settings.script === 'hindi';
+    this.bar.show(state, { who: this.speaker(i), count: `Line ${i + 1} of ${this.scene.lines.length}`,
+      text: atStart ? undefined : this.mode === 'check' ? 'Listening…' : turnPending ? `Your line: “${t.en}”` : hindi ? t.hi : t.roman,
+      lang: hindi && !atStart ? 'hi' : null });
+  }
+
+  speaker(i) {
+    const r = this.scene.lines[i].role;
+    return { mark: this.marks[r], you: r === this.learner, color: this.colors[r], name: this.roleName(r), voice: this.voiceLabel(r) };
+  }
+
+  paintCast() {
+    const ln = this.scene.lines[this.player.index];
+    for (const [r, el] of Object.entries(this.castEls)) el.dataset.speaking = String(!!ln && r === ln.role && this.player.playing);
+  }
+
+  setHidden(el, hidden, kind) { setHidden(el, hidden, kind); }
 
   togglePlay() {
     const p = this.player;
-    if (p.playing) { p.pause(); return; }
+    if (p.playing) { p.pause(); this.announceLine(p.index, 'pause'); return; }
+    this.finished = false;
     if (p.audio.ended || (p.duration && p.time >= p.duration - 0.05)) p.seek(0);
     if (this.mode === 'speak') { this.continueSpeak(Math.max(0, p.index)); return; }
     p.play();
   }
 
   showError() {
-    this.playBtn.disabled = true;
-    this.nowT.textContent = 'Audio didn\'t load';
+    this.bar.setDisabled(true);
+    this.audioFailed = true;
+    this.paintNow();
     this.errorEl?.remove();
     this.errorEl = h('div.state', { role: 'alert' },
       h('h2', {}, 'The audio for this scene didn\'t load'),
@@ -254,6 +365,7 @@ class SceneView {
     this.body.replaceChildren(h('ol.lines', { 'aria-label': 'Conversation' }, this.lineEls));
     this.playerEl && (this.playerEl.hidden = this.mode === 'check');
     if (this.player.index >= 0) this.onLine(this.player.index);
+    this.paintNow();
   }
 
   renderLine(ln, i, review) {
@@ -265,47 +377,13 @@ class SceneView {
     const spoken = this.scene.spoken?.[`${i}:${this.v}`];
     const report = `${this.course.report_url}?title=${encodeURIComponent(`Problem in ${this.scene.id} line ${i + 1}`)}&body=${encodeURIComponent(
       `Scene: ${this.scene.id} (${this.scene.title_en})\nLine: ${i + 1}\nLearner: ${this.v === 'f' ? 'woman' : 'man'}\nHindi: ${t.hi}\nRoman: ${t.roman}\nEnglish: ${t.en}\n\nWhat's wrong (text, translation, or how the voice says it):\n`)}`;
-    const li = h('li.ln', { style: { '--c': this.colors[ln.role] }, 'data-you': String(you), 'data-i': String(i),
-      'data-hidden': 'false' },
-    h('span.av', { 'aria-hidden': 'true' }, initial(role.en)),
-    h('div.txt', {},
-      h('div.who-l', {}, h('b', {}, this.roleName(ln.role)), h('span', { lang: 'hi', 'data-hi-only': '' }, ` ${role.hi}`),
-        t.fem ? h('span.fem', {}, 'woman\'s form') : null),
-      h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, h('span.rekha', { 'aria-hidden': 'true' }), this.linkWords(t.hi.replace(/(\d)।/g, '$1 ।'))),
-      h('p.t-ro', { 'data-ro-only': '' }, t.roman),
-      h('p.t-en', {}, t.en),
-      this.review && spoken ? h('p.spoken', {}, `The voice was given: ${spoken}`) : null),
-    h('div.tools', {},
-      h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${i + 1}`, onclick: () => this.replay(i) }, svg('replay')),
-      h('button.icon-btn', { type: 'button', 'aria-label': `Report a problem with line ${i + 1}`,
-        onclick: () => openReport({ scene: this.scene, i, t, v: this.v, githubUrl: report }) }, svg('flag'))),
-    review ? this.reviewBox(i, review) : null);
-    if (settings.script === 'roman') li.querySelector('.t-ro').prepend(h('span.rekha', { 'aria-hidden': 'true' }));
+    const li = lineRow({ i, t, you, role, color: this.colors[ln.role], mark: this.marks[ln.role], name: this.roleName(ln.role),
+      roman: settings.script === 'roman', words: (text) => linkWords(text, this.vocab, openGloss),
+      onReplay: () => this.replay(i), onReport: () => openReport({ scene: this.scene, i, t, v: this.v, githubUrl: report }),
+      extra: [this.review && spoken ? h('p.spoken', {}, `The voice was given: ${spoken}`) : null] });
+    if (review) li.append(this.reviewBox(i, review));
     if (hideTurn) this.setHidden(li, true, 'turn'); else if (hideFirst) this.setHidden(li, true, 'first');
     return li;
-  }
-
-  linkWords(text) {
-    const out = [];
-    let rest = text;
-    const isLetter = (ch) => !!ch && /[ऀ-ॣ०-ॿ]/.test(ch);
-    while (rest) {
-      let best = null;
-      for (const w of this.vocab) {
-        let from = 0, at;
-        while ((at = rest.indexOf(w.hi, from)) >= 0) {
-          if (!isLetter(rest[at - 1]) && !isLetter(rest[at + w.hi.length])) break;
-          from = at + 1;
-        }
-        if (at >= 0 && (!best || at < best.at)) best = { at, w };
-      }
-      if (!best) { out.push(rest); break; }
-      if (best.at) out.push(rest.slice(0, best.at));
-      const w = best.w;
-      out.push(h('button.w', { type: 'button', lang: 'hi', 'aria-label': `${w.hi}: ${w.en}`, onclick: () => openGloss(w) }, w.hi));
-      rest = rest.slice(best.at + w.hi.length);
-    }
-    return out;
   }
 
   reviewBox(i, all) {
@@ -318,7 +396,7 @@ class SceneView {
       };
       box.replaceChildren(
         h('span.hint', {}, same ? 'Both learners:' : this.v === 'f' ? 'Woman learner:' : 'Man learner:'),
-        h('div.seg.mini', { role: 'group', 'aria-label': `Review line ${i + 1}` },
+        h('div.seg', { role: 'group', 'aria-label': `Review line ${i + 1}` },
           ['OK', 'FIX'].map((st) => h('button', { type: 'button', 'data-st': st, 'aria-pressed': String(m.status === st),
             onclick: () => { save({ status: m.status === st ? '' : st }); paint(); } }, st === 'OK' ? 'OK' : 'Fix'))),
         h('input', { type: 'text', value: m.note || '', placeholder: 'What should change?', 'aria-label': `Note for line ${i + 1}`,
@@ -344,7 +422,7 @@ class SceneView {
       } }, 'Mark the rest OK')) : null;
     this.aside.replaceChildren(...[
       reviewPanel,
-      pr.heard ? h('section.panel.done-card', {},
+      pr.heard && this.mode === 'listen' ? h('section.panel.done-card', {},
         h('h2', {}, 'You\'ve heard this scene'),
         h('p', {}, pr.best != null ? `Best check score: ${pr.best} of ${pr.total}.` : 'Try Speak mode to say your lines, or Check to test your listening.'),
         h('div.day-actions', {},
@@ -355,8 +433,9 @@ class SceneView {
         h('div.vocab-strip', {}, inScene.map((w) => h('button.chip', { type: 'button', 'data-know': words[w.hi] || '', onclick: () => openGloss(w) },
           h('span', { lang: 'hi', 'data-hi-only': '' }, w.hi), h('small', { 'data-ro-only': '' }, w.roman))))) : null,
       h('section.panel', {},
-        h('h2', {}, 'About these voices'),
+        this.voicesTitle = h('h2', {}, 'About these voices'),
         h('p', {}, 'Each role has its own AI-generated voice. They are not recordings of people, so a word may sound slightly off. Use the flag on a line to report it.'))].filter(Boolean));
+    this.placeCast();
   }
 
   // ---------- playback events ----------
@@ -367,21 +446,18 @@ class SceneView {
       if (j < i) { el.dataset.heard = 'true'; this.reveal(j); }
     });
     const ln = this.scene.lines[i];
-    for (const [r, el] of Object.entries(this.castEls)) el.dataset.speaking = String(ln && r === ln.role && this.player.playing);
+    this.paintCast();
+    this.paintNow();
     if (!ln) return;
-    const t = lineText(ln, this.v);
     const turnPending = this.mode === 'speak' && ln.role === this.learner && !this.heard.has(i);
-    this.nowL.textContent = `Line ${i + 1} of ${this.scene.lines.length}: ${this.roleName(ln.role)}`;
-    this.nowT.textContent = this.mode === 'check' ? 'Listening…' : turnPending ? `Your line: “${t.en}”`
-      : settings.script === 'hindi' ? t.hi : t.roman;
     if (this.player.playing) {
       if (this.mode === 'listen' && !this.player.stopAt) this.seen.add(i);
       if (!turnPending) this.reveal(i);
-      if (this.mode !== 'check') announce(`${this.roleName(ln.role)}: ${t.en}`);
+      // keep the spoken line clear of the fixed player and the sticky header (html scroll-padding does the centring)
       const el = this.lineEls[i];
       const r = el.getBoundingClientRect();
-      if (r.bottom > innerHeight - this.playerEl.offsetHeight - 16 || r.top < 80)
-        el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (r.bottom > innerHeight - this.bar.coverHeight() - 16 || r.top < this.topCover() + 8)
+        el.scrollIntoView({ block: 'center', behavior: this.still ? 'auto' : 'smooth' });
     }
   }
 
@@ -393,12 +469,9 @@ class SceneView {
 
   onProgress({ t, i, p }) {
     const d = this.player.duration || this.variant.duration;
-    if (document.activeElement !== this.range) this.range.value = String(Math.round((t / d) * 1000));
-    this.range.setAttribute('aria-valuetext', `Line ${Math.max(1, i + 1)} of ${this.scene.lines.length}, ${fmtTime(t)}`);
-    this.head.style.setProperty('--x', `${(t / d) * 100}%`);
-    this.timeEl.textContent = `${fmtTime(t)} / ${fmtTime(d)}`;
-    this.segEls?.forEach((s, j) => s.classList.toggle('past', j <= i));
-    const el = this.lineEls?.[i];
+    this.bar.progress({ t, d, i, p, n: this.scene.lines.length });
+    // the rekha fill follows the audio clock; with reduced motion the active line shows a static full rekha instead
+    const el = this.still ? null : this.lineEls?.[i];
     if (el) for (const r of el.querySelectorAll('.rekha')) r.style.setProperty('--p', p.toFixed(3));
   }
 
@@ -408,8 +481,8 @@ class SceneView {
       const enough = this.mode === 'speak' || this.seen.size >= Math.ceil(this.scene.lines.length * 0.8);
       const first = enough && !progress[this.scene.id]?.heard;
       if (enough) markScene(this.scene.id, this.mode === 'speak' ? { heard: true, spoke: true } : { heard: true });
-      this.nowL.textContent = 'Finished';
-      this.nowT.textContent = 'Play again, or try Speak or Check';
+      this.finished = true; // stays until playback or a seek; the pause that follows the end no longer overwrites it (finding 24)
+      this.paintNow();
       announce(first ? 'Scene finished. Marked as heard.' : 'Scene finished.');
       this.renderAside();
       this.showEndCard(enough);
@@ -478,15 +551,18 @@ class SceneView {
     el.querySelector('.turn')?.remove();
     const t = lineText(this.scene.lines[j], this.v);
     const status = h('p', {}, `Your turn. Say “${t.en}” in Hindi, then hear how it sounds.`);
-    const recBtn = this.recorder ? h('button.btn', { type: 'button' }, 'Record myself') : null;
-    const compareBtn = h('button.btn', { type: 'button', hidden: true }, 'Play mine, then the model');
+    const recBtn = this.recorder ? h('button.btn.quiet', { type: 'button' }, 'Record myself') : null;
+    const compareBtn = h('button.btn.quiet.compare', { type: 'button', hidden: true }, 'Play mine, then the model');
+    // One primary action at a time: "Hear it" first, "Next line" once the model has been heard
+    const hear = h('button.btn.primary', { type: 'button', onclick: () => { this.setHidden(el, false); this.heard.add(j); heardIt(); this.replay(j); } }, 'Hear it');
+    const goOn = h('button.btn', { type: 'button', onclick: () => { this.bar.playBtn.focus({ preventScroll: true }); turn.remove(); this.setHidden(el, false); this.heard.add(j); this.recorder?.discard();
+      const k = j + 1;
+      if (k < this.scene.lines.length) this.continueSpeak(k); else this.onEnded(); } }, 'Next line');
+    const heardIt = () => { hear.classList.remove('primary'); goOn.classList.add('primary'); };
     const turn = h('div.turn', { role: 'group', 'aria-label': 'Your turn' }, status,
-      h('button.btn.small', { type: 'button', onclick: (e) => { this.setHidden(el, false); e.currentTarget.hidden = true; } }, 'Show the words'),
+      h('button.btn.quiet', { type: 'button', onclick: (e) => { this.setHidden(el, false); e.currentTarget.hidden = true; } }, 'Show the words'),
       recBtn, compareBtn,
-      h('button.btn.accent', { type: 'button', onclick: () => { this.setHidden(el, false); this.heard.add(j); this.replay(j); } }, 'Hear it'),
-      h('button.btn.primary', { type: 'button', onclick: () => { this.playBtn.focus({ preventScroll: true }); turn.remove(); this.setHidden(el, false); this.heard.add(j); this.recorder?.discard();
-        const k = j + 1;
-        if (k < this.scene.lines.length) this.continueSpeak(k); else this.onEnded(); } }, 'Next line'));
+      hear, goOn);
     recBtn?.addEventListener('click', async () => {
       if (this.recorder.active) {
         await this.recorder.stop();
@@ -509,15 +585,15 @@ class SceneView {
       await this.recorder.play();
       status.textContent = 'The model…';
       this.setHidden(el, false);
+      heardIt();
       this.replay(j);
     });
     el.append(turn);
-    this.nowL.textContent = 'Your turn';
-    this.nowT.textContent = `Say it in Hindi: “${t.en}”`;
+    this.paintNow();
     announce('Your turn. Say the line, then press Hear it or Next line.');
-    turn.querySelector('.btn.accent').focus({ preventScroll: true });
-    // keep the whole turn card, including Next line, clear of the player bar
-    turn.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    hear.focus({ preventScroll: true });
+    // keep the whole turn band, including Next line, clear of the player bar (html scroll-padding-bottom)
+    turn.scrollIntoView({ block: 'nearest', behavior: this.still ? 'auto' : 'smooth' });
   }
 
   renderCheck(attempt = 0) {
@@ -587,11 +663,16 @@ class SceneView {
   destroy() {
     this.player.destroy();
     this.recorder?.discard();
+    this.motionMq.removeEventListener('change', this.onMotion);
+    this.wideMq.removeEventListener('change', this.onWide);
+    this.offCover?.();
+    document.removeEventListener('focusin', this.onFocus);
     this.playerEl.remove();
     this.main.classList.remove('has-player');
     document.removeEventListener('keydown', this.keys);
     this.offMedia?.();
     this.offSettings?.();
+    if (this.backdropUrl) URL.revokeObjectURL(this.backdropUrl);
   }
 }
 

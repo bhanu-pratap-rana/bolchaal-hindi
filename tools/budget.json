@@ -1,0 +1,14 @@
+{
+  "note": "Byte ceilings for tools/check_budget.py (docs/redesign-plan.md section 8; 1 KB = 1000 bytes). Lower a ceiling when a change makes room; raise one only with a written reason in the PR. scene_audio_max is today's largest file, not the plan's 110 KB target: the Parler audio is far larger than the plan assumed and needs its own decision.",
+  "ceilings": {
+    "home_text_gzip": 50000,
+    "home_js_raw": 50000,
+    "fonts_count": 5,
+    "fonts_raw": 270060,
+    "first_load": 325000,
+    "sw_install_extra": 90000,
+    "first_run_prefetch": 62000,
+    "lesson_json_max": 45000,
+    "scene_audio_max": 1165000
+  }
+}

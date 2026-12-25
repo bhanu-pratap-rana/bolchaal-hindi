@@ -1,10 +1,10 @@
 // Course map (home), day page and the Words page.
 import { lineText, loadLesson } from './data.js';
-import { dayProgress, lastPlace, progress, setSetting, setWord, settings, words } from './state.js';
-import { h, announce, store, toast } from './util.js';
+import { dayProgress, lastPlace, onSettings, progress, setSetting, setWord, settings, words } from './state.js';
+import { aiVoice, announce, castColor, castMark, h, markEl, speakerName, store, toast } from './util.js';
 import { offlineSupported, removeDay, saveDay, savedDays } from './offline.js';
 import { exportCSV, reviewCounts, reviewOn } from './review.js';
-import { currentRoute } from './route.js';
+import { currentRoute, setLanding } from './route.js';
 
 /** Hindi text node that respects the script setting: Roman-only shows the Roman instead */
 export function bi(hi, roman, cls = '') {
@@ -14,7 +14,12 @@ export function bi(hi, roman, cls = '') {
   ];
 }
 
+/** The existing preview sentence (top banner and, on home, under the Start button) */
+export const previewNotice = () => [h('b', {}, 'Preview. '), 'Lessons drafted with AI help, still being checked by a Hindi teacher. Voices are AI-generated.'];
+
+let offHero = () => {};
 export function renderHome(main, course) {
+  offHero();
   if (!course.days.length) {
     main.replaceChildren(h('div.state', {}, h('h1', {}, 'No lessons are published yet'),
       h('p', {}, 'The lessons are still being reviewed by students and a Hindi teacher. Please check back soon.')));
@@ -26,50 +31,70 @@ export function renderHome(main, course) {
   const totalScenes = course.days.reduce((n, d) => n + d.scenes.length, 0);
   const heard = Object.values(progress).filter((p) => p.heard).length;
 
-  const route = h('ol.route', { 'aria-label': 'The 20 days of the course' }, course.days.map((d) => {
+  // The route: one vertical rekha, day rows hanging from it, days gathered in ranges of five (details[name]: one open at a time).
+  // The group holding the day to continue is open. Group labels are ranges ("Days 1-5"), not new copy about content.
+  const stopRow = (d) => {
     const pr = dayProgress(d);
     return h('li.stop', { 'data-state': pr.state },
-      h('span.stop-dot', { 'aria-hidden': 'true' }, pr.state === 'done' ? '✓' : d.day),
+      h('span.stop-dot', { 'aria-hidden': 'true' }, pr.state === 'done' ? '✓' : ''),
       h('a.stop-link', { href: `#/day/${d.id}` },
         h('div.stop-hi', { lang: 'hi', 'data-hi-only': '' }, d.title_hi),
         h('div.stop-en', {}, `Day ${d.day}. ${d.title_en}`),
-        h('div.stop-meta', {}, `${d.scenes.length} scenes, about ${Math.max(1, Math.round(d.minutes))} min of listening`,
+        h('div.stop-meta', {}, `${d.scenes.length} ${d.scenes.length === 1 ? 'scene' : 'scenes'}, about ${Math.max(1, Math.round(d.minutes))} min of listening`,
           pr.heard ? `. ${pr.heard} of ${pr.total} heard` : ''),
         pr.heard ? h('span.meter', { style: { '--v': `${(pr.heard / pr.total) * 100}%` } }, h('i')) : null));
+  };
+  const GROUP = 5;
+  const groups = [];
+  for (let i = 0; i < course.days.length; i += GROUP) groups.push(course.days.slice(i, i + GROUP));
+  const route = h('div.route', { role: 'group', 'aria-label': `The ${course.days.length} days of the course` }, groups.map((g) => {
+    const first = g[0].day, lastN = g[g.length - 1].day;
+    const heardIn = g.reduce((n, d) => n + dayProgress(d).heard, 0), totalIn = g.reduce((n, d) => n + dayProgress(d).total, 0);
+    const label = g.length === 1 ? `Day ${first}` : `Days ${first}\u2013${lastN}`;
+    return h('details.grp', { name: 'route-group', open: g.includes(next) },
+      h('summary', {}, h('span.grp-dot', { 'aria-hidden': 'true' }), h('span.grp-name', {}, label),
+        heardIn ? h('span.grp-meta', {}, `${heardIn} of ${totalIn} heard`) : null),
+      h('ol.stops', {}, g.map(stopRow)));
   }));
 
   const daysDone = course.days.filter((d) => dayProgress(d).state === 'done').length;
+  // First-visit state comes from localStorage synchronously, so the layout is known before anything else loads (plan 4.2)
   const firstVisit = !heard && !store.get('setupDone', false);
+  const hero = firstVisit && course.hero ? heroLine(course.hero) : null;
   const choice = (name, value, label) => h('button', { type: 'button', 'aria-pressed': String(settings[name] === value),
     onclick: (e) => { setSetting(name, value); for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, label);
-  const start = h('section.panel.start', { 'aria-labelledby': 'start-title' },
-    firstVisit ? [
-      h('h2#start-title', {}, 'Before you start'),
-      h('p.q', {}, 'I am learning as'),
-      h('div.seg.mini.choose', { role: 'group', 'aria-label': 'I am learning as' }, choice('variant', 'm', 'A man'), choice('variant', 'f', 'A woman')),
-      h('p.hint', {}, 'Hindi verbs change with the speaker, so your lines change too.'),
-      h('p.q', {}, 'Show the Hindi as'),
-      h('div.seg.mini.choose', { role: 'group', 'aria-label': 'Show the Hindi as' },
-        choice('script', 'both', 'Hindi script + Roman'), choice('script', 'roman', 'Roman letters only')),
-      h('a.btn.primary.big', { href: `#/scene/${course.days[0].scenes[0].id}`, onclick: () => store.set('setupDone', true) }, 'Start day 1'),
-      h('p.hint', {}, 'You can change these any time in Settings.'),
-    ] : [
+  const lastScene = last?.scene && lastDay?.scenes.find((s) => s.id === last.scene);
+  const start = firstVisit ? h('section.start.first', { 'aria-labelledby': 'start-title' },
+    h('h2#start-title.sr-only', {}, 'Before you start'),
+    h('div.choose-row', {},
+      h('p.q#learn-as', {}, 'I am learning as'),
+      h('div.seg.choose', { role: 'group', 'aria-labelledby': 'learn-as' }, choice('variant', 'm', 'A man'), choice('variant', 'f', 'A woman'))),
+    h('a.btn.primary.big.go', { href: `#/scene/${course.days[0].scenes[0].id}`, onclick: () => {
+      store.set('setupDone', true);
+      store.set('previewSeen', true); // the full sentence is right under this button; the scene does not repeat it
+      setLanding('play');
+    } },
+      playIcon(), 'Start day 1'))
+    : h('section.start.back', { 'aria-labelledby': 'start-title' },
       h('h2#start-title', {}, heard ? 'Pick up where you left off' : `Start with day ${next.day}`),
-      h('p', {}, `Day ${next.day}: ${next.title_en}`),
-      h('a.btn.primary.big', { href: last?.scene ? `#/scene/${last.scene}` : `#/day/${next.id}` }, heard ? 'Continue' : 'Start listening'),
-      h('p.hint', {}, `${daysDone} of ${course.days.length} days complete, ${heard} of ${totalScenes} scenes heard.`),
-    ]);
+      h('p.resume-day', {}, `Day ${next.day}: ${next.title_en}`),
+      lastScene ? h('p.resume-scene', {}, h('span.t-hi', { lang: 'hi', 'data-hi-only': '' }, lastScene.title_hi), h('span.t-en', {}, lastScene.title_en)) : null,
+      h('a.btn.primary.big.go', { href: last?.scene ? `#/scene/${last.scene}` : `#/day/${next.id}` }, playIcon(), heard ? 'Continue' : 'Start listening'),
+      h('p.hint', {}, `${daysDone} of ${course.days.length} days complete, ${heard} of ${totalScenes} scenes heard.`));
+  // Directly under the Start button, wording unchanged: the preview sentence, the gender hint and the intro (plan 4.2)
+  const notes = h('div.after', {},
+    course.preview ? h('p.preview-note', {}, previewNotice()) : null,
+    firstVisit ? h('p.hint', {}, 'Hindi verbs change with the speaker, so your lines change too. ', 'You can change these any time in Settings.') : null,
+    h('p.lede', {}, 'Twenty days of everyday situations in India, from the airport to a festival at a friend\'s home. Listen to each conversation, follow it line by line, then practise your side.'));
   const search = h('form.find', { role: 'search', onsubmit: (e) => { e.preventDefault(); const q = e.target.q.value.trim(); location.hash = q ? `#/words?q=${encodeURIComponent(q)}` : '#/words'; } },
     h('label', { for: 'home-q' }, 'Need a phrase right now?'),
     h('div.find-row', {}, h('input#home-q', { name: 'q', type: 'search', placeholder: 'Try: how much, toilet, ticket', autocomplete: 'off' }),
       h('button.btn', { type: 'submit' }, 'Find')));
 
-  main.replaceChildren(h('div.home', {},
+  main.replaceChildren(h('div.home', { 'data-first': String(firstVisit) },
     h('div.intro', {},
-      h('h1#home-title', {}, h('span', { lang: 'hi' }, 'बोलचाल की हिंदी'), 'Hindi for the conversations you will actually have'),
-      h('p', {}, 'Twenty days of everyday situations in India, from the airport to a festival at a friend\'s home. Listen to each conversation, follow it line by line, then practise your side.')),
-    start,
-    h('section.course', { 'aria-label': 'Course days' }, search, route),
+      h('h1#home-title', {}, h('span.hi-ui', { lang: 'hi' }, 'बोलचाल की हिंदी'), h('span.headline', {}, 'Hindi for the conversations you will actually have'))),
+    hero, start, notes,
     h('aside.side', { 'aria-label': 'How it works' },
       h('section.panel', {},
         h('h2', {}, 'How each scene works'),
@@ -79,7 +104,54 @@ export function renderHome(main, course) {
           h('li', {}, 'Check: a few quick listening questions.'))),
       h('section.panel', {},
         h('h2', {}, 'Every voice is AI-generated'),
-        h('p', {}, 'Each role has its own synthetic voice, so you can tell speakers apart. They are not recordings of people.')))));
+        h('p', {}, 'Each role has its own synthetic voice, so you can tell speakers apart. They are not recordings of people.'))),
+    h('section.course', { 'aria-label': 'Course days' }, search, route)));
+  if (hero) prefetchStart(course.hero);
+}
+
+/**
+ * Concept A (plan 4.2): the first line of Day 1 Scene 1, as the scene will show it: rekha, speaker row with mark, name
+ * and the "<voice>, AI voice" label, then Hindi, Roman and English. Text comes from course.json (built from the lesson).
+ * The slot's height is reserved in CSS, so a late font cannot push the Start button. Follows the learner choice live.
+ */
+function heroLine(x) {
+  const slot = h('figure.hero', { style: { '--c': castColor(x.cast) } });
+  const paint = () => {
+    const v = settings.variant;
+    const fem = v === 'f' && !!x.f;
+    slot.replaceChildren(
+      h('span.rekha', { 'aria-hidden': 'true' }),
+      h('div.spk', {},
+        markEl(castMark(x.cast), x.learner),
+        h('span.nm', {}, speakerName({ en: x.role_en, learner: x.learner })),
+        fem ? h('span.fem', {}, 'woman\'s form') : null,
+        h('span.vn', {}, aiVoice(x.voice[v]))),
+      h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, fem ? x.f.hi : x.hi),
+      h('p.t-ro', { 'data-ro-only': '' }, fem ? x.f.roman : x.roman),
+      h('p.t-en', {}, x.en));
+  };
+  paint();
+  const off = onSettings((k) => {
+    if (!slot.isConnected) { off(); return; }
+    if (k === 'variant') { paint(); prefetchStart(x); }
+  });
+  offHero = off;
+  return slot;
+}
+
+const prefetched = new Set();
+/** Idle prefetch for the Start tap: day 1's lesson JSON and the chosen variant's first scene audio. Skipped under Save-Data. */
+function prefetchStart(x) {
+  if (navigator.connection?.saveData) return;
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+  idle(() => {
+    if (navigator.connection?.saveData) return;
+    loadLesson(x.day).catch(() => {});
+    const src = x.audio[settings.variant] || x.audio.m;
+    if (!src || prefetched.has(src)) return;
+    prefetched.add(src);
+    fetch('media/' + src).then((r) => (r.ok ? r.blob() : Promise.reject())).catch(() => prefetched.delete(src));
+  }, { timeout: 2000 });
 }
 
 export async function renderDay(main, course, dayId) {
@@ -115,23 +187,26 @@ export async function renderDay(main, course, dayId) {
   const known = (lesson.vocab || []).filter((w) => words[w.hi] === 'known').length;
   main.replaceChildren(
     h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Course'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, `Day ${day.day}`)),
-    h('header.day-head', {},
+    h('div.day', {}, h('header.day-head', {},
       h('p.day-hi', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
       h('h1', {}, `Day ${day.day}. ${lesson.title_en}`),
       pr.state === 'done' ? h('p.day-done', {}, `Day ${day.day} complete: you've heard every scene.`) : null,
-      h('p.hint', {}, `${pr.heard} of ${pr.total} scenes heard. ${known} of ${(lesson.vocab || []).length} words marked as known.`),
       h('div.day-actions', {},
-        h('a.btn.primary', { href: `#/scene/${(day.scenes.find((s) => !progress[s.id]?.heard) || day.scenes[0]).id}` }, pr.heard ? 'Next scene' : 'Start day ' + day.day),
+        h('a.btn.primary', { href: `#/scene/${(day.scenes.find((s) => !progress[s.id]?.heard) || day.scenes[0]).id}` }, pr.heard ? 'Next scene' : 'Start day ' + day.day))),
+    h('div.day-side', {},
+      h('p.hint', {}, `${pr.heard} of ${pr.total} scenes heard. ${known} of ${(lesson.vocab || []).length} words marked as known.`),
+      h('span.meter', { 'aria-hidden': 'true', style: { '--v': `${(pr.heard / pr.total) * 100}%` } }, h('i')),
+      h('div.day-actions', {},
         h('a.btn', { href: `#/words/${dayId}` }, 'Words for this day'),
         saveBtn, saveHint),
       review ? reviewPanel(lesson) : null),
-    h('h2.section-title', {}, 'Scenes'),
+    h('div.day-scenes', {}, h('h2.section-title', {}, 'Scenes'),
     h('ol.scene-list', {}, lesson.scenes.map((s, i) => h('li', {},
       h('a.scene-card', { href: `#/scene/${s.id}`, 'data-done': String(!!progress[s.id]?.heard) },
         h('span.scene-n', { 'aria-hidden': 'true' }, progress[s.id]?.heard ? '✓' : i + 1),
         h('span.t-hi', { lang: 'hi', 'data-hi-only': '' }, s.title_hi),
         h('span.t-en', {}, s.title_en),
-        h('span.t-meta', {}, `${s.lines.length} lines${progress[s.id]?.best != null ? `, best check ${progress[s.id].best} of ${progress[s.id].total}` : ''}`))))),
+        h('span.t-meta', {}, `${s.lines.length} lines${progress[s.id]?.best != null ? `, best check ${progress[s.id].best} of ${progress[s.id].total}` : ''}`))))))),
   );
 }
 
@@ -177,6 +252,7 @@ export async function renderWords(main, course, dayId) {
     }));
     if (q && !hits.length && !items.length) phrases.replaceChildren(h('li.hint', {}, 'Nothing matches. Try a shorter word, in English or Roman letters.'));
     phraseHead.hidden = phrases.hidden = !q;
+    wordHead.hidden = list.hidden = !items.length;
     list.replaceChildren(...items.map((w) => {
       const known = words[w.hi] === 'known';
       return h('li.word', { 'data-know': words[w.hi] || '' },
@@ -200,7 +276,7 @@ export async function renderWords(main, course, dayId) {
     h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Course'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, 'Words and phrases')),
     h('header.day-head', {}, h('h1', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
       h('p.hint', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.')),
-    h('div.words-tools', {}, search, daySel, sel, count), phraseHead, phrases, wordHead, list);
+    h('div.words-tools', {}, search, daySel, sel), count, phraseHead, phrases, wordHead, list);
   paint();
   if (query) search.focus();
 }
@@ -210,6 +286,12 @@ export function playWord(src) {
   wordAudio ||= new Audio();
   wordAudio.src = 'media/' + src;
   wordAudio.play().catch(() => toast('Couldn\'t play this word. Check your connection.'));
+}
+function playIcon() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'glyph');
+  s.innerHTML = '<path d="M8 5v14l11-7z"/>';
+  return s;
 }
 export function speakerIcon() {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
