@@ -2,7 +2,7 @@
 
   WHISPER_WEIGHTS=... python tools/maya/listen.py jobs.json
 
-jobs.json: {"takes": [{"wav", "text", "choices"}...]}. For x.wav it writes x.json with:
+jobs.json: {"version": n, "takes": [{"wav", "text", "choices"}...]}. For x.wav it writes x.json with:
   asr          what Whisper hears, not knowing the text
   words        [start, end] in the file for each word of the known text (forced alignment: the text is given to
                Whisper's decoder and the attention of its alignment heads shows where each word is)
@@ -123,12 +123,15 @@ class Listener:
         lp = o.logits[0].float().log_softmax(-1)[n0 - 1:-2].gather(1, inp[0, n0:-1, None])[:, 0].exp().cpu().numpy()
         a = t.stack([o.cross_attentions[l][0, h] for l, h in self.heads]).float().cpu().numpy()[:, :, :frames]
         from scipy.ndimage import median_filter
-        a = median_filter(a, (1, 1, 7))
+        a = median_filter(a, (1, 1, 3))
         a = (a - a.mean(1, keepdims=True)) / (a.std(1, keepdims=True) + 1e-8)
-        first = dtw(-a.mean(0)[n0 - 1:-1])  # row k is where the model looked to predict text token k; last row: the end
+        # Rows: each text token as it is read back in, then the end token. Measured on joined single words, whose true
+        # edges are known: starts are off by 60 ms (median), 0 to 20 ms next to a pause. The row before (the usual
+        # choice) was 170 ms early. What is left is 30 ms late on average, taken off here.
+        first = [max(0.0, f * FRAME - 0.03) for f in dtw(-a.mean(0)[n0:])]
         words, probs, k = [], [], 0
         for p in parts:
-            words.append([first[k] * FRAME, first[k + len(p)] * FRAME])
+            words.append([first[k], first[k + len(p)]])
             probs.append(float(np.mean(lp[k:k + len(p)])))
             k += len(p)
         return words, probs
@@ -192,7 +195,12 @@ def signal(x) -> dict:
 def main() -> int:
     import soundfile as sf
     from scipy.signal import resample_poly
-    todo = [k for k in json.loads(Path(sys.argv[1]).read_text())["takes"] if not Path(k["wav"]).with_suffix(".json").exists()]
+    job = json.loads(Path(sys.argv[1]).read_text())
+
+    def measured(k) -> bool:
+        p = Path(k["wav"]).with_suffix(".json")
+        return p.exists() and json.loads(p.read_text()).get("version") == job["version"]
+    todo = [k for k in job["takes"] if not measured(k)]
     if not todo:
         return 0
     t0 = time.time()
@@ -204,7 +212,7 @@ def main() -> int:
         xs = [sf.read(k["wav"], dtype="float32")[0] for k in part]
         x16 = [resample_poly(x, 2, 3).astype(np.float32) for x in xs]
         for k, x, (asr, enc) in zip(part, xs, m.hear(x16)):
-            r = {**signal(x), "asr": asr, "words": [], "probs": [], "rank": None}
+            r = {"version": job["version"], **signal(x), "asr": asr, "words": [], "probs": [], "rank": None}
             if r["speech"] > 0:
                 w, r["probs"] = m.align(enc, k["text"], len(x) / SR)
                 r["words"], r["probs"] = snap(w, speech_frames(x)), [round(p, 3) for p in r["probs"]]

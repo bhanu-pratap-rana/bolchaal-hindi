@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 
 from .text import to_speech
 
-MIN_WORD = 0.02
+MIN_WORD = 0.06   # shorter would only flash on the screen
 
 
 def _bare(w: str) -> str:

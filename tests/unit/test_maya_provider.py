@@ -8,10 +8,10 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from tts import get_provider_class  # noqa: E402
-from tts.maya_tts import MayaProvider, choices_for  # noqa: E402
+from tts.maya_tts import LISTENER, MayaProvider, choices_for  # noqa: E402
 
 SPEC = {"provider": "maya", "voice": "Ishwari", "label": "Ishwari", "gender": "f", "f0": 200}
-OK = {"seconds": 1.2, "speech": 1.0, "longest_pause": 0.0, "clipped": 0, "f0": 200, "f0_range": 9.0, "noise": -50,
+OK = {"seconds": 1.5, "speech": 1.3, "longest_pause": 0.0, "clipped": 0, "f0": 200, "f0_range": 9.0, "noise": -50,
       "asr": "मुझे स्टेशन जाना है", "rank": None, "words": [], "probs": []}
 BAD = {**OK, "asr": "कुछ और ही बात"}
 
@@ -33,7 +33,7 @@ class FakeRuns:
                     p.with_suffix(".stop").write_text("end")
                     self.made.append((k["text"], n, k["seed"]))
             else:
-                p.with_suffix(".json").write_text(json.dumps(self.results(k["text"], n), ensure_ascii=False))
+                p.with_suffix(".json").write_text(json.dumps({**self.results(k["text"], n), "version": job["version"]}, ensure_ascii=False))
 
 
 class Rounds(unittest.TestCase):
@@ -81,6 +81,16 @@ class Rounds(unittest.TestCase):
         again = self.provider(lambda t, n: OK)
         again.prepare([("मुझे स्टेशन जाना है", SPEC)], [])
         self.assertEqual(again.run.calls, [])
+
+    def test_old_measurements_are_redone_but_takes_are_kept(self):
+        first = self.provider(lambda t, n: OK)
+        first.prepare([("मुझे स्टेशन जाना है", SPEC)], [])
+        for f in Path(self.dir.name).glob("*/*.json"):
+            f.write_text(json.dumps({**OK, "version": LISTENER - 1}))
+        again = self.provider(lambda t, n: OK)
+        again.prepare([("मुझे स्टेशन जाना है", SPEC)], [])
+        self.assertEqual(again.run.made, [])
+        self.assertEqual(again.best("मुझे स्टेशन जाना है", SPEC)[2], [])
 
     def test_missing_paths_are_explained(self):
         with mock.patch.dict(os.environ, {}, clear=True):

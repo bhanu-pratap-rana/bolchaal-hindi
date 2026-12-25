@@ -17,11 +17,11 @@ VOWEL = "अआइईउऊऋएऐओऔऑािीुूृेैोौॉ"
 WHOLE = {"यह": "ये", "वह": "वो", "छह": "छे", "छः": "छे", "छ": "छे", "छै": "छे", "ना": "न", "वा": "वाह", "सो": "सौ", "बारा": "बारह"}
 SPELL = (("टिकेट", "टिकट"), ("होटेल", "होटल"), ("बोटल", "बोतल"), ("ीजिए", "ीजे"), ("ीजिये", "ीजे"), ("तयार", "तैयार"),
          ("नमबर", "नंबर"), ("नम्बर", "नंबर"), ("आखिरी", "आखरी"), ("वैवस्था", "व्यवस्था"), ("त्यौहार", "त्योहार"),
-         ("तियोहार", "त्योहार"), ("प्लाटफ", "प्लेटफ"), ("ाएए", "ाइए"), ("ण", "न"))
+         ("तियोहार", "त्योहार"), ("प्लाटफ", "प्लेटफ"), ("ाएए", "ाइए"), ("ख्ष", "क्ष"), ("ण", "न"))
 
 MAX_CER = 0.06          # one letter in about 17; more means a wrong, missing or extra word. One letter is always allowed:
                         # that is Whisper's spelling, and `score` still prefers the take without it
-PACE = (3.2, 7.4)       # syllables per second allowed for a full line, pauses included
+PACE = (3.2, 6.9)       # syllables per second allowed for a full line, pauses included
 BEST_PACE = 5.2
 SHORT_LETTERS = 9
 SHORT_CER = 0.4         # a short word that Whisper picks from similar words must still sound close to it
@@ -49,12 +49,16 @@ def phonetic(text: str) -> str:
     return re.sub(rf"[^{DEV}A-Za-z]", "", t)
 
 
-def distance(a: str, b: str) -> int:
-    d = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        prev, d[0] = d[0], i
+def distance(a: str, b: str) -> float:
+    """Letters to change, add or drop. A nasal dot counts a third: Whisper drops and adds it freely (कहाँ/कहा, है/हैं)."""
+    cost = lambda c: 0.34 if c == "ं" else 1.0  # noqa: E731
+    d = [0.0]
+    for y in b:
+        d.append(d[-1] + cost(y))
+    for x in a:
+        prev, d[0] = d[0], d[0] + cost(x)
         for j, y in enumerate(b, 1):
-            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
+            prev, d[j] = d[j], min(d[j] + cost(x), d[j - 1] + cost(y), prev + (x != y))
     return d[-1]
 
 

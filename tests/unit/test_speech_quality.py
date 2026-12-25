@@ -63,6 +63,11 @@ class Gate(unittest.TestCase):
         self.assertEqual(judge(t, {**GOOD, "asr": "आपके होटल का नाम क्या हे"}), [])
         self.assertTrue(judge(t, {**GOOD, "asr": "आपके होटल का काम क्यों है"}))
 
+    def test_a_nasal_mark_alone_is_not_a_wrong_word(self):
+        t = "क्षमा कीजिए, इमिग्रेशन काउंटर कहाँ है?"
+        self.assertEqual(judge(t, {**GOOD, "speech": 2.4, "asr": "क्षमा कीजिए, इमिग्रेशन काउंटर कहा हैं?"}), [])
+        self.assertGreater(cer("कहाँ", "कहा"), 0)
+
     def test_a_voice_far_from_its_usual_pitch_fails(self):
         self.assertEqual(judge(TEXT, GOOD, usual_f0=190), [])
         self.assertTrue(any("pitch" in w for w in judge(TEXT, GOOD, usual_f0=100)))

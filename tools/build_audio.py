@@ -27,6 +27,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -79,8 +80,13 @@ def compact(manifest: dict) -> str:
 
 
 def mp3(samples, kbps: int) -> bytes:
-    return ff(["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", f"{kbps}k", "-f", "mp3", "-"],
-              samples.astype("<f4").tobytes())
+    """Written to a real file, not a pipe: only then can ffmpeg go back and store the encoder's delay in the header
+    for players to skip. Through a pipe every line sounds 46 ms after its cue; this way 22 ms (decoded with ffmpeg)."""
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "x.mp3"
+        ff(["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", f"{kbps}k", str(f)],
+           samples.astype("<f4").tobytes())
+        return f.read_bytes()
 
 
 def all_short_words(lexicon: dict) -> list[str]:

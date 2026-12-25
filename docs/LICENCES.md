@@ -13,6 +13,12 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 | espeak-ng (via kokoro-onnx) | Build-time Hindi phonemes for Kokoro | GPL-3.0 (build tool only) | Build tool only; not copied into the app | No | github.com/espeak-ng/espeak-ng |
 | piper-tts (Python package) | Build-time speech synthesis | GPL-3.0 | Build tool only; not copied into the app | No | pypi.org/project/piper-tts |
 | AI4Bharat Indic Parler-TTS (voices Aman, Rani, Rohit, Divya) | Course voices (`launch-parler`), generated 2026-11-27 | Apache-2.0, as recorded in `content/voices.json` from the model card; not re-verified. The model is gated on Hugging Face (`tools/tts/parler_tts.py`) | Per that record; see TODO below | Yes, as generated audio | huggingface.co/ai4bharat/indic-parler-tts |
+| Maya 2 Native (Maya Research; voices Akshat, Ritvik, Shaunak, Tanushree, Ishwari) | Course voices (`launch-maya`), generated at build time. The model card says the voice names are synthetic personas | Apache-2.0, weights and code (`LICENSE` in both repositories) | Yes | Yes, as generated audio | huggingface.co/maya-research/maya2-native, github.com/MayaResearch/maya2-native |
+| Mimi audio codec (Kyutai) | Turns Maya's output into sound at build time | CC-BY-4.0: **attribution required**, see below | Yes, with attribution | Only through the generated audio | huggingface.co/kyutai/mimi |
+| Qwen3-1.7B-Base (Alibaba Cloud, Qwen team) | Base model Maya 2 Native was trained from | Apache-2.0 | Yes | No | huggingface.co/Qwen/Qwen3-1.7B-Base |
+| Whisper large-v3-turbo (OpenAI) | Build-time check of every clip, and word times | MIT | Yes | No | huggingface.co/openai/whisper-large-v3-turbo |
+| praat-parselmouth | Build-time pitch measurement | GPL-3.0 (build tool only) | Build tool only; not copied into the app | No | pypi.org/project/praat-parselmouth |
+| pyloudnorm | Build-time loudness measurement | MIT | Yes | No | pypi.org/project/pyloudnorm |
 | Azure AI Speech | Fallback launch voices (`launch-azure`) | Microsoft service terms | Yes, per terms | Not yet used | learn.microsoft.com |
 | ffmpeg | Build-time audio encoding | LGPL/GPL (build tool) | Build tool only | No | ffmpeg.org |
 | python-docx | Build-time DOCX extraction | MIT | Yes | No | pypi.org/project/python-docx |
@@ -20,9 +26,13 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 | Project-original SVG backdrops (web/src/art/) | Decorative scene backdrops | Project work; licence to be set by owner | To be set by owner | Yes | Written by Claude as SVG markup from `docs/ART_STYLE_GUIDE.md`; reviewed by the owner |
 | Course text (बोलचाल की हिंदी: संवादात्मक पाठ) | Lesson content | Kendriya Hindi Sansthan course material | **Get written permission before a public launch** | Yes | Course DOCX (not committed) |
 
-The course audio is built with the `launch-parler` profile (`content/voices.json`; Indic Parler-TTS via `tools/tts/parler_tts.py`). The Piper and Kokoro rows apply only if the `demo-piper` or `natural-kokoro` profile is rebuilt. Before a public or commercial launch, confirm permission to publish the course text.
+The course audio is built with the `launch-maya` profile (`content/voices.json`; Maya 2 Native via `tools/tts/maya_tts.py`); `profile` in `media/manifest.json` says which one made the files now in `media/`. The Parler, Piper and Kokoro rows apply only while audio from those profiles is in `media/`.
 
-Owner TODO: confirm Parler model licence and speaker terms (the model card and the Hugging Face gating terms for `ai4bharat/indic-parler-tts`, including any terms on the named speakers Aman, Rani, Rohit and Divya). This file does not assert them.
+**Attribution for the audio:** "Voices generated with Maya 2 Native by Maya Research (Apache-2.0), using the Mimi codec by Kyutai ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The voices are synthetic." This text should also appear in the app's credits when the Maya audio goes live.
+
+Before a public or commercial launch, confirm permission to publish the course text.
+
+Owner TODO (only while Parler audio is used): confirm Parler model licence and speaker terms (the model card and the Hugging Face gating terms for `ai4bharat/indic-parler-tts`, including any terms on the named speakers Aman, Rani, Rohit and Divya). This file does not assert them.
 
 ## Photographs (`web/src/photos/`)
 

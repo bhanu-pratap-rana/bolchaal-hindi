@@ -26,6 +26,7 @@ from .base import TTSProvider, cache_key
 from .quality import distance, is_short, judge, phonetic, score
 
 ROOT = Path(__file__).resolve().parents[2]
+LISTENER = 2   # raise when tools/maya/listen.py measures differently: takes are kept, but listened to again
 NEEDED = ("MAYA_CODE", "MAYA_WEIGHTS", "MIMI_WEIGHTS", "WHISPER_WEIGHTS")
 
 
@@ -81,8 +82,9 @@ class MayaProvider(TTSProvider):
         for n in range(self.max_takes):
             wav = self._dir(text, spec) / f"{n}.wav"
             info = wav.with_suffix(".json")
-            if wav.exists() and info.exists():
-                out.append((wav, {**json.loads(info.read_text()), "stop": wav.with_suffix(".stop").read_text()}))
+            m = json.loads(info.read_text()) if wav.exists() and info.exists() else {}
+            if m.get("version") == LISTENER:
+                out.append((wav, {**m, "stop": wav.with_suffix(".stop").read_text()}))
         return out
 
     def _first(self, text: str) -> int:
@@ -104,9 +106,8 @@ class MayaProvider(TTSProvider):
             takes = [{"voice": s["voice"], "text": t, "seed": int(k[:8], 16) + n, "wav": str(self.cache / k / f"{n}.wav"),
                       "choices": choices_for(t, universe) if is_short(t) else None}
                      for k, t, s in left for n in range(upto)]
-            takes = [k for k in takes if not Path(k["wav"]).with_suffix(".json").exists()]
             self.run("generate.py", {"takes": takes, "batch": self.batch})
-            self.run("listen.py", {"takes": takes})
+            self.run("listen.py", {"version": LISTENER, "takes": takes})
 
     def best(self, text: str, spec: dict) -> tuple[Path, dict, list[str]]:
         """(wav, measurements, reasons it still fails)."""

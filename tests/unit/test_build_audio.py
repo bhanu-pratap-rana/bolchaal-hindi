@@ -1,5 +1,7 @@
 import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -60,6 +62,17 @@ class Scene(unittest.TestCase):
                 self.assertEqual(flat, sorted(flat))
                 self.assertTrue(cue[0] <= flat[0] and flat[-1] <= cue[1])
         self.assertAlmostEqual(words[2][0][0], cues[2][0] + 0.04, delta=0.01)
+
+    @unittest.skipIf(shutil.which("ffmpeg") is None, "needs ffmpeg")
+    def test_the_mp3_plays_in_step_with_the_cues(self):
+        x = np.zeros(SR, np.float32)
+        x[SR // 2:] = 0.5 * np.sin(np.arange(SR // 2) * 2 * np.pi * 300 / SR)
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "a.mp3"
+            f.write_bytes(build_audio.mp3(x, 64))
+            y = np.frombuffer(build_audio.ff(["-i", str(f), "-f", "f32le", "-"]), "<f4")
+        self.assertAlmostEqual(np.argmax(np.abs(y) > 0.2) / SR, 0.5, delta=0.03)
+        self.assertAlmostEqual(len(y) / SR, 1.0, delta=0.06)
 
 
 if __name__ == "__main__":

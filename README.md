@@ -32,7 +32,7 @@ npm run serve                               # http://localhost:8788
 python3 -m unittest discover -s tests/unit && npx playwright test
 ```
 Preview the site locally: `npm run build && npm run serve`, then open http://localhost:8788/. `npm run build` includes published lessons only, so while every lesson is still `review` it shows "No lessons are published yet"; to preview the lessons in review (with the preview banner), run `npm run build:preview && npm run serve`. The end-to-end tests use the preview build and serve it under `/bolchaal-hindi/` like GitHub Pages (`playwright.config.ts`).
-Regenerating audio (only after content changes): see `docs/VOICES.md` (Indic Parler-TTS, `--profile launch-parler`, on a Mac or Colab). Only changed lines are synthesised; then run `python3 tools/audio_qc.py --redo` and rebuild to remake any broken takes. Commit `media/`. The quick robotic demo voices are still available with `--profile demo-piper`.
+Regenerating audio (only after content changes): see `docs/VOICES.md` (Maya 2 Native, `--profile launch-maya`, on an Apple Silicon Mac). Only changed lines are synthesised, and each is checked as it is made; then run `python3 tools/audio_qc.py` for the lines to listen to first. Commit `media/`. The quick robotic demo voices are still available with `--profile demo-piper`.
 
 ## Layout
 ```
