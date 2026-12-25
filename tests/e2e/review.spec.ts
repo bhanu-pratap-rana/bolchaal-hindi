@@ -89,12 +89,12 @@ test.describe('long lines', () => {
       for (let k = 0, was = ''; k < 14; k++) {
         const m = await top.evaluate((page_) => {
           const inner = page_.querySelector<HTMLElement>('.page-in')!, b = inner.getBoundingClientRect(), clip = /inset\(([\d.]+)px 0(?:px)? ([\d.]+)px/.exec(inner.style.clipPath), lo = b.top + Number(clip?.[1] || 0), hi = b.bottom - Number(clip?.[2] || 0);
-          const flag = page_.querySelector('.flag')!.getBoundingClientRect(), range = document.createRange(), cut: string[] = [], seen: Record<string, boolean> = {};
+          const flag = page_.querySelector('.flag .i')!.getBoundingClientRect(), range = document.createRange(), cut: string[] = [], seen: Record<string, boolean> = {};
           for (const e of page_.querySelectorAll('.hw, .rw, .hang-en')) { // a row's box is 5 px larger than its letters at both ends
             range.selectNodeContents(e);
             for (const r of e.matches('.hw') ? [e.getBoundingClientRect()] : [...range.getClientRects()]) {
               const mid = (r.top + r.bottom) / 2;
-              if (mid > lo && mid < hi) { if (r.top < lo - 5 || r.bottom > hi + 5) cut.push(`${e.textContent} ${[r.top, r.bottom, lo, hi].map(Math.round)}`); if (r.right > flag.left && r.bottom > flag.top + 8 && r.top < flag.bottom) cut.push(`flag on ${e.textContent}`); }
+              if (mid > lo && mid < hi) { if (r.top < lo - 5 || r.bottom > hi + 5) cut.push(`${e.textContent} ${[r.top, r.bottom, lo, hi].map(Math.round)}`); if (r.right > flag.left && r.bottom > flag.top && r.top < flag.bottom) cut.push(`flag on ${e.textContent}`); }
               if (e.matches('.hang-en') && r === [...range.getClientRects()].at(-1)) seen.en = true;
             }
           }

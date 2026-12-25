@@ -106,11 +106,11 @@ export class LineDeck {
   /** The largest type for which the phrase, its Roman and its English fit on the sheet */
   size(i) {
     const line = this.hangs.get(i), page = this.pages[i], { inner } = page, css = getComputedStyle(inner);
-    const over = () => inner.scrollHeight > inner.clientHeight + 4; // the last row's own box reaches a few px below its letters
+    const over = (by = 4) => inner.scrollHeight > inner.clientHeight + by; // the last row's own box reaches a few px below its letters
     const set = () => {
       const under = [...line.under, inner.querySelector('.tip')].reduce((n, e) => n + (e ? e.offsetHeight + 8 : 0), 0);
       line.o.maxH = Math.max(40, inner.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - under); line.fit();
-      if (over()) { line.o.maxH = Math.max(40, Math.min(line.o.maxH, line.p.offsetHeight + line.fs * 0.36) - (inner.scrollHeight - inner.clientHeight)); line.fit(); } // a little smaller before anything has to scroll
+      if (over(1)) { line.o.maxH = Math.max(40, Math.min(line.o.maxH, line.p.offsetHeight + line.fs * 0.36) - (inner.scrollHeight - inner.clientHeight)); line.fit(); } // a little smaller before anything has to scroll
     };
     page.classList.toggle('footed', !!this.part(i));
     inner.classList.remove('scrolls'); inner.style.clipPath = '';
@@ -139,7 +139,7 @@ export class LineDeck {
       const b = inner.getBoundingClientRect(), z = b.height / inner.offsetHeight || 1, H = inner.clientHeight, r = document.createRange(), rows = [];
       for (const e of inner.querySelectorAll('.hw, .rw, .hang-en')) { r.selectNodeContents(e); for (const c of e.matches('.hw') ? [e.getBoundingClientRect()] : r.getClientRects()) rows.push([(c.top - b.top) / z, (c.bottom - b.top) / z]); }
       const low = Math.min(H, ...rows.filter(([a, c]) => a < H && c > H + 1).map(([a]) => a)), top = Math.max(0, ...rows.filter(([a, c]) => a < -1 && c > 0).map(([, c]) => c));
-      inner.style.clipPath = `inset(${top.toFixed(1)}px 0 ${(H - low).toFixed(1)}px)`;
+      inner.style.clipPath = `inset(${top.toFixed(1)}px 0 ${Math.max(0, H - low - 2).toFixed(1)}px)`; // rows' boxes overlap a little: the tail of a y is not cut
       rest = inner.scrollTop + H < inner.scrollHeight - 2;
       page.next = rest ? inner.scrollTop + low : 0;
     }
