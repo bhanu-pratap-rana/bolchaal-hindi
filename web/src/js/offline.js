@@ -1,7 +1,7 @@
 // Offline day packs: the service worker caches the app shell and played audio; this module saves a day on request.
-// A pack is one day for one learner variant: scene audio, word clips and the lesson JSON, in the cache bch-packs, plus a
+// A pack is one day for one learner variant: scene audio, word clips, photos and the lesson JSON, in the cache bch-packs, plus a
 // record `packs/<day>-<variant>.json` whose `complete` flag is written last. No flag: not saved, and saving again resumes.
-import { lessonAudio } from './data.js';
+import { lessonFiles } from './data.js';
 import { onSettings, settings } from './state.js';
 import { announce, h, store, toast } from './util.js';
 
@@ -74,7 +74,7 @@ async function save(id, v, version, onProgress) {
   const lesson = await r.json();
   const cache = await openPacks();
   const old = await record(id, v);
-  const files = lessonAudio(lesson, v);
+  const files = lessonFiles(lesson, v);
   const there = await Promise.all(files.map((u) => cache.match(u)));
   const todo = files.filter((_, i) => !there[i]);
   if (todo.length && lesson.pack) {
@@ -91,7 +91,7 @@ async function save(id, v, version, onProgress) {
       const res = have || await get(url);
       if (!res.ok) { todo.length = 0; throw new Error(`${url}: ${res.status}`); }
       const blob = await res.blob();
-      await cache.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(blob.size) } }));
+      await cache.put(url, new Response(blob, { headers: { 'Content-Type': url.endsWith('.webp') ? 'image/webp' : 'audio/mpeg', 'Content-Length': String(blob.size) } }));
       if (have) await played.delete(url); // moved, not stored twice
       onProgress?.(++done / files.length);
     }
@@ -102,7 +102,7 @@ async function save(id, v, version, onProgress) {
   await cache.put(`data/lessons/${id}.json`, json(lesson)); // the lesson that matches this audio
   await cache.put(key(id, v), json({ day: id, variant: v, version, files, bytes: lesson.pack?.[v], complete: true, at: Date.now() }));
   // an update leaves files behind that nothing uses any more
-  await sweep(cache, (old?.files || []).filter((u) => u.startsWith('media/')));
+  await sweep(cache, (old?.files || []).filter((u) => /^(media|photos)\//.test(u)));
 }
 
 /** Remove a day: both variants */

@@ -1,36 +1,51 @@
 // Boot, hash router, header, footer and settings sheet.
 import { loadCourse, loadLesson } from './data.js';
 import { applySettings, settings, setSetting } from './state.js';
-import { loadFailed, previewNotice, renderHome, notFound, voiceItems } from './views.js';
+import { loadFailed, previewNotice, notFound, voiceItems } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
-import { $, $$, announce, h, store, toast, transition } from './util.js';
+import { $, $$, announce, h, loadStyle, store, toast, transition } from './util.js';
+import { setPart } from './parts.js';
+import { usePhotos } from './photo.js';
+import { initPress } from './physics.js';
+import { dressSheet } from './sheet.js';
 import { currentRoute, leaveView, nextRoute, takeLanding } from './route.js';
 
 const main = document.getElementById('main');
 let course;
 let syncPreview = () => {};
 
-// Everything but the course page is imported on its own route (plan step 12): the scene page (scene.js with the player,
-// Speak, Check, recording and report) and the day, Words and About pages. The service worker precaches both for later visits.
-const lazy = { scene: () => import('./scene.js'), day: () => import('./pages.js'), words: () => import('./pages.js'), about: () => import('./pages.js') };
+// Every page is imported on its own route, so a visit only loads what it shows: home.js (with the voice and the hanging line),
+// course.js, pages.js, and the scene (scene.js with the player, Speak, Check, recording and report, and css/scene.css).
+// The service worker precaches all of them for later visits.
+const pages = () => import('./pages.js'), courses = () => import('./course.js');
+const ROUTES = {
+  '': { load: () => import('./home.js'), draw: (m) => m.renderHome(main, course), nav: 'home' },
+  course: { load: courses, draw: (m) => m.renderCourse(main, course), bar: 'stock' },
+  passport: { load: courses, draw: (m) => m.renderPassport(main, course), bar: 'stock' },
+  day: { load: pages, draw: (m, id) => m.renderDay(main, course, id), id: true, part: true, nav: 'course' },
+  words: { load: pages, draw: (m, id) => m.renderWords(main, course, id), part: true },
+  about: { load: pages, draw: (m) => m.renderAbout(main, course) },
+  credits: { load: pages, draw: (m, id) => m.renderCredits(main, course, id) },
+  scene: { load: () => Promise.all([import('./scene.js'), loadStyle('scene')]).then(([m]) => m), draw: (m, id) => m.renderScene(main, course, id), id: true, part: true, bar: 'small', ink: true, nav: 'course' },
+};
 let sceneMod = null;
 const leaveScene = () => sceneMod?.leaveScene();
 
-// Back and Forward return to where the learner was: scroll position and, on the course page, the open range of days.
+// Back and Forward return to where the learner was.
 // Each history entry gets a key; the browser's own restoration runs before the page is drawn, so it is switched off.
 history.scrollRestoration = 'manual';
 const places = new Map();
 let here = null, settled = null, entries = 0;
 function enter() {
-  if (here && settled === here) places.set(here, { y: scrollY, group: $$('.grp').findIndex((g) => g.open) });
+  if (here && settled === here) places.set(here, { y: scrollY });
   here = history.state?.k;
   if (!here) { here = `${Date.now()}.${++entries}`; history.replaceState({ k: here }, ''); }
   return places.get(here);
 }
 
-// A slow network answers a tap at once: after 250 ms a bar under the header, and one announcement
+// A slow network answers a tap at once: after 250 ms a bar at the top edge, and one announcement
 const waitBar = h('div.wait', { 'aria-hidden': 'true', hidden: true });
 let waitTimer;
 function waiting(on) {
@@ -42,6 +57,26 @@ function waiting(on) {
   waitTimer = setTimeout(() => { waitBar.hidden = false; announce('Loading…'); }, 250);
 }
 
+// The photograph travels: a link's picture (js/photo.js, data-photo) becomes the large one (.vt) of the page it opens, and back.
+let pressed = null;
+document.addEventListener('click', (e) => { pressed = e.target.closest?.('a[href^="#/"]'); }, true);
+const nameIt = (el, name) => { el.style.viewTransitionName = name; el.dataset.vt = ''; };
+const onScreen = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };
+/** Call before the page changes; returns what to do right after it has been drawn */
+function carryPhoto() {
+  const a = pressed, main_ = $('main .vt[data-photo]');
+  pressed = null;
+  const from = a?.isConnected ? (a.matches('.ph') ? a : a.querySelector('.ph') || a.closest('[data-shot]')?.querySelector('.ph')) : null;
+  const old = from && onScreen(from) ? from : main_ && onScreen(main_) ? main_ : null;
+  if (old) nameIt(old, 'photo');
+  const day = old?.dataset.photo.replace(/s\d+$/, '');
+  return () => {
+    if (!old) return;
+    const big = $('main .vt[data-photo]') || $$(`main .ph[data-photo^="${day}"]`).find((el) => el.offsetWidth);
+    if (big) nameIt(big, 'photo');
+  };
+}
+
 async function route() {
   // An in-page anchor is not a route: keep the page that is there, or show the course if there is none yet
   const hash = location.hash.startsWith('#/') ? location.hash : '';
@@ -51,17 +86,18 @@ async function route() {
   const my = nextRoute();
   const parts = path.split('/').filter(Boolean);
   const kind = parts[0];
+  const id = parts[1];
+  const r = kind == null ? ROUTES[''] : Object.hasOwn(ROUTES, kind) && (id || !ROUTES[kind].id) ? ROUTES[kind] : null;
   for (const a of $$('[data-nav]')) a.toggleAttribute('aria-current', false);
-  const nav = kind === 'words' ? 'words' : kind === 'about' ? '' : 'home';
-  $(`[data-nav="${nav}"]`)?.setAttribute('aria-current', 'page');
+  $(`[data-nav="${r?.nav ?? kind}"]`)?.setAttribute('aria-current', 'page');
   // Fetch first, outside the view transition, so the animation only wraps a quick DOM swap
   // and a slow network can't hold up the next navigation.
-  const lessonId = kind === 'day' || kind === 'scene' ? parts[1]?.replace(/s\d+$/, '') : null;
+  const lessonId = kind === 'day' || kind === 'scene' ? id?.replace(/s\d+$/, '') : null;
   let mod = null;
-  if (lazy[kind]) {
+  if (r) {
     if (kind === 'scene') leaveScene();
     waiting(true);
-    [mod] = await Promise.all([lazy[kind]().catch(() => null), lessonId && course.days.some((d) => d.id === lessonId) ? loadLesson(lessonId).catch(() => {}) : null]);
+    [mod] = await Promise.all([r.load().catch(() => null), lessonId && course.days.some((d) => d.id === lessonId) ? loadLesson(lessonId).catch(() => {}) : null]);
     if (my !== currentRoute()) return;
     if (kind === 'scene' && mod) sceneMod = mod;
   }
@@ -70,17 +106,22 @@ async function route() {
     if (kind !== 'scene') leaveScene();
     leaveView();
     syncPreview(!kind);
-    if (!kind) renderHome(main, course, { group: back?.group >= 0 ? back.group : null });
+    // the frame: which page this is, its part colour, and how the masthead sits on it
+    const { body } = document;
+    body.dataset.route = !kind ? 'home' : r ? kind : 'none';
+    setPart(r?.part && /^d\d+/.test(id || '') ? id : null);
+    body.dataset.bar = r?.bar || '';
+    body.classList.toggle('on-ink', !!r?.ink);
+    $('#top').classList.toggle('on-stock', r?.bar === 'stock');
+    if (!r) notFound(main);
     // a browser remembers a failed module import for the life of the page, so only a reload can fetch it again
-    else if (lazy[kind] && !mod) loadFailed(main, () => location.reload(), lessonId ? 'The lesson' : 'The page');
-    else if (kind === 'day' && parts[1]) await mod.renderDay(main, course, parts[1]);
-    else if (kind === 'scene' && parts[1]) await mod.renderScene(main, course, parts[1]);
-    else if (kind === 'words') await mod.renderWords(main, course, parts[1]);
-    else if (kind === 'about') mod.renderAbout(main, course);
-    else notFound(main);
+    else if (!mod) loadFailed(main, () => location.reload(), lessonId ? 'The lesson' : 'The page');
+    else await r.draw(mod, id);
+    arrive();
   };
   const land = takeLanding();
-  await transition(render);
+  const arrive = carryPhoto();
+  await transition(render, () => { for (const el of $$('[data-vt]')) { el.style.viewTransitionName = ''; delete el.dataset.vt; } });
   if (my !== currentRoute()) return;
   $('#foot').hidden = false; // after the first page is drawn, so it never shifts
   window.scrollTo(0, back?.y || 0);
@@ -126,6 +167,7 @@ function initSettings() {
     dlg.showModal();
   };
   $('#open-settings').addEventListener('click', open);
+  for (const d of $$('dialog.sheet')) dressSheet(d);
   $('#foot-voices').addEventListener('click', async () => {
     await open();
     const d = $('.about-voices details');
@@ -143,12 +185,12 @@ function banners() {
     const chip = h('button.preview-chip', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'preview-banner', onclick: () => {
       opened = b.hidden; show(opened); store.set('previewSeen', !opened);
     } }, h('span', {}, 'Preview'));
-    $('#top .brand').after(chip);
+    $('#open-settings').after(chip);
     b.replaceChildren(
       h('p', {}, previewNotice()),
       h('button.link-btn', { type: 'button', onclick: () => { opened = false; show(false); store.set('previewSeen', true); } }, 'Got it'));
-    // Home carries the full notice under the Start button (plan 4.2), so there the top banner opens only on request;
-    // on every other route it shows until "Got it", as before.
+    // Home carries the full notice itself, so there the top banner opens only on request;
+    // on every other route it shows until "Got it".
     syncPreview = (home) => show(opened || (!home && !store.get('previewSeen', false)));
   }
   if (reviewOn()) {
@@ -157,7 +199,7 @@ function banners() {
     const vbtn = (v, label) => h('button', { type: 'button', 'aria-pressed': String(settings.variant === v), onclick: (e) => {
       setSetting('variant', v); for (const x of e.currentTarget.parentElement.children) x.setAttribute('aria-pressed', String(x === e.currentTarget));
     } }, label);
-    const exportAll = h('button.btn.small', { type: 'button', onclick: async () => {
+    const exportAll = h('button.btn', { type: 'button', onclick: async () => {
       exportAll.disabled = true;
       try { const all = await Promise.all(course.days.map((d) => loadLesson(d.id))); const n = exportCourseCSV(all); toast(`Exported ${n} rows for ${all.length} days`); }
       catch { toast('Couldn\'t load every day. Check your connection.'); }
@@ -181,13 +223,15 @@ async function boot() {
     course = await loadCourse();
   } catch {
     main.replaceChildren(h('div.state', { role: 'alert' }, h('h1', {}, 'The course didn\'t load'),
-      h('p', {}, 'Check your connection, then reload the page.'), h('button.btn.primary', { type: 'button', onclick: () => location.reload() }, 'Reload')));
+      h('p', {}, 'Check your connection, then reload the page.'), h('button.btn.hot', { type: 'button', onclick: () => location.reload() }, 'Reload')));
     return;
   }
   banners();
   $('#foot-report').hidden = !course.report_url;
   $('#foot-report a').href = course.report_url || '';
-  $('.bar').after(waitBar);
+  document.body.append(waitBar);
+  usePhotos(course.photos);
+  initPress();
   // Skip link: focus moves, the address does not, so reload and Back keep the page
   $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus({ preventScroll: true }); main.scrollIntoView(); });
   addEventListener('hashchange', route);

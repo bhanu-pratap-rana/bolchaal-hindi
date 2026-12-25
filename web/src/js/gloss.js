@@ -1,4 +1,4 @@
-// Words: one player for every glossary word, and the popover with meaning, Roman, audio and "still learning / I know it".
+// Words: one player for every glossary word, and the sheet with meaning, Roman, audio and "still learning / I know it".
 import { setWord, words } from './state.js';
 import { toast } from './util.js';
 
@@ -40,11 +40,5 @@ export function initGloss() {
         if (chip.textContent.startsWith(current.hi)) chip.dataset.know = words[current.hi] || '';
       }
     });
-  }
-  // light dismiss where closedby isn't supported
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
-      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-    }
   }
 }

@@ -14,7 +14,7 @@ const SEEK_KEYS = { ArrowLeft: { sec: -1 }, ArrowDown: { sec: -1 }, ArrowRight: 
 
 export class PlayerBar {
   constructor({ speed, onToggle, onStep, onReplay, onSpeed, onSeek, onSeekKey }) {
-    this.playBtn = h('button.play', { type: 'button', 'aria-label': 'Play', onclick: onToggle }, svg('play', true));
+    this.playBtn = h('button.key.play', { type: 'button', 'aria-label': 'Play', onclick: onToggle }, svg('play'));
     this.segs = h('div.segs', { 'aria-hidden': 'true' });
     this.head = h('span.playhead', { 'aria-hidden': 'true' });
     this.range = h('input', { type: 'range', min: '0', max: '1000', value: '0', step: '1', 'aria-label': 'Position in the conversation',
@@ -31,16 +31,16 @@ export class PlayerBar {
       h('div.timeline', {}, this.now, h('div.track', { 'aria-hidden': 'true' }, this.segs, this.head), this.range),
       h('div.controls', {},
         h('div.ctl-main', {},
-          h('button.icon-btn', { type: 'button', 'aria-label': 'Previous line', 'aria-keyshortcuts': 'J', onclick: () => onStep(-1) }, svg('prev')),
+          h('button.tool', { type: 'button', 'aria-label': 'Previous line', 'aria-keyshortcuts': 'J', onclick: () => onStep(-1) }, svg('prev')),
           this.playBtn,
-          h('button.icon-btn', { type: 'button', 'aria-label': 'Next line', 'aria-keyshortcuts': 'L', onclick: () => onStep(1) }, svg('next')),
-          h('button.icon-btn', { type: 'button', 'aria-label': 'Replay this line', 'aria-keyshortcuts': 'R', onclick: onReplay }, svg('replay'))),
+          h('button.tool', { type: 'button', 'aria-label': 'Next line', 'aria-keyshortcuts': 'L', onclick: () => onStep(1) }, svg('next')),
+          h('button.tool', { type: 'button', 'aria-label': 'Replay this line', 'aria-keyshortcuts': 'R', onclick: onReplay }, svg('replay'))),
         h('div.ctl-side', {}, this.speedBtn, this.timeEl)),
       h('p.keys', {}, 'Keyboard: Space plays or pauses, J and L move a line, R replays the line.')));
   }
 
   setPlaying(playing) {
-    this.playBtn.replaceChildren(svg(playing ? 'pause' : 'play', true));
+    this.playBtn.replaceChildren(svg(playing ? 'pause' : 'play'));
     this.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   }
   setDisabled(off) { this.playBtn.disabled = off; }

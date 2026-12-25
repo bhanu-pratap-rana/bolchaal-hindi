@@ -4,18 +4,17 @@ import { ScenePlayer, mediaSession } from './player.js';
 import { buildQuestions } from './check.js';
 import { MAX_TAKE, Recorder, micErrorMessage, recordSupported } from './record.js';
 import { mark, marks, reviewOn, reviewer, setReviewer } from './review.js';
-import { markScene, onSettings, picturesHidden, progress, setLastPlace, setSetting, settings, words } from './state.js';
+import { markScene, nextSpeed, onSettings, progress, setLastPlace, setSetting, settings, words } from './state.js';
 import { aiVoice, announce, fmtTime, h, roleColors, roleMarks, setTitle, speakerName, toast } from './util.js';
 import { crumbs, loadFailed, loading, notFound } from './views.js';
 import { openGloss, stopWord } from './gloss.js';
 import { svg } from './icons.js';
 import { otherSavedVariant } from './offline.js';
+import { photo } from './photo.js';
 import { currentRoute } from './route.js';
 import { openReport } from './report.js';
 import { PlayerBar } from './scene-player-ui.js';
 import { castStrip, lineRow, linkWords, setHidden } from './scene-lines.js';
-
-const SPEEDS = [0.6, 0.8, 1, 1.2];
 
 let active = null; // the scene currently on screen, so the router can tear it down
 
@@ -103,24 +102,25 @@ class SceneView {
     this.castEl = cast;
     this.modeBtns = ['listen', 'speak', 'check'].map((m) => h('button', { type: 'button', 'data-mode': m, 'aria-pressed': String(this.mode === m),
       onclick: () => this.setMode(m) },
-    h('span.hi-ui', { lang: 'hi', 'data-hi-only': '' }, { listen: 'सुनें', speak: 'बोलें', check: 'जाँचें' }[m]),
+    h('span', { lang: 'hi', 'data-hi-only': '' }, { listen: 'सुनें', speak: 'बोलें', check: 'जाँचें' }[m]),
     { listen: 'Listen', speak: 'Speak', check: 'Check' }[m]));
     // The script question from the old first-run form lives here now (plan 4.2), with the two existing options; Settings keeps all three
     this.scriptBtns = [['both', 'Hindi + Roman'], ['roman', 'Roman only']].map(([value, label]) => h('button', { type: 'button',
       'data-script': value, 'aria-pressed': String(settings.script === value), onclick: () => setSetting('script', value) }, label));
     this.body = h('div.scene-body');
-    this.navEl = h('nav.day-actions.scene-nav', { 'aria-label': 'Other scenes' });
+    this.navEl = h('nav.acts.scene-nav', { 'aria-label': 'Other scenes' });
     this.aside = h('aside.aside', { 'aria-label': 'About this scene' });
     const prev = lesson.scenes[this.idx - 1], next = lesson.scenes[this.idx + 1];
     this.navEl.append(...[prev ? h('a.btn', { href: `#/scene/${prev.id}` }, 'Previous scene') : null,
       next ? h('a.btn.onward', { href: `#/scene/${next.id}` }, 'Next scene') : h('a.btn.onward', { href: `#/day/${lesson.id}` }, `Back to day ${lesson.day}`)].filter(Boolean));
     this.main.classList.add('has-player');
     this.main.replaceChildren(
+      photo(scene.id, { eager: true, sizes: '(min-width:900px) 40vw, 100vw', cls: 'scene-photo vt shade', attrs: { 'data-bleed': 'photo' } }),
       crumbs([`Day ${lesson.day}`, `#/day/${lesson.id}`], [`Scene ${this.idx + 1} of ${lesson.scenes.length}`]),
       h('div.scene', {},
         h('div', {},
           this.sceneHead = h('header.scene-head', {},
-            h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
+            h('p.t-hi.big', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
             h('h1', { tabindex: '-1', id: 'scene-title' }, scene.title_en),
             scene.situation ? h('p.situation', {}, scene.situation) : null,
             h('div.head-tools', {},
@@ -146,7 +146,7 @@ class SceneView {
       onStep: (d) => this.step(d),
       onReplay: () => this.replay(Math.max(0, this.player.index)),
       onSpeed: () => {
-        const n = SPEEDS[(SPEEDS.indexOf(settings.speed) + 1) % SPEEDS.length] || 1;
+        const n = nextSpeed(settings.speed);
         setSetting('speed', n);
         this.bar.setSpeed(n);
         announce(`Speed ${n} times`);
@@ -345,10 +345,10 @@ class SceneView {
     this.errorEl = other ? h('div.state', { role: 'alert' },
       h('h2', {}, 'The audio for this scene didn\'t load'),
       h('p', {}, `You're offline, and this day is saved for ${who(other)} learner, not ${who(this.v)} learner.`),
-      h('button.btn.primary', { type: 'button', onclick: () => setSetting('variant', other) }, `Switch to ${who(other)} learner`)) : h('div.state', { role: 'alert' },
+      h('button.btn.hot', { type: 'button', onclick: () => setSetting('variant', other) }, `Switch to ${who(other)} learner`)) : h('div.state', { role: 'alert' },
       h('h2', {}, 'The audio for this scene didn\'t load'),
       h('p', {}, navigator.onLine ? 'Check your connection, then try again.' : 'You\'re offline. Save a day for offline use while you have a connection.'),
-      h('button.btn.primary', { type: 'button', onclick: () => { this.retried = true; this.loadAudio(true); } }, 'Try again'));
+      h('button.btn.hot', { type: 'button', onclick: () => { this.retried = true; this.loadAudio(true); } }, 'Try again'));
     this.body.prepend(this.errorEl);
   }
 
@@ -423,7 +423,7 @@ class SceneView {
       pr.heard && this.mode === 'listen' && !this.finished ? h('section.panel.done-card', {},
         h('h2', {}, 'You\'ve heard this scene'),
         h('p', {}, pr.best != null ? `Best check score: ${pr.best} of ${pr.total}.` : 'Try Speak mode to say your lines, or Check to test your listening.'),
-        h('div.day-actions', {},
+        h('div.acts', {},
           this.mode !== 'speak' ? h('button.btn', { type: 'button', onclick: () => this.setMode('speak') }, 'Practise speaking') : null,
           next ? h('a.btn', { href: `#/scene/${next.id}` }, 'Next scene') : h('a.btn', { href: `#/day/${this.lesson.id}` }, 'Finish the day'))) : null,
       inScene.length ? h('section.panel', {},
@@ -501,8 +501,8 @@ class SceneView {
           : dayDone ? 'You\'ve heard every scene of this day. Practise your lines, or move on to the next day.'
             : 'Now say your side in Speak mode, or test your listening in Check.'),
       h('div.end-actions', {},
-        speaking ? null : h('button.btn.primary', { type: 'button', onclick: () => this.setMode('speak') }, 'Practise my lines'),
-        h(`button.btn${speaking ? '.primary' : ''}`, { type: 'button', onclick: () => this.setMode('check') }, 'Check my listening'),
+        speaking ? null : h('button.btn.hot', { type: 'button', onclick: () => this.setMode('speak') }, 'Practise my lines'),
+        h(`button.btn${speaking ? '.hot' : ''}`, { type: 'button', onclick: () => this.setMode('check') }, 'Check my listening'),
         next ? h('a.btn', { href: `#/scene/${next.id}` }, 'Next scene')
           : h('a.btn', { href: `#/day/${nextDay || this.lesson.id}` }, nextDay ? 'Start the next day' : 'Back to the day')));
     this.body.append(card);
@@ -630,7 +630,7 @@ class SceneView {
       const state = turn.dataset.state;
       const lead = state === 'recording' ? stop : modelHeard ? goOn : state === 'recorded' ? compare : canRecord ? rec : hear;
       const order = state === 'recording' ? [stop] : state === 'recorded' ? [compare, again, goOn] : canRecord ? [rec, hear, goOn] : [hear, goOn];
-      for (const b of [rec, hear, compare, again, goOn]) b.classList.toggle('primary', b === lead);
+      for (const b of [rec, hear, compare, again, goOn]) b.classList.toggle('hot', b === lead);
       if (order.length !== acts.children.length || order.some((b, k) => acts.children[k] !== b)) acts.replaceChildren(...order);
       return lead;
     };
@@ -642,7 +642,7 @@ class SceneView {
       lead.focus({ preventScroll: true });
       turn.scrollIntoView({ block: 'nearest', behavior: this.still ? 'auto' : 'smooth' }); // clear of the player (scroll-padding)
     };
-    this.turnFocus = () => { acts.querySelector('.primary, .rec-stop')?.focus({ preventScroll: true }); turn.scrollIntoView({ block: 'nearest' }); };
+    this.turnFocus = () => { acts.querySelector('.hot, .rec-stop')?.focus({ preventScroll: true }); turn.scrollIntoView({ block: 'nearest' }); };
     /** the model is about to be heard, from this band, the line's own play button or the player */
     this.turnHeard = () => { this.heard.add(j); this.practised.add(j); reveal(); modelHeard = true; paint(); };
     el.append(turn);
@@ -669,14 +669,14 @@ class SceneView {
       const q = qs[n];
       const t = lineText(this.scene.lines[q.line], this.v);
       const dots = h('span.qdots', { 'aria-hidden': 'true' }, qs.map((_, j) => h('i', { class: j < n ? (results[j] ? 'ok' : 'no') : j === n ? 'now' : '' })));
-      const hear = h('button.round.q-play', { type: 'button', 'aria-label': 'Hear the line', onclick: () => this.replay(q.line) }, svg('play', true));
+      const hear = h('button.key.q-play', { type: 'button', 'aria-label': 'Hear the line', onclick: () => this.replay(q.line) }, svg('play', true));
       const title = { meaning: 'Listen. What does this line mean?', spot: 'Listen. Which word do you hear?', gap: 'Listen. Which word fills the gap?' }[q.kind];
       const prompt = q.kind === 'gap' ? [
         h('p.prompt-hi', { lang: 'hi', 'data-hi-only': '' }, ...q.masked.split('\u0000').flatMap((part, k) => k ? [h('span.gap', { role: 'img', 'aria-label': 'missing word' }, '?'), part] : [part])),
         h('p', { 'data-ro-only': '' }, q.maskedRoman),
         h('p.hint', {}, t.en)] : [];
       const feedback = h('div.feedback', { role: 'status' });
-      const nextBtn = h('button.btn.primary', { type: 'button', hidden: true }, n + 1 < qs.length ? 'Next question' : 'See my score');
+      const nextBtn = h('button.btn.hot', { type: 'button', hidden: true }, n + 1 < qs.length ? 'Next question' : 'See my score');
       const opts = h('ul.opts', {}, q.options.map((o) => {
         const isObj = typeof o === 'object';
         return h('li', {}, h('button.opt', { type: 'button', 'data-val': isObj ? o.hi : o }, h('span.opt-t', {},
@@ -716,7 +716,7 @@ class SceneView {
       markScene(this.scene.id, { best, total: qs.length });
       const full = score === qs.length;
       const next = this.lesson.scenes[this.idx + 1];
-      const cls = (solid) => `.btn${solid ? '.primary' : ''}`;
+      const cls = (solid) => `.btn${solid ? '.hot' : ''}`;
       const onward = next ? h('a' + cls(full), { href: `#/scene/${next.id}` }, 'Next scene') : h('a' + cls(full), { href: `#/day/${this.lesson.id}` }, `Back to day ${this.lesson.day}`);
       const retry = h('button' + cls(!full), { type: 'button', onclick: () => { this.renderCheck(attempt + 1); } }, 'Try new questions');
       const relisten = h('button.btn', { type: 'button', onclick: () => this.setMode('listen') }, 'Listen again');
@@ -724,7 +724,7 @@ class SceneView {
         h('p', {}, full ? 'Every one right.' : 'Replay the scene in Listen mode and try again with new questions.'),
         h('ul.results', {}, qs.map((q, k) => h('li', { 'data-r': results[k] ? 'ok' : 'no' }, h('span.res-mark', {}, ...verdict(results[k], results[k] ? 'Right.' : 'Not quite.')),
           h('div', {}, texts(lineText(this.scene.lines[q.line], this.v), 'p')),
-          h('button.icon-btn', { type: 'button', 'aria-label': `Play line ${q.line + 1}`, onclick: () => this.replay(q.line) }, svg('play'))))),
+          h('button.tool', { type: 'button', 'aria-label': `Play line ${q.line + 1}`, onclick: () => this.replay(q.line) }, svg('play'))))),
         h('div.end-actions', {}, full ? [onward, retry, relisten] : [retry, relisten, onward]));
       toTop();
       this.renderAside();

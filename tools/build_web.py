@@ -8,8 +8,9 @@ Combines content/lessons/*.json with media/manifest.json (audio + cues from
 build_audio.py), writes dist/data/course.json (small index) and
 dist/data/lessons/<id>.json (loaded on demand), copies only the audio the
 included lessons use, and stamps the service worker with a build version. Scenes mapped in content/scene-settings.json get a
-`backdrop` name in their lesson data; the SVGs in web/src/art are copied with the rest of web/src and are part of
-the service worker shell. course.json also carries a small `hero` entry for the home page (docs/redesign-plan.md 4.1):
+`backdrop` name in their lesson data (drawings in web/src/art; the current design shows photographs instead).
+Photos: content/photos.json is written to data/photos.json (credits page) and, reduced to what a picture needs, into
+course.json (`photos`); each lesson lists its own files for the offline pack. They are not in the service worker shell. course.json also carries a small `hero` entry for the home page (docs/redesign-plan.md 4.1):
 the first line of the first scene of the first built day, read from the lesson here, never copied by hand.
 """
 from __future__ import annotations
@@ -49,13 +50,49 @@ def hero_entry(lesson: dict, scene_audio: dict, voices: dict) -> dict:
         hero["f"] = {k: line["f"][k] for k in ("hi", "roman") if k in line["f"]}
     hero["voice"] = {v: voices[slot]["label"] for v, slot in role["voice"].items() if slot in voices}
     hero["audio"] = {v: a["audio"] for v, a in scene_audio["variants"].items()}
+    hero["cue"] = {v: a["cues"][0] for v, a in scene_audio["variants"].items() if a.get("cues")}
     return hero
 
 
-def pack_bytes(lesson: dict, media: Path) -> dict[str, int]:
-    """Audio bytes of an offline day pack per learner variant (web/src/js/offline.js shows it before the download)."""
+def photo_map(credits: list[dict], photos: Path) -> dict[str, dict]:
+    """What js/photo.js needs to draw each photo, keyed by file stem: subject for alt text, focus point, widths of the
+    large file (w) and of the small one (s, absent when there is none). Raises when a credited file is missing."""
+    out = {}
+    for c in credits:
+        stem = Path(c["file"]).stem
+        entry = {"alt": c["subject"], "focus": c["focus"], "w": webp_width(photos / c["file"])}
+        if c.get("small"):
+            if c["small"] != f"{stem}-s.webp":
+                raise ValueError(f"{c['small']}: the small file must be called {stem}-s.webp")
+            entry["s"] = webp_width(photos / c["small"])
+        out[stem] = entry
+    return out
+
+
+def webp_width(path: Path) -> int:
+    """Pixel width from a WebP header (lossy, lossless or extended)."""
+    b = path.read_bytes()[:30]
+    kind = b[12:16]
+    if b[:4] != b"RIFF" or b[8:12] != b"WEBP":
+        raise ValueError(f"{path}: not a WebP file")
+    if kind == b"VP8 ":
+        return int.from_bytes(b[26:28], "little") & 0x3FFF
+    if kind == b"VP8L":
+        return (int.from_bytes(b[21:25], "little") & 0x3FFF) + 1
+    return int.from_bytes(b[24:27], "little") + 1
+
+
+def lesson_photos(lesson: dict, photos: dict[str, dict]) -> list[str]:
+    """Files of the day's own photo and of any scene photo (<scene id>.webp), for the offline pack."""
+    ids = [lesson["id"], *(s["id"] for s in lesson["scenes"])]
+    return [f"photos/{i}{x}.webp" for i in ids if i in photos for x in (["-s", ""] if "s" in photos[i] else [""])]
+
+
+def pack_bytes(lesson: dict, media: Path, src: Path = SRC) -> dict[str, int]:
+    """Bytes of an offline day pack per learner variant: audio and photos (web/src/js/offline.js shows it before the download)."""
     words = {w["audio"] for w in lesson.get("vocab", []) if w.get("audio")}
-    return {v: sum((media / rel).stat().st_size for rel in words | {s["variants"][v]["audio"] for s in lesson["scenes"]})
+    pictures = sum((src / rel).stat().st_size for rel in lesson.get("photos", []))
+    return {v: pictures + sum((media / rel).stat().st_size for rel in words | {s["variants"][v]["audio"] for s in lesson["scenes"]})
             for v in ("m", "f")}
 
 
@@ -72,6 +109,12 @@ def main() -> int:
     manifest = json.loads((MEDIA / "manifest.json").read_text())
     settings_path = ROOT / "content/scene-settings.json"
     backdrops = json.loads(settings_path.read_text())["scenes"] if settings_path.exists() else {}
+    credits = json.loads((ROOT / "content/photos.json").read_text(encoding="utf-8"))
+    try:
+        photos = photo_map(credits, SRC / "photos")
+    except (OSError, ValueError) as err:
+        print(f"ERROR photos: {err}", file=sys.stderr)
+        return 1
     lexicon = json.loads((ROOT / "content/pronunciation.json").read_text())["replace"]
     lessons = [json.loads(p.read_text()) for p in sorted((ROOT / "content/lessons").glob("*.json"))]
     keep = [L for L in lessons if L.get("status") in LEVELS[args.only]]
@@ -111,6 +154,7 @@ def main() -> int:
             v["audio"] = audio["vocab"].get(v["hi"])
             if v["audio"]:
                 used.add(v["audio"])
+        L["photos"] = lesson_photos(L, photos)
         L["pack"] = pack_bytes(L, MEDIA)
         (out / "data/lessons" / f"{L['id']}.json").write_text(json.dumps(L, ensure_ascii=False, separators=(",", ":")))
         days.append({"id": L["id"], "day": L["day"], "status": L["status"], "title_hi": L["title_hi"],
@@ -129,7 +173,7 @@ def main() -> int:
             h.update(p.read_bytes())
     version = h.hexdigest()[:10]
     course = {"version": version, "preview": args.only != "published", "profile": manifest["profile"],
-              "voices": voices, "report_url": args.report_url, "days": days}
+              "voices": voices, "report_url": args.report_url, "photos": photos, "days": days}
     if keep:
         first = keep[0]
         hero = hero_entry(first, manifest["lessons"][first["id"]]["scenes"][first["scenes"][0]["id"]], voices)
@@ -139,15 +183,18 @@ def main() -> int:
         course["hero"] = hero
     (out / "data/course.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
 
+    (out / "data/photos.json").write_text(json.dumps(credits, ensure_ascii=False, separators=(",", ":")))
+
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
-                   and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json")
-                   and "media" not in p.parts and "lessons" not in p.parts and p.name != "sw.js")
+                   and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
+                   and not {"media", "lessons", "photos", "art"} & set(p.relative_to(out).parts) and p.name != "sw.js")
     sw = (out / "sw.js").read_text().replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (out / "sw.js").write_text(sw)
     (out / ".nojekyll").write_text("")
     shutil.copy2(out / "index.html", out / "404.html")
     (out / "_headers").write_text(
         "/media/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+        "/photos/*\n  Cache-Control: public, max-age=604800\n"
         "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/data/*\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n")
     if not days:

@@ -5,6 +5,8 @@
 // - Audio: from a cache (offline day packs, played audio) first. On a miss the page hears the file while it downloads and the
 //   same download fills bch-audio, so nothing waits for the whole file and nothing is fetched twice.
 //   File names carry a content hash, so cached audio never goes stale.
+// - Photos: not part of the install. From a cache (a saved day, or seen before) first, else the network, and then kept in
+//   bch-runtime. js/photo.js falls back to the small file, then to a flat colour, when neither is there.
 // Old shell and runtime caches are deleted when a new version activates; bch-packs and bch-audio are kept.
 const VERSION = '__VERSION__';
 const SHELL = `bch-shell-${VERSION}`;
@@ -41,9 +43,10 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   const path = url.pathname;
   // js/offline.js saves a pack with cache: 'reload': straight to the network, no cached lesson and no second copy in bch-audio
-  if (req.cache === 'reload' && /\/(media|data)\//.test(path)) return;
+  if (req.cache === 'reload' && /\/(media|data|photos)\//.test(path)) return;
   if (path.includes('/media/')) { e.respondWith(media(e, url.origin + path)); return; }
   if (path.includes('/data/')) { e.respondWith(networkFirst(e)); return; }
+  if (path.includes('/photos/')) { e.respondWith(photo(e)); return; }
   if (req.mode === 'navigate') { e.respondWith(caches.match('./', { cacheName: SHELL }).then((r) => r || fetch(req))); return; }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)));
 });
@@ -94,6 +97,16 @@ async function networkFirst(e) {
   if (!copy) return net.catch(() => Response.error());
   const res = await Promise.race([net.catch(() => null), sleep(DATA_WAIT)]);
   return res && res.status < 500 ? res : copy;
+}
+
+// ---------- photos ----------
+async function photo(e) {
+  const req = e.request;
+  const hit = await caches.match(req.url).catch(() => null);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(RUNTIME).then((c) => c.put(req.url, copy)).catch(() => {})); }
+  return res;
 }
 
 // ---------- audio ----------

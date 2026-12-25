@@ -1,12 +1,16 @@
-// Day page, Words page and About page. Imported on those routes only, so the course page stays small.
+// Day page, Words page, About page and photo credits. Imported on those routes only.
+// TEMPORARY LAYOUT: working and complete on the new foundation; the magazine pages are still to be built.
 import { lineText, loadLesson } from './data.js';
-import { dayProgress, onSettings, picturesHidden, progress, setWord, settings, words } from './state.js';
+import { dayProgress, progress, setWord, settings, words } from './state.js';
 import { aiVoice, h, markEl, roleColors, roleMarks, setTitle, speakerName, toast } from './util.js';
 import { saveControl } from './offline.js';
 import { exportCSV, reviewCounts, reviewOn } from './review.js';
 import { currentRoute, onLeave } from './route.js';
 import { playWord } from './gloss.js';
 import { svg } from './icons.js';
+import { hang } from './line.js';
+import { partOf } from './parts.js';
+import { creditLine, creditLink, loadCredits, photo } from './photo.js';
 import { crumbs, loadFailed, loading, notFound, scenes, voiceItems } from './views.js';
 
 // ---------- day ----------
@@ -25,26 +29,32 @@ export async function renderDay(main, course, dayId) {
   const known = vocab.filter((w) => words[w.hi] === 'known').length;
   const nextDay = course.days[course.days.indexOf(day) + 1];
   const sceneHref = (d) => `#/scene/${(d.scenes.find((s) => !progress[s.id]?.heard) || d.scenes[0]).id}`;
-  main.replaceChildren(crumbs([`Day ${day.day}`]),
+  const say = h('div.day-hi', { 'aria-hidden': 'true', 'data-hi-only': '' });
+  main.replaceChildren(
+    h('header.day-top.on-stock.print', { class: `day-top on-stock print ${partOf(day.day).id}`, 'data-bleed': 'photo', 'data-sheet': '' },
+      photo(day.id, { eager: true, sizes: '(min-width:900px) 58vw, 100vw', cls: 'vt', alt: true }),
+      say, h('p.sr-only', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
+      h('h1', {}, `Day ${day.day}. ${lesson.title_en}`),
+      done ? h('p.day-done', {}, `Day ${day.day} complete: you've heard every scene.`) : null,
+      h('div.acts', {},
+        done && nextDay ? [h('a.btn.hot', { href: sceneHref(nextDay) }, `Start day ${nextDay.day}`), h('a.btn', { href: `#/scene/${day.scenes[0].id}` }, 'Listen again')]
+          : h('a.btn.hot', { href: sceneHref(day) }, done ? 'Listen again' : pr.heard ? 'Next scene' : `Start day ${day.day}`)),
+      h('p.hint', {}, `${pr.heard} of ${scenes(pr.total)} heard. ${known} of ${vocab.length} words marked as known.`)),
+    crumbs([`Day ${day.day}`]),
     h('div.day', {},
-      h('header.day-head', {},
-        h('p.day-hi', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
-        h('h1', {}, `Day ${day.day}. ${lesson.title_en}`),
-        done ? h('p.day-done', {}, `Day ${day.day} complete: you've heard every scene.`) : null,
-        h('div.day-actions', {},
-          done && nextDay ? [h('a.btn.primary', { href: sceneHref(nextDay) }, `Start day ${nextDay.day}`), h('a.btn', { href: `#/scene/${day.scenes[0].id}` }, 'Listen again')]
-            : h('a.btn.primary', { href: sceneHref(day) }, done ? 'Listen again' : pr.heard ? 'Next scene' : `Start day ${day.day}`)),
-        h('p.hint', {}, `${pr.heard} of ${scenes(pr.total)} heard. ${known} of ${vocab.length} words marked as known.`),
-        h('span.meter', { 'aria-hidden': 'true', style: { '--v': `${(pr.heard / pr.total) * 100}%` } }, h('i'))),
       lesson.scenes.length === 1 ? onlyScene(course, lesson) : sceneList(lesson),
-      h('div.day-side', {}, dayPicture(lesson),
+      h('div.day-side', {},
         vocab.length ? h('section', { 'aria-labelledby': 'day-words' },
           h('h2#day-words', {}, 'Words for this day'),
           h('ul.day-words', {}, vocab.slice(0, 8).map((w) => h('li', {}, hearWord(w), h('span.dw', {},
             h('span.wh', { lang: 'hi', 'data-hi-only': '' }, w.hi), ' ', h('span.wr', { 'data-ro-only': '' }, w.roman), h('span.we', {}, w.en))))),
           h('a.more', { href: `#/words/${dayId}` }, `All ${vocab.length} words`)) : null,
         h('div.save', {}, saveControl(lesson, course.version)),
-        reviewOn() ? reviewPanel(lesson) : null)));
+        reviewOn() ? reviewPanel(lesson) : null, creditLink(day.id))));
+  const line = hang(say, { hi: lesson.title_hi }, { silent: true, bars: false, max: innerWidth >= 900 ? 150 : 84, rows: innerWidth >= 900 ? 2 : 3 });
+  say.addEventListener('pointerdown', (e) => line.dip(line.near(e.clientX, e.clientY), 2));
+  line.strum(1);
+  onLeave(() => line.destroy());
 }
 
 function sceneList(lesson) {
@@ -76,36 +86,6 @@ function onlyScene(course, lesson) {
     h('a.more', { href: `#/scene/${s.id}` }, `All ${s.lines.length} lines`));
 }
 
-/** One decorative picture per day (content/scene-settings.json), beside the scenes from 1280 px; never requested below that */
-function dayPicture(lesson) {
-  const name = lesson.scenes.find((s) => s.backdrop)?.backdrop;
-  if (!name) return null;
-  const box = h('div.day-art', { 'aria-hidden': 'true', hidden: true });
-  const wide = matchMedia('(min-width: 1280px)');
-  let url = null;
-  const paint = () => {
-    if (url) URL.revokeObjectURL(url);
-    url = null;
-    box.hidden = !wide.matches || picturesHidden();
-    if (box.hidden) { box.replaceChildren(); return; }
-    const img = h('img', { src: `art/${name}.svg`, alt: '', 'aria-hidden': 'true', width: '1600', height: '700', loading: 'lazy', decoding: 'async' });
-    box.replaceChildren(img);
-    // An <img> follows the system colour scheme, not a theme chosen in Settings. When they differ, restyle a copy.
-    const { theme } = settings;
-    if (theme === 'system' || (theme === 'dark') === matchMedia('(prefers-color-scheme: dark)').matches) return;
-    fetch(img.src).then((r) => r.text()).then((text) => {
-      if (!img.isConnected) return;
-      const own = text.replace(/@media\s*\(prefers-color-scheme:\s*dark\)/g, theme === 'dark' ? '@media all' : '@media not all');
-      img.src = url = URL.createObjectURL(new Blob([own], { type: 'image/svg+xml' }));
-    }).catch(() => {});
-  };
-  paint();
-  wide.addEventListener('change', paint);
-  const off = onSettings((k) => { if (k === 'hidePictures' || k === 'theme') paint(); });
-  onLeave(() => { wide.removeEventListener('change', paint); off(); if (url) URL.revokeObjectURL(url); });
-  return box;
-}
-
 function reviewPanel(lesson) {
   const c = reviewCounts(lesson);
   return h('section.panel', { 'aria-label': 'Reviewer tools' },
@@ -114,7 +94,7 @@ function reviewPanel(lesson) {
     h('button.btn', { type: 'button', onclick: () => { const n = exportCSV(lesson); toast(`Exported ${n} rows`); } }, 'Export review CSV'));
 }
 
-const hearWord = (w) => (w.audio ? h('button.icon-btn', { type: 'button', 'aria-label': `Hear ${w.roman}`, onclick: () => playWord(w.audio) }, svg('play')) : h('span.icon-gap'));
+const hearWord = (w) => (w.audio ? h('button.key.sm', { type: 'button', 'aria-label': `Hear ${w.roman}`, onclick: () => playWord(w.audio) }, svg('play')) : h('span.icon-gap'));
 
 // ---------- words ----------
 const PAGE = 60; // rows drawn at first; a search or a day is usually shorter than this
@@ -203,7 +183,7 @@ export async function renderWords(main, course, dayId) {
   const daySel = h('select', { 'aria-label': 'Day', onchange: (e) => { dayId = e.target.value; clearTimeout(timer); location.hash = address(); } },
     h('option', { value: '' }, 'Every day'), course.days.map((d) => h('option', { value: d.id, selected: d.id === dayId }, `Day ${d.day}`)));
   main.replaceChildren(crumbs(['Words and phrases']),
-    h('header.day-head', {}, h('h1', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
+    h('header.page-head', {}, h('h1', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
       h('p.hint', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.')),
     h('div.words-tools', {}, search, daySel, sel), count, gone, none, phraseHead, phrases, wordHead, list, more);
   onLeave(() => clearTimeout(timer));
@@ -228,7 +208,7 @@ export function renderAbout(main, course) {
   const p = (...kids) => h('p', {}, kids);
   const sceneCount = course.days.reduce((n, d) => n + d.scenes.length, 0);
   main.replaceChildren(crumbs(['About']), h('article.about', {},
-    h('header.day-head', {}, h('h1', {}, 'About this course'),
+    h('header.page-head', {}, h('h1', {}, 'About this course'),
       h('p.lede', {}, 'Spoken Hindi for travellers and international students. You hear short everyday conversations, follow them line by line, then practise your side.')),
     part('about-course', 'What is in it',
       p(`${course.days.length} days, ${sceneCount} scenes. Each line is shown in Hindi, in Roman letters and in English. Hindi verbs change with the speaker, so the course has a version for a man and one for a woman.`)),
@@ -243,9 +223,26 @@ export function renderAbout(main, course) {
     part('about-report', 'Report a mistake',
       p('Use the flag next to a line to describe what is wrong with it, then share or copy the report. Nothing is sent automatically.'),
       course.report_url ? p(h('a', { href: course.report_url }, 'Open a GitHub issue'), ' for anything else.') : null),
+    part('about-photos', 'Photographs',
+      p('Every photograph shows a real place in India, used under a free licence. The people in them have nothing to do with the course or its voices.'),
+      p(h('a', { href: '#/credits' }, 'Photo credits'))),
     part('about-fonts', 'Fonts',
-      p('Dialogue is set in Tiro Devanagari Hindi by Tiro Typeworks, and the interface in Mukta by Ek Type. Both are used under the SIL Open Font License 1.1.'),
-      licence('Tiro Devanagari Hindi licence', 'fonts/OFL-Tiro-Devanagari-Hindi.txt'), licence('Mukta licence', 'fonts/OFL-Mukta.txt'))));
+      p('Everything is set in Anek Devanagari and Anek Latin by Ek Type, used under the SIL Open Font License 1.1.'),
+      licence('Anek licence', 'fonts/OFL-Anek-Devanagari.txt'))));
+}
+
+// ---------- photo credits ----------
+export async function renderCredits(main, course, id) {
+  setTitle('Photo credits');
+  const my = currentRoute();
+  let list;
+  try { list = await loadCredits(); } catch { if (my === currentRoute()) loadFailed(main, () => renderCredits(main, course, id), 'The credits'); return; }
+  if (my !== currentRoute()) return;
+  main.replaceChildren(crumbs(['Photo credits']), h('header.page-head', {}, h('h1', {}, 'Photo credits'),
+    h('p.lede', {}, 'Every photograph shows a real place in India and is used under its licence.')),
+  h('ul.credits', {}, list.map((c) => { const pid = c.file.replace(/\.webp$/, ''); return h('li', { id: `credit-${pid}`, 'data-here': pid === id },
+    photo(pid, { sizes: '140px' }), h('p', {}, creditLine(c))); })));
+  if (id) requestAnimationFrame(() => document.getElementById(`credit-${id}`)?.scrollIntoView({ block: 'center' }));
 }
 
 /** The licence text opens in place (a plain link would be answered by the service worker with the app itself) */

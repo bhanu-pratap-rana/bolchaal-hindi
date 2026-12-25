@@ -1,0 +1,286 @@
+/* scene view */
+.scene{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.scene-body{margin-top:16px}
+.scene-nav{margin-top:24px}
+@media (min-width:768px){.scene{max-width:640px}}
+@media (min-width:1280px){.scene{max-width:none;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:start}
+  .scene>:first-child{grid-column:1 / span 7}.scene>.aside{grid-column:9 / -1}}
+.scene-head .t-hi{font:700 1.5rem/1.4 var(--f);color:var(--text-2);margin-bottom:4px}
+.situation{color:var(--text-2);margin-top:8px;max-width:65ch}
+/* scene header tools hang from one rule: practice modes as tabs, then the script choice as plain text (plan 4.2) */
+.head-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:16px;border-top:1px solid var(--line)}
+.modes{display:flex;flex-wrap:wrap;gap:0 24px}
+.modes button{min-height:48px;min-width:44px;padding:3px 0 0;border:0;background:none;color:var(--text-2);font-weight:600;cursor:pointer}
+.modes button:hover,.script button:hover{color:var(--text)}
+.modes button[aria-pressed="true"]{color:var(--text);box-shadow:inset 0 3px 0 var(--text)}
+.modes .hi-ui{margin-right:.35em}
+.script-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+.script-q{font-size:var(--fs-meta);line-height:1.4;color:var(--text-2)}
+.script{display:flex;gap:16px}
+.script button{min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--text-2);font-size:var(--fs-meta);cursor:pointer}
+.script button[aria-pressed="true"]{color:var(--text);font-weight:600;text-decoration:underline;text-decoration-color:var(--text);text-decoration-thickness:2px;text-underline-offset:6px}
+@media (min-width:768px){.head-tools{flex-wrap:nowrap}}
+@media (max-width:359px),(min-width:768px){.script-q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* cast strip: a ruled list, mark + name + voice. Identity is the mark shape and the name; colour only repeats it. */
+.cast{display:flex;flex-wrap:wrap;gap:0 24px;margin:16px 0 0;padding:0;list-style:none;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.who{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.9375rem;box-shadow:inset 0 -3px 0 transparent}
+.who .nm{font-weight:600}
+.who .vn{color:var(--text-2)}
+.who[data-speaking="true"]{box-shadow:inset 0 -3px 0 var(--c)}
+.mk{flex:none;width:16px;height:16px;fill:var(--c);stroke:none}
+.mk.you{fill:var(--stock);stroke:var(--text);stroke-width:1.75}
+
+.aside .cast{margin:0 0 12px;border-bottom:0}
+/* a dialogue line is a ruled row: speaker row (44 px), then Hindi, Roman, English */
+.lines{list-style:none;margin:0;padding:0}
+.ln{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 12px 16px}
+.ln[data-you="true"]{margin-left:16px}
+.ln .spk{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.ln .who-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-meta);line-height:1.4;color:var(--text-2)}
+.ln .who-l .nm{min-width:0;overflow-wrap:anywhere}
+.ln .who-l b{color:var(--c);font-weight:600;font-size:.9375rem}
+.ln .t-hi{position:relative;font:700 1.5rem/1.5 var(--f);padding-top:6px;overflow-wrap:anywhere;text-wrap:pretty;z-index:1}
+.ln .t-ro{position:relative;font-size:1.375rem;line-height:1.5;color:var(--text);font-weight:400;overflow-wrap:anywhere}
+body[data-script="roman"] .ln .t-ro{padding-top:8px;font-size:1.5rem}
+.ln .t-en{color:var(--text-2);font-size:var(--fs-en);line-height:1.5;overflow-wrap:anywhere}
+.ln .fem{display:inline-block;margin-left:8px;font-size:var(--fs-meta);line-height:1.4;color:var(--s3);border:1px solid currentColor;border-radius:4px;padding:0 8px;vertical-align:1px;font-family:var(--f);font-weight:600}
+/* the rekha over the Hindi (or Roman): unheard, a thin rule; active, a 3 px track filled by --p from the audio; heard, thin ink */
+.ln .rekha{position:absolute;left:0;top:2px;height:3px;width:100%;background:var(--hair);transform-origin:top;transform:scaleY(.3334)}
+.ln .rekha::before,.ln .rekha::after{content:"";position:absolute;inset:0}
+.ln .rekha::before{background:color-mix(in srgb,var(--text-2) 60%,var(--hair));opacity:0}
+.ln .rekha::after{background:var(--c);transform-origin:left;transform:scaleX(0)}
+.ln[data-active="true"] .rekha{transform:none}
+.ln[data-active="true"] .rekha::after{transform:scaleX(var(--p,0))}
+.ln[data-heard="true"]:not([data-active="true"]) .rekha::before{opacity:1}
+.ln[data-heard="true"]:not([data-active="true"]) .rekha::after{transform:none;opacity:0}
+/* active line: tint and 3 px bar as layers */
+.ln::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--tint);opacity:0}
+.ln::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);transform-origin:bottom;transform:scaleY(0)}
+.ln[data-active="true"]::before{opacity:1}
+.ln[data-active="true"]::after{transform:none;transform-origin:top}
+.ln .tools{display:flex;flex:none;gap:0}
+.ln .tools .icon-btn{width:44px;height:44px;color:var(--text-2)}
+.ln .tools .flag{color:var(--text-2)}
+.ln .tools .flag svg{width:18px;height:18px}
+.ln[data-active="true"] .flag,.ln .tools .flag:is(:hover,:focus-visible){color:var(--text)}
+/* hidden text: an empty ruled line waiting to be written. The words keep their space, so nothing jumps when they appear. */
+.ln:is([data-hidden="turn"],[data-hidden="first"]) :is(.t-hi,.t-ro){user-select:none}
+.ln:is([data-hidden="turn"],[data-hidden="first"]) .t-ro,.ln[data-hidden="first"] .t-en{visibility:hidden}
+.ln:is([data-hidden="turn"],[data-hidden="first"]) .t-hi,
+body[data-script="roman"] .ln:is([data-hidden="turn"],[data-hidden="first"]) .t-ro{visibility:visible;color:transparent;forced-color-adjust:none;
+  background:repeating-linear-gradient(to bottom,transparent 0 .3lh,var(--line) .3lh calc(.3lh + 2px),transparent calc(.3lh + 2px) 1lh) content-box}
+.ln:is([data-hidden="turn"],[data-hidden="first"]) .rekha{visibility:hidden}
+.ln:is([data-hidden="turn"],[data-hidden="first"]) .w{border-color:transparent}
+.ln[data-hidden="turn"] .t-en{font-weight:600;color:var(--text)}
+.ln.found{outline:3px solid var(--text);outline-offset:-3px}
+/* 768 and up: name, then play and report, sit in a 128 px left gutter, so the text runs to the row's right edge */
+@media (min-width:768px){
+  .ln{grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;padding:8px 8px 16px 12px}
+  .ln .spk{display:contents}
+  .ln .who-l{grid-column:1;grid-row:1;align-items:flex-start;gap:6px}
+  .ln .who-l .nm{text-wrap:balance}
+  .ln .who-l b{font-size:var(--fs-meta)}
+  .ln .who-l .mk{width:14px;height:14px;margin-top:3px}
+  .ln .who-l .dot{display:none}
+  .ln .who-l .role{display:block}
+  .ln .who-l .fem{margin-left:0}
+  .ln .tools{grid-column:1;grid-row:2;align-self:start;margin-left:-11px}
+  .ln .txt{grid-column:2;grid-row:1 / span 2}
+  .ln .turn,.ln .review-box{grid-column:1 / -1}
+  .ln[data-you="true"]{margin-left:0}
+}
+@media (max-width:359px){.ln .who-l :is(.dot,.role){display:none}}
+.end-card{margin-top:16px;padding:16px 0;border-top:2px solid var(--text);display:grid;gap:8px}
+.end-card h2{font-size:1.25rem}
+/* while the end card is up it carries the way onward, so the plain Next scene links step back */
+.scene:has(.end-card) :is(.onward,.done-card){display:none}
+/* phones: the solid action across, the others in halves below it */
+.end-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+@media (max-width:767px){.end-actions{display:grid;grid-template-columns:1fr 1fr}.end-actions .btn{padding:0 8px;text-align:center;line-height:1.25}
+  .end-actions .primary,.end-actions .primary+.btn:last-child{grid-column:1 / -1}}
+.turn,.end-card{scroll-margin-bottom:16px}
+.txt{position:relative;display:grid;gap:2px}
+/* a glossary word (and a short breadcrumb link) keeps its text box; a centred pseudo-element gives it a 44 px hit area */
+.w{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-bottom:2px dotted var(--text);line-height:inherit}
+.w::before,.crumbs a::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.w:hover{background:var(--tint)}
+.spoken{font-size:var(--fs-meta);color:var(--text-2);margin-top:4px}
+.review-box{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;padding:10px;border-radius:4px;background:var(--bg);border:1px dashed var(--line)}
+.review-box input{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:4px;padding:0 10px;background:var(--raise)}
+
+/* your turn: 2 px Rekha-ui rules (3:1, so the band never rests on colour) with a Hartal edge, the learner's colour.
+   One solid button, chosen by state (scene.js showTurn). Phones: it runs across, the others share the row below. */
+.turn{grid-column:1 / -1;display:grid;gap:12px;margin-top:12px;padding:16px 0;
+  border-top:2px solid var(--line);border-bottom:2px solid var(--line);box-shadow:inset 0 4px 0 var(--stock)}
+.turn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.turn p{flex:1 1 15em;font-weight:600;text-wrap:pretty}
+.turn .quiet{margin-left:calc(-1 * 8px);color:var(--text-2)}
+.turn-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.turn-acts .btn{min-height:48px;padding:0 12px;white-space:nowrap}
+.turn-acts .btn:first-child:nth-last-child(odd){grid-column:1 / -1;min-height:56px;font-size:1.0625rem}
+.turn .rec-stop{border:2px solid var(--no)}
+.rec-time{min-width:5.5em;text-align:right;font-weight:400;font-variant-numeric:tabular-nums;color:var(--text-2)}
+@media (min-width:768px){.turn-acts{display:flex}.turn-acts .btn{min-height:56px;padding:0 20px}}
+.rec-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--no)}
+@keyframes pulse{50%{opacity:.3}}
+
+/* side column */
+.aside{display:grid}
+@media (min-width:1280px) and (min-height:480px){.aside{position:sticky;top:calc(0px + 20px)}}
+/* the side column is ruled sections, not boxes */
+.aside{gap:0}
+.aside .panel{background:none;border:0;border-radius:0;border-top:1px solid var(--hair);padding:16px 0}
+.aside .panel:first-child{border-top:2px solid var(--text)}
+.aside .panel h2{font-size:1.0625rem}
+.voice-note p{font-size:var(--fs-meta);line-height:1.45}
+/* day page: the same 7 + 4 columns as home and the scene from 1280 */
+.day-side{display:grid;gap:24px;align-content:start;margin-top:32px;border-top:2px solid var(--text);padding-top:12px}
+.day-art{border-bottom:1px solid var(--line)}
+.day-art img{display:block;width:100%;height:auto;aspect-ratio:16 / 7}
+.day-words{list-style:none;margin:8px 0 0;padding:0}
+.day-words>li{display:grid;grid-template-columns:33px minmax(0,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 0;border-top:1px solid var(--hair)}
+.day-words>li:last-child{border-bottom:1px solid var(--hair)}
+.day-words .icon-btn{margin-left:-12px}
+.day-words .wh{font:700 1.125rem/1.5 var(--f)}
+.day-words .we{display:block;font-size:.9375rem;line-height:1.35;color:var(--text-2)}
+.save{display:grid;justify-items:start;gap:8px}
+.save .hint:empty{display:none}
+@media (min-width:1280px){
+  .day{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:start}
+  .day-head,.day-scenes{grid-column:1 / span 7}
+  .day{grid-template-rows:auto 1fr}
+  .day-side{grid-column:9 / -1;grid-row:1 / span 2;margin-top:0}
+}
+.done-card{text-align:left}
+.done-card h2{font-size:1.25rem}
+
+/* check */
+.quiz{border-top:2px solid var(--text);padding:16px 0;display:grid;gap:14px}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;color:var(--text-2);font-size:.95rem}
+.qdots{display:flex;gap:6px}
+.qdots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
+.qdots i.ok{border-color:var(--ok);background:var(--ok)}
+.qdots i.no{border-color:var(--no);background:var(--no)}
+.qdots i.now{outline:2px solid var(--text);outline-offset:1px}
+.quiz .prompt-hi{font:700 1.5rem/1.5 var(--f)}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--text);text-align:center}
+/* the voice comes first: a round play button beside the question, then the answers as one ruled list */
+.quiz>.btn{justify-self:start}
+.q-head{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center}
+.q-head .round{grid-column:1;grid-row:1;align-self:start}
+.q-text{grid-column:2;display:grid;gap:4px;min-height:56px;align-content:center}
+.opts,.results{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.opts>li{border-top:1px solid var(--line)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:0;background:none;color:var(--text);text-align:left;cursor:pointer}
+.opt-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.opt [lang="hi"]{font-size:1.25rem}
+.opt [lang="hi"]+.opt-ro{color:var(--text-2)}
+.opt:not([disabled]):hover{background:var(--tint)}
+.opt[disabled]{cursor:default}
+.opt[data-r]{font-weight:600}
+.opt[data-r="ok"],.results [data-r="ok"] .res-mark{color:var(--ok)}
+.opt[data-r="no"],.results [data-r="no"] .res-mark{color:var(--no)}
+.opt[data-r]{box-shadow:inset 3px 0 0 currentColor}
+.feedback:empty{display:none}
+.feedback p{color:var(--text-2)}
+.feedback .verdict{font-size:1.25rem;line-height:1.3;font-weight:600;color:var(--ok)}
+.feedback.no .verdict{color:var(--no)}
+.score{font-size:2.5rem;line-height:1.2}
+.results>li{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.results .res-mark{padding-top:8px}
+.results .icon-btn{margin-right:-12px}
+
+/* player (plan 6.1): one DOM, two layouts.
+   Phone: row 1 (44 px) is the now-speaking line over a 4 px track, and the whole row is the slider's hit area;
+   row 2 (56 px) is previous, Play, next, replay line, speed. 768 and up: one row, keyboard hint from 1280.
+   Below 480 px of height (which covers 400% zoom) it is static, in the page flow under the scene title. */
+/* 8 px under row 2 keeps Play off the screen edge where there is no safe area (+8 px on the plan's 100) */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--raise);border-top:1px solid var(--line);
+  padding:0 var(--edge) max(8px,env(safe-area-inset-bottom))}
+.player-in{display:grid;grid-template-columns:minmax(0,1fr)}
+.timeline{position:relative;height:44px;display:grid;grid-template-rows:20px 4px;align-content:center;row-gap:8px;container-type:inline-size}
+.timeline input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:none}
+.timeline input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:44px}
+.timeline input::-moz-range-thumb{width:2px;height:44px;border:0}
+.timeline:focus-within{outline:3px solid var(--focus);outline-offset:0}
+/* the track: one ruled segment per line; a heard segment takes its speaker's colour, the current one fills with the audio */
+.track{position:relative;height:4px}
+.segs{position:absolute;inset:0;display:flex;gap:2px}
+.segs i{position:relative;background:var(--line)}
+.segs i::after{content:"";position:absolute;inset:0;background:var(--c);transform-origin:left;transform:scaleX(var(--p,0))}
+.segs i.past::after{transform:none}
+.playhead{position:absolute;top:-5px;left:var(--x,0%);width:3px;height:14px;margin-left:-1.5px;border-radius:1px;background:var(--text)}
+/* now speaking: mark, name, "<voice>, AI voice"; the state label (Paused, Finished, Your turn) and the line or a hint */
+.now{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-meta);line-height:20px;white-space:nowrap;color:var(--text-2);pointer-events:none}
+.now>span{min-width:0;overflow-x:clip;text-overflow:ellipsis}
+.nmk{display:flex;flex:none}
+.now .mk{width:12px;height:12px}
+.now .nn{flex:0 1 auto;font-weight:600;color:var(--text)}
+.now .nv{flex:none;color:var(--text-2)}
+.now .nt{flex:1 1 0;color:var(--text)}
+.now .nl{flex:none;color:var(--text-2);font-variant-numeric:tabular-nums}
+.now:is([data-state="ready"],[data-state="playing"],[data-state="paused"]) .nl{order:5;margin-left:auto}
+.now:is([data-state="finished"],[data-state="turn"]) .nl{font-weight:600;color:var(--text)}
+.now :is(.nmk,.nn,.nv,.nl,.nt):empty{display:none}
+@container (max-width:519px){.now:is([data-state="ready"],[data-state="playing"],[data-state="paused"]) .nt{display:none}}
+@container (max-width:439px){.now:is([data-state="ready"],[data-state="playing"]) .nl{display:none}}
+.controls{display:flex;align-items:center;justify-content:space-between;height:56px}
+.ctl-main,.ctl-side{display:contents}
+.play,.round{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--text);color:var(--bg);display:grid;place-items:center;cursor:pointer}
+.play svg,.round svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.play[disabled]{opacity:.55;cursor:progress}
+.speed{flex:none;min-width:48px;min-height:44px;border-radius:4px;border:0;background:transparent;padding:0 10px;cursor:pointer;
+  font-weight:600;font-size:var(--fs-meta);font-variant-numeric:tabular-nums}
+.speed:hover{background:var(--tint)}
+.time{display:none;font-variant-numeric:tabular-nums;color:var(--text-2);font-size:var(--fs-meta);min-width:84px;text-align:right}
+.keys{display:none;font-size:var(--fs-meta);line-height:1.4;color:var(--text-2);margin:0}
+@media (min-width:1280px) and (min-height:480px){
+  .player{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .player-in{grid-template-columns:auto minmax(0,1fr) auto;column-gap:24px;align-items:center}
+  .timeline{grid-column:2;grid-row:1;grid-template-rows:24px 4px}
+  .now{line-height:24px}
+  .now .nn{font-size:.9375rem}
+  .now .nt{font-size:1rem}
+  .controls{display:contents}
+  .ctl-main{display:flex;align-items:center;gap:4px;margin-left:-11px;grid-column:1;grid-row:1 / span 2}
+  .ctl-side{display:flex;align-items:center;gap:12px;grid-column:3;grid-row:1 / span 2}
+  .time{display:block}
+}
+@media (min-width:1280px) and (min-height:480px){.keys{display:block;grid-column:2;grid-row:2}}
+@media (min-width:768px) and (max-width:1279px){.time{display:block}}
+@media (max-height:479px){
+  .player{position:static;margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px 8px}
+}
+@media (max-width:420px){.brand-text{display:none}}
+@media (max-width:640px){
+  main{padding-top:16px}
+  .banner{padding-block:6px}
+  .banner p{flex-basis:200px}
+  .situation{font-size:.98rem}
+  .head-tools{margin-top:12px}
+  .ln{padding:0 12px 12px}
+  .crumbs{margin-bottom:4px}
+}
+
+
+/* Motion (plan 7), opt-in only. The rekha passes the turn: 240 ms at a cue, transform and opacity only, colours swap.
+   Finished line: fill completes 0-120, rekha thins 0-160, turns to ink 80-240. Old bar drains, tint fades 0-120.
+   Next line: bar grows, tint and track come in 60-240. The fill follows --p (tests/unit/test_motion.py guards this). */
+@media (prefers-reduced-motion:no-preference){
+  .ln::before{transition:opacity 120ms ease-in}
+  .ln::after{transition:transform 120ms ease-in}
+  .ln[data-active="true"]::before{transition:opacity 180ms ease-out 60ms}
+  .ln[data-active="true"]::after{transition:transform 180ms cubic-bezier(.2,.7,.3,1) 60ms}
+  .ln[data-active="true"] .rekha{transition:transform 180ms ease-out 60ms}
+  .ln[data-heard="true"]:not([data-active="true"]) .rekha{transition:transform 160ms ease-in-out}
+  .ln[data-heard="true"]:not([data-active="true"]) .rekha::before{transition:opacity 160ms ease-in-out 80ms}
+  .ln[data-heard="true"]:not([data-active="true"]) .rekha::after{transition:transform 120ms ease-out,opacity 160ms ease-in-out 80ms}
+  .rec-dot,.wait{animation:pulse 1s infinite}
+}
+/* reduced: a full static rekha (scene.js stops writing --p); the blanket rule is the backstop */
+@media (prefers-reduced-motion:reduce){
+  .ln[data-active="true"] .rekha::after,.hero[data-playing="true"] .rekha::after{transform:none}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
