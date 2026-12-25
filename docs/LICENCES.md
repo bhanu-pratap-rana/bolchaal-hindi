@@ -26,11 +26,11 @@ Owner TODO: confirm Parler model licence and speaker terms (the model card and t
 
 ## Photographs (`web/src/photos/`)
 
-All from Wikimedia Commons. The same data is in `content/photos.json`, which the app uses for the credits it shows. Every file was changed: cropped, resized and converted to WebP, most also colour-adjusted. Photos under a CC BY-SA licence stay under that licence in their changed form; the licence covers the photo, not the app's code.
+The day 1 photo is from Flickr; all the others are from Wikimedia Commons. The same data is in `content/photos.json`, which the app uses for the credits it shows. Every file was changed: cropped, resized and converted to WebP, most also colour-adjusted. Photos under a CC BY-SA licence stay under that licence in their changed form; the licence covers the photo, not the app's code.
 
 | File | Subject | Author | Licence | Source |
 | --- | --- | --- | --- | --- |
-| `d01.webp`, `d01-s.webp` | Arrivals hall, Indira Gandhi International Airport, Delhi | Wasiul Bahar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Arrival_area_at_Indira_Gandhi_International_Airport.jpg) |
+| `d01.webp`, `d01-s.webp` | Travellers with luggage in the terminal, Mumbai airport ("Mumbai airport") | Alex Graves | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Flickr](https://www.flickr.com/photos/87244355@N00/376781004) |
 | `d02.webp`, `d02-s.webp` | Travellers walking to the gates, Terminal 3, Delhi airport (Hindi and English gate sign) | Biswarup Ganguly | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Terminal_3_Interior_-_Indira_Gandhi_International_Airport_-_New_Delhi_2016-08-08_9235.JPG) |
 | `d03.webp`, `d03-s.webp` | Passengers at platforms 14 and 15, Howrah station, Kolkata | Ravi Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Platform_14_and_15_of_Howrah_Railway_Station,_India.jpg) |
 | `d04.webp`, `d04-s.webp` | Red city bus on a tree-lined road, Bengaluru | Ramesh NG from Bangalore, INDIA | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:A_BMTC_bus_Public_Transport_Bangalore_Karnataka_India_2014.jpg) |
