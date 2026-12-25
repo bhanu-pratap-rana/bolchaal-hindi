@@ -1,5 +1,5 @@
 {
-  "_comment": "Lessons name voice SLOTS (male_1, male_2, female_1, female_2). A profile maps slots to real voices. Switch TTS provider by building with another profile; cache keys change only for lines whose voice changed. Voice names checked on official docs 3 Nov 2026 (Azure hi-IN list; Indic Parler-TTS card).",
+  "_comment": "Lessons name voice SLOTS (male_1, male_2, male_3, female_1, female_2). A profile maps slots to real voices. Switch TTS provider by building with another profile; cache keys change only for lines whose voice changed. Voice names checked on official docs 3 Nov 2026 (Azure hi-IN list; Indic Parler-TTS card).",
   "profiles": {
     "demo-piper": {
       "male_1": {
@@ -17,6 +17,16 @@
         "gender": "m",
         "licence": "IIT Madras IndicTTS licence",
         "commercial": true
+      },
+      "male_3": {
+        "provider": "piper",
+        "model": "hi_IN-rohan-medium",
+        "label": "Rohan (lower)",
+        "gender": "m",
+        "licence": "IIT Madras IndicTTS licence",
+        "commercial": true,
+        "pitch": 0.9,
+        "note": "Demo only: Rohan pitch-shifted so three men in a scene sound different."
       },
       "female_1": {
         "provider": "piper",
@@ -60,6 +70,18 @@
         "verify": "Second male voice (485 lines). Default style rated flat; style c is an untested guess, confirm by ear.",
         "style": "c-expressive-friendly"
       },
+      "male_3": {
+        "provider": "parler",
+        "speaker": "Rohit",
+        "label": "Rohit",
+        "gender": "m",
+        "licence": "Apache-2.0 (AI4Bharat Indic Parler-TTS model card)",
+        "commercial": true,
+        "description": "Rohit speaks in an expressive, animated and friendly way, with lively rises and falls in pitch, at a moderate speed with moderate pitch. Very clear audio, close up, with no background noise.",
+        "verify": "Second male voice (485 lines). Default style rated flat; style c is an untested guess, confirm by ear.",
+        "style": "c-expressive-friendly",
+        "note": "Same voice as male_2: this profile has two male voices, so scenes with three men share one."
+      },
       "female_1": {
         "provider": "parler",
         "speaker": "Rani",
@@ -100,6 +122,15 @@
         "licence": "Azure AI Speech terms",
         "commercial": true
       },
+      "male_3": {
+        "provider": "azure",
+        "voice": "hi-IN-AaravNeural",
+        "label": "Aarav",
+        "gender": "m",
+        "licence": "Azure AI Speech terms",
+        "commercial": true,
+        "note": "Same voice as male_2; choose a third hi-IN male voice before using this profile."
+      },
       "female_1": {
         "provider": "azure",
         "voice": "hi-IN-SwaraNeural",
@@ -134,6 +165,15 @@
         "licence": "Apache-2.0 (Kokoro-82M by hexgrad)",
         "commercial": true
       },
+      "male_3": {
+        "provider": "kokoro",
+        "model": "hm_psi",
+        "label": "Psi",
+        "gender": "m",
+        "licence": "Apache-2.0 (Kokoro-82M by hexgrad)",
+        "commercial": true,
+        "note": "Same voice as male_2: Kokoro has two Hindi male voices."
+      },
       "female_1": {
         "provider": "kokoro",
         "model": "hf_alpha",
@@ -149,6 +189,53 @@
         "gender": "f",
         "licence": "Apache-2.0 (Kokoro-82M by hexgrad)",
         "commercial": true
+      }
+    },
+    "launch-maya": {
+      "male_1": {
+        "provider": "maya",
+        "voice": "Akshat",
+        "label": "Akshat",
+        "gender": "m",
+        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
+        "commercial": true,
+        "f0": 124
+      },
+      "male_2": {
+        "provider": "maya",
+        "voice": "Shaunak",
+        "label": "Shaunak",
+        "gender": "m",
+        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
+        "commercial": true,
+        "f0": 135
+      },
+      "male_3": {
+        "provider": "maya",
+        "voice": "Ritvik",
+        "label": "Ritvik",
+        "gender": "m",
+        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
+        "commercial": true,
+        "f0": 177
+      },
+      "female_1": {
+        "provider": "maya",
+        "voice": "Tanushree",
+        "label": "Tanushree",
+        "gender": "f",
+        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
+        "commercial": true,
+        "f0": 226
+      },
+      "female_2": {
+        "provider": "maya",
+        "voice": "Ishwari",
+        "label": "Ishwari",
+        "gender": "f",
+        "licence": "Apache-2.0 (Maya 2 Native model card; Mimi codec CC-BY-4.0)",
+        "commercial": true,
+        "f0": 253
       }
     }
   }

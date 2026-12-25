@@ -41,8 +41,8 @@
       "learner": false,
       "grammar": "m",
       "voice": {
-        "m": "male_2",
-        "f": "male_1"
+        "m": "male_3",
+        "f": "male_3"
       }
     }
   },

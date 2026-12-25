@@ -8,6 +8,10 @@
 Neural voices such as Parler occasionally skip words, repeat, or trail off into noise. Nobody can listen to
 2,400 clips before every build, so this compares each line's duration with its spoken text and lists outliers
 for a person to listen to first. It does not judge pronunciation; the teacher's listening pass does.
+
+Maya clips were already checked one by one while they were made (tools/tts/quality.py): the ones that still failed are in
+media/review.json and are printed here with their reasons. --redo has nothing to delete for them, because the build itself
+retries a failing line with new seeds.
 """
 from __future__ import annotations
 
@@ -53,6 +57,8 @@ def main() -> int:
                         slot = L["roles"][ln["role"]]["voice"][var]
                         spec = profile.get(slot)
                         if spec:
+                            if hasattr(get_provider_class(spec["provider"]), "prepare"):
+                                continue
                             key = cache_key(spec, get_provider_class(spec["provider"]).settings, spoken)
                             broken.append((s["id"], i + 1, var, ROOT / ".cache/clips" / f"{key}.mp3"))
     rates = [r[0] for r in rows]
@@ -63,6 +69,15 @@ def main() -> int:
     for rate, dur, sid, n, var, text in sorted(bad, key=lambda r: abs(r[0] - med), reverse=True):
         kind = "too short (words may be skipped)" if rate < lo else "too long (repeats or noise?)"
         print(f"LISTEN {sid} line {n} ({'woman' if var == 'f' else 'man'} learner): {dur:.1f}s, {kind}: {text[:70]}")
+    review = media / "review.json"
+    if review.exists():
+        failed = [x for items in json.loads(review.read_text()).values() for x in items]
+        for x in failed:
+            print(f"LISTEN {', '.join(x['where'])} ({x['voice']}): {'; '.join(x['reasons'])}: {x['text'][:70]}")
+        print(f"{len(failed)} clips failed the build's own check ({review.name}).")
+    lines = [w for L in manifest["lessons"].values() for s in L["scenes"].values() for v in s["variants"].values()
+             for w in v.get("words", [None] * len(v["cues"]))]
+    print(f"Word times: {sum(w is not None for w in lines)} of {len(lines)} line versions.")
     print(f"{len(bad)} to listen to first ({100 * len(bad) / max(len(rows), 1):.1f}%).")
     print(f"{len(broken)} clearly broken (length impossible for the text).")
     if args.redo:

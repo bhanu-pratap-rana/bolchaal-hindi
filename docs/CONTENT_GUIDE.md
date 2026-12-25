@@ -25,7 +25,7 @@ One file per DOCX day-module: `content/lessons/d01.json` … `d20.json`. Edit th
 
 - `learner: true` marks the role the learner plays (tourist, customer, passenger). Exactly one per lesson.
 - `grammar`: `m`, `f`, `neutral`, or `learner` (follows the learner's chosen gender).
-- `voice.m` / `voice.f`: the voice slot used when the learner is a man / a woman. Give the learner role a male slot for `m` and a female slot for `f`, and make sure no two roles in a scene share a slot.
+- `voice.m` / `voice.f`: the voice slot used when the learner is a man / a woman. Give the learner role a male slot for `m` and a female slot for `f`, and make sure no two roles in a scene share a slot. Slots: `male_1`, `male_2`, `male_3`, `female_1`, `female_2`.
 
 ## Feminine variants (`f`)
 Add `f` to a line when the words change for a woman learner:
