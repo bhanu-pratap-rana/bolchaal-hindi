@@ -186,7 +186,8 @@ Font-resolution test (new, step 8): through a Chromium DevTools session, call `C
 
 | Role | Phone (below 768) | 768 and up | Face / weight | Colour |
 |---|---|---|---|---|
-| Hero Hindi line | 26 px / 1.55 | 36 px / 1.5 | Tiro 400 | Syahi |
+| Hero Hindi line | 26 px / 1.55 | 36 px / 1.5; 48 px from 1280 | Tiro 400 | Syahi |
+| Home headline | 19 px / 1.3 | 40 px / 1.15 | Mukta 600 | Syahi |
 | Dialogue Hindi | 22 px / 1.55 | 24 px / 1.6 | Tiro 400 | Syahi |
 | Page title | 24 px / 1.25 (1.5 if it contains Hindi) | 30 px / 1.2 (1.5 with Hindi) | Mukta 600 | Syahi |
 | Section title | 19 px / 1.3 | 21 px / 1.3 | Mukta 600 | Syahi |
@@ -202,13 +203,15 @@ Font-resolution test (new, step 8): through a Chromium DevTools session, call `C
 #### 3.3 Spacing, shape, grid
 
 - **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 64 px.
-- **Shape:** rules instead of boxes. Lines, day rows and word rows are ruled rows. Radius 4 px on controls, 10 px on true surfaces (player, dialogs), full round only on Play and segmented controls.
+- **Shape:** rules instead of boxes. Lines, day rows and word rows are ruled rows. Radius 4 px on controls, 10 px on true surfaces (player, dialogs), full round only on Play buttons (player, home hero, Check). Segmented controls (learner choice, Settings) have the 4 px control radius. The practice modes are tabs under one rule, and the script choice in the scene header is underlined text.
 
 | Viewport | Columns | Margin / gutter | Layout |
 |---|---|---|---|
 | Below 768 | 4 | 16 / 12 | Single column; dialogue text full width (343 px at 375) |
-| 768-1279 | 8 | 24 / 16 | Single column, measure capped at 640 px; speaker names in a 120 px left gutter |
-| 1280 and up | 12 | 32 / 24, max 1120 | Scene: 7 columns dialogue, 1 gap, 4 side. Home: 7 hero, 5 course route |
+| 768-1279 | 8 | 24 / 16 | Single column, measure capped at 640 px; speaker names in a 120 px left gutter; the player keeps its two rows with a full-width track |
+| 1280 and up | 12 | 32 / 24, max 1120 | Scene: 7 columns dialogue, 1 gap, 4 side. Home: 7 hero, 1 gap, 4 search and "How each scene works"; below them all 20 days in three columns. Player in one row |
+
+Pictures: none on scene pages. One picture per day sits beside the scene list on the day page, from 1280 px.
 
 ### 4. Hero and first run
 
@@ -244,7 +247,7 @@ Correction: `build_web.py` does more than copy and stamp. It assembles `course.j
 - Worst case: Hindi wraps to 3 lines (+37 px), giving 576. That still fits 635.
 - The existing gender hint, intro paragraph, the full preview sentence, "How each scene works" and the AI-voice panel sit directly below the CTA. Wording unchanged.
 - The existing full preview sentence is 95 characters, about 3 lines at 14 px. It cannot sit above the CTA without owner-approved shorter wording (Part 4, item 8).
-- The script question leaves the first-run form. The scene header shows the two existing script options as a segmented control; they remain in Settings.
+- The script question leaves the first-run form. The scene header shows the two existing script options as text buttons; they remain in Settings.
 
 No layout shift by construction:
 - First-visit state is read from `localStorage` synchronously, so the page knows which layout to reserve before data arrives.
@@ -480,14 +483,16 @@ web/src/
   js/
     app.js               boot, routing, settings; lazy import() of scene.js
     data.js state.js route.js util.js offline.js gloss.js review.js report.js record.js check.js player.js
-    views.js             home (hero, first run, course route), day, words, about
+    views.js             home (hero, first run, course route), shared page states
+    pages.js             NEW: day, words and about pages, imported on those routes only
+    icons.js             NEW: the one icon set
     scene.js             controller: mode, lifecycle, Speak and Check wiring
     scene-lines.js       NEW: line row, speaker row, cast strip, vocab links
     scene-player-ui.js   NEW: player bar markup and state labels
   sw.js
 ```
 
-- 14 modules become 16, in the same flat folder. The split is limited to two parts of `scene.js` (32,625 B) that have a clear second owner.
+- 14 modules become 18, in the same flat folder. The split of the scene page is limited to two parts of `scene.js` (32,625 B) that have a clear second owner.
 - The split and the lazy import are an owner decision because the repo's architecture section names `scene.js` and `player.js` (Part 4, item 1).
 - Native elements only: `<dialog>`, `details[name]` for day groups, `inert`. No `popover` is needed now.
 - New dev tools: `tools/check_contrast.py`, `tools/check_budget.py`, each with a unit test.

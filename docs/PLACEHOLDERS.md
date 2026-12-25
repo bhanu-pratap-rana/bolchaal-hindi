@@ -5,7 +5,7 @@ UI text that is not final. Rule (redesign work): UI strings come from existing s
 | Placeholder | Where | Why | Owner action |
 | --- | --- | --- | --- |
 | `[placeholder]` Settings legend "Pictures" | `web/src/index.html` (Settings, `fieldset.toggles`) | Slice 2: group label for the hide-pictures switch. No existing string fits. | Owner and Hindi reviewers to confirm or replace (a Hindi label may be wanted). |
-| `[placeholder]` Settings switch "Hide pictures" | `web/src/index.html`, `web/src/js/app.js` (`hidePictures`) | Slice 2: switch that hides the decorative scene backdrops (also off under Save-Data). | Same. |
+| `[placeholder]` Settings switch "Hide pictures" | `web/src/index.html`, `web/src/js/app.js` (`hidePictures`) | Slice 2: switch that hides the decorative day pictures (also off under Save-Data). | Same. |
 
 ## Slice 3 (compact player, plan step 17 and 6.1)
 
@@ -43,8 +43,46 @@ No new lesson text and no Hindi. Strings composed from existing pieces, for the 
 
 | Composed text | Where | Pieces | Owner action |
 | --- | --- | --- | --- |
-| `[placeholder]` "Days 1\u20135", "Days 6\u201310", "Days 11\u201315", "Days 16\u201320" (range headings of the course route groups) | `web/src/js/views.js` (`details.grp > summary`) | the existing word "Day"/"Days" and the day numbers; no theme or title, so no copy about content | Confirm, or give themed group names (a Hindi pair may be wanted). |
+| `[placeholder]` "Days 1–5", "Days 6–10", "Days 11–15", "Days 16–20" (range headings of the course route groups) | `web/src/js/views.js` (`details.grp > summary`) | the existing word "Day"/"Days" and the day numbers; no theme or title, so no copy about content | Confirm, or give themed group names (a Hindi pair may be wanted). |
 | "N of M heard" in a group heading | `web/src/js/views.js` | the existing per-day "N of M heard" pattern, summed over the group | None. |
 | "1 scene" (was "1 scenes") in a route row | `web/src/js/views.js` | existing string, singular fixed | None. |
 
 Layout changes with no text: the scene side column, glossary chips, Check card, end card and empty or error state are now ruled sections instead of boxes; empty Words results hide the empty "Words" heading.
+
+## Review round (home, scene, day, Words, footer and About)
+
+New English interface strings. All are `[placeholder]` until the owner confirms them. No Hindi, Roman or English lesson wording was added or changed. Facts in the footer and About come from `README.md`, `docs/PLAN.md`, `docs/LICENCES.md`, `CLAUDE.md` and the course data; the day and scene counts are computed.
+
+| String | Where | Why |
+| --- | --- | --- |
+| "Play this line" | home hero button | names what the button plays |
+| "Couldn't play this line. Check your connection." | home hero | the line did not load |
+| "The 20 days of the course" | home, over the day list | heading for the list (the number is the real count) |
+| "Arriving at the airport … Travelling by metro" | home below 1280 px, under "Days 1–5" | first and last day title of a closed group, from the course data |
+| "Your turn. Say it in Hindi, then hear how it sounds." | Speak turn | shorter visible prompt; the English line stands right above it. The announcement keeps the English line. |
+| "Recording… say the line, then press Stop.", "Recorded. Compare your version with the model.", "Your version…", "The model…" | Speak turn status | says what is happening in each state |
+| "You reached the end. Try the lines you skipped." | end of Speak | shown when a line was skipped, instead of praise |
+| "You said every one of your lines. Try Check, or go on to the next scene." | end of Speak | every line was practised |
+| "Practise my lines", "Check my listening" | end of a scene | one clear next step |
+| "Hear the line" | Check play button | label of the icon button |
+| "Correct answer", "Your answer" | Check, screen reader text | the result does not rest on colour |
+| "The line was:" | Check feedback | introduces the line after a wrong answer |
+| "AI-generated voices. Use the flag on a line to report a mistake." | scene side column | short form of the voice notice |
+| "All N lines", "All N words", "Words for this day" | day page | links with the real count |
+| "Start day N", "Listen again" | finished day | next day first, then this day again |
+| "Show all N words" | Words | the list starts with 60 rows |
+| "No match for “…”", "Try a shorter word, in English or Roman letters. Or search for:" | Words | empty result with a way on |
+| "The words of N days couldn't be loaded. …" | Words | some days did not load; the others can still be searched |
+| "Page not found", "This page doesn't exist", "The link may be old or mistyped. Pick a day from the course instead.", "Go to your last scene", "Go to the course" | unknown address | title and way back |
+| "The page", "The words", "The lesson" + " didn't load" | error states | names what failed |
+| "Loading…" | announced after 250 ms | a slow network answers a tap |
+| "Spoken Hindi for travellers and international students." | footer, About | from `README.md` |
+| "Lessons are drafted with AI help. Students and a Hindi teacher review them before they are published." | footer | the project's review rule |
+| "Each role has its own AI-generated voice, so you can tell speakers apart. They are not recordings of people." | footer | the voice rule |
+| "Lessons and voices", "Help and credits", "About this course", "Report a problem on GitHub", "Voice names and licences", "Fonts and their licences" | footer | headings and links |
+| "What is in it", "The voices are AI-generated", "How the lessons are checked", "What stays on your device", "Report a mistake", "Fonts" and their paragraphs | About (`renderAbout` in `web/src/js/pages.js`) | About route, plan step 15 |
+| "Tiro Devanagari Hindi licence", "Mukta licence", "Couldn't load the licence. Check your connection and try again." | About | the licence text opens in place |
+
+Left out on purpose, for the owner to supply: the institution's name, a contact address, the names of the teacher or reviewers, and a credit for the source text. The README names Kendriya Hindi Sansthan as the source of the course text, but its written permission is still open, so the page does not name it: a name there could read as an endorsement.
+
+Removed strings: the player detail "Play again, or try Speak or Check" (the end card says it), "Nothing matches." (replaced as above).

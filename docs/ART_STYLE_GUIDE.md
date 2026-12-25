@@ -1,6 +1,6 @@
 # Art style guide: scene backdrops
 
-Status: review. Applies to the decorative scene backdrops in `web/src/art/`. Visuals are decoration only: they never carry lesson content and never replace the Hindi, Roman or English text.
+Status: review. The pictures are shown once per day, beside the scene list on the day page from 1280 px; scene pages have none. Applies to the decorative scene backdrops in `web/src/art/`. Visuals are decoration only: they never carry lesson content and never replace the Hindi, Roman or English text.
 
 ## 1. Licence and provenance
 

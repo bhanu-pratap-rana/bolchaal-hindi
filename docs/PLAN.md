@@ -15,7 +15,8 @@ Update (23 Nov 2026): section 17 of the plan lists eight upgrades learned from e
 
 Redesign branch, new files (listing only; the plan and decisions are in `docs/redesign-plan.md`):
 - `web/src/js/scene-player-ui.js` player bar markup and state labels (split from `scene.js`).
-- `web/src/art/*.svg` scene backdrops, mapped by `content/scene-settings.json` (style: `docs/ART_STYLE_GUIDE.md`, checked by `tools/check_art.py`).
+- `web/src/js/pages.js` day, Words and About pages (imported on those routes only); `web/src/js/icons.js` the icon set.
+- `web/src/art/*.svg` place pictures, shown once per day on the day page from 1280 px, mapped by `content/scene-settings.json` (style: `docs/ART_STYLE_GUIDE.md`, checked by `tools/check_art.py`).
 - `tools/check_contrast.py` colour-token contrast gate; `tools/docx_diff.py` DOCX change report.
 - `docs/PLACEHOLDERS.md` UI strings that are not final; `docs/redesign-plan.md` the approved redesign plan.
-- Tests: `tests/e2e/{home,player,scene-lines,motion,route,tokens}.spec.ts`, `tests/unit/test_{art,contrast,docx_diff,hero,motion,validate_shared_voice}.py`.
+- Tests: `tests/e2e/{flows,home,player,scene-lines,motion,route,tokens}.spec.ts`, `tests/unit/test_{art,contrast,docx_diff,hero,motion,validate_shared_voice}.py`.
