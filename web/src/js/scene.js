@@ -10,6 +10,7 @@ import { lastPlace, markScene, nextSpeed, onSettings, progress, setLastPlace, se
 import { aiVoice, announce, h, roleColors, roleMarks, setTitle, speakerName, store, toast } from './util.js';
 import { crumbs, loadFailed, loading, notFound } from './views.js';
 import { openGloss, stopWord } from './gloss.js';
+import { svg } from './icons.js';
 import { envelope, levelAt } from './bars.js';
 import { wordTimes } from './line.js';
 import { repeater } from './voice.js';
@@ -129,9 +130,10 @@ class SceneView {
       this.stage = h('div.stage', { class: tall ? 'tall' : '', 'data-bleed': '', 'data-mode': this.mode },
         crumbs([`Day ${lesson.day}`, `#/day/${lesson.id}`], [`Scene ${this.idx + 1} of ${lesson.scenes.length}`]),
         this.headEl = h('header.scene-head', {},
-          h('p.scene-hi.big', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
-          h('h1#scene-title', { tabindex: '-1' }, scene.title_en),
-          scene.situation ? h('p.situation', {}, scene.situation) : null),
+          h('a.tab.icon.back', { href: `#/day/${lesson.id}`, 'aria-label': `Back to day ${lesson.day}` }, svg('cross')),
+          h('div.titles', {}, h('p.scene-hi.big', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
+            h('div.t-row', {}, h('h1#scene-title', { tabindex: '-1' }, scene.title_en), h('p.where', {}, `Scene ${this.idx + 1} of ${lesson.scenes.length}`)),
+            scene.situation ? h('p.situation', {}, scene.situation) : null)),
         cast, this.body, this.dock, this.side),
       h('div.below', {}, this.aside, this.navEl));
     this.wideMq = matchMedia('(min-width: 1100px) and (min-height: 480px)');
@@ -173,6 +175,9 @@ class SceneView {
     const root = document.documentElement;
     const cover = () => {
       root.style.setProperty('--player-h', `${Math.round(this.coverHeight())}px`);
+      // enlarged text: the dock goes back into the page, which then scrolls (css/scene.css data-large)
+      const rem = parseFloat(getComputedStyle(root).fontSize) / 16;
+      this.stage?.toggleAttribute('data-large', rem > 1.1 && (innerWidth / rem < 375 || innerHeight / rem < 580));
       root.style.setProperty('--above', `${Math.round(this.main.getBoundingClientRect().top + scrollY)}px`); // an open notice above the scene takes room from it
     };
     this.cover = cover;
@@ -548,7 +553,8 @@ class SceneView {
     const { index: i, time: t } = this.player;
     if (!this.deck || i < 0 || this.player.playing) return;
     const at = this.times(i).findLastIndex(([a]) => a <= t);
-    this.deck.mount(i).dip(Math.max(0, at), 0.5);
+    this.deck.mount(i); this.deck.follow(i, t);
+    this.deck.hangs.get(i).dip(Math.max(0, at) - (this.deck.part(i)?.from ?? 0), 0.5);
   }
   keepInList(i, behavior) {
     const box = this.linesEl, el = this.lineEls?.[i];

@@ -40,33 +40,36 @@ export function buildQuestions(lesson, scene, v, attempt = 0, n = 5) {
   const rest = n - builds.length;
   const kinds = ['meaning', 'gap', 'spot'];
   let k = Math.floor(rnd() * 3);
-  for (const line of order) {
-    if (qs.length >= rest) break;
-    const kind = kinds[k++ % 3];
+  const make = (kind, line) => {
     if (kind === 'meaning') {
       const seen = new Set([line.en]);
       const others = shuffle(lines.filter((l) => l.i !== line.i && !seen.has(l.en) && seen.add(l.en)), rnd).slice(0, 3);
-      if (others.length < 2) continue;
-      qs.push({ kind, line: line.i, answer: line.en, options: shuffle([line.en, ...others.map((o) => o.en)], rnd) });
-    } else {
-      const words = contentWords(line.hi);
-      const pick = words.sort((a, b) => b.length - a.length)[Math.floor(rnd() * Math.min(2, words.length))];
-      const pool = lessonWords.filter((w) => !words.includes(w) && Math.abs(w.length - pick.length) <= 3 && romanOf(w, null));
-      const distract = shuffle(pool, rnd).slice(0, kind === 'gap' ? 2 : 3);
-      if (distract.length < 2) continue;
-      const opts = shuffle([pick, ...distract], rnd).map((w) => ({ hi: w, roman: romanOf(w, null) }));
-      const answerRoman = romanOf(pick, line);
-      if (!answerRoman) continue;
-      for (const o of opts) if (o.hi === pick) o.roman = answerRoman;
-      let maskedRoman = null;
-      if (kind === 'gap') {
-        const re = new RegExp(`(^|[^A-Za-z])${answerRoman.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[^A-Za-z]|$)`, 'i');
-        if (!re.test(line.roman)) continue; // can't hide it in the Roman line; skip rather than reveal the answer
-        maskedRoman = line.roman.replace(re, '$1___');
-      }
-      qs.push({ kind, line: line.i, answer: pick, options: opts, maskedRoman,
-        masked: kind === 'gap' ? line.hi.replace(pick, '\u0000') : null });
+      if (others.length < 2) return null;
+      return { kind, line: line.i, answer: line.en, options: shuffle([line.en, ...others.map((o) => o.en)], rnd) };
     }
+    const words = contentWords(line.hi);
+    const pick = words.sort((a, b) => b.length - a.length)[Math.floor(rnd() * Math.min(2, words.length))];
+    const pool = lessonWords.filter((w) => !words.includes(w) && Math.abs(w.length - pick.length) <= 3 && romanOf(w, null));
+    const distract = shuffle(pool, rnd).slice(0, kind === 'gap' ? 2 : 3);
+    if (distract.length < 2) return null;
+    const opts = shuffle([pick, ...distract], rnd).map((w) => ({ hi: w, roman: romanOf(w, null) }));
+    const answerRoman = romanOf(pick, line);
+    if (!answerRoman) return null;
+    for (const o of opts) if (o.hi === pick) o.roman = answerRoman;
+    let maskedRoman = null;
+    if (kind === 'gap') {
+      const re = new RegExp(`(^|[^A-Za-z])${answerRoman.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[^A-Za-z]|$)`, 'i');
+      if (!re.test(line.roman)) return null; // can't hide it in the Roman line; ask something else rather than reveal the answer
+      maskedRoman = line.roman.replace(re, '$1___');
+    }
+    return { kind, line: line.i, answer: pick, options: opts, maskedRoman, masked: kind === 'gap' ? line.hi.replace(pick, '\u0000') : null };
+  };
+  // every line that has no tiles gets its turn, with whichever kind it can carry, before a line is asked about again
+  for (const line of order) {
+    if (qs.length >= rest) break;
+    let q = null;
+    for (let j = 0; j < 3 && !q; j++) q = make(kinds[(k + j) % 3], line);
+    if (q) { qs.push(q); k = kinds.indexOf(q.kind) + 1; }
   }
   // tiles first, then turn about
   return Array.from({ length: Math.max(builds.length, qs.length) }, (_, k) => [builds[k], qs[k]]).flat().filter(Boolean);

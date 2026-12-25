@@ -23,6 +23,7 @@ export function deck(el, pages, { loop = false, onChange, start = 0, peek = 12 }
       if (loop) { d = ((d % n) + n) % n; if (d > n - 1) d -= n; }
       const s = pages[i].style, show = d > -1 && d < 2.6;
       s.visibility = show ? 'visible' : 'hidden';
+      pages[i].toggleAttribute('data-under', d > 0.999);
       if (!show) { s.willChange = ''; continue; }
       s.zIndex = 50 - Math.ceil(d);
       if (d < 0) {

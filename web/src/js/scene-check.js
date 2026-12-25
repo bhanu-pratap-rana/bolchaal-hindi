@@ -17,7 +17,7 @@ export class Check {
   constructor(o) {
     Object.assign(this, o);
     this.qs = buildQuestions(o.lesson, o.scene, o.v, o.attempt);
-    this.n = 0; this.score = 0; this.results = []; this.timers = [];
+    this.n = 0; this.score = 0; this.results = []; this.how = []; this.timers = [];
     this.card = h('section.quiz', { 'aria-labelledby': 'q-title' });
     this.msg = h('p.msg', { role: 'status' });
     this.acts = h('div.turn-acts');
@@ -37,9 +37,9 @@ export class Check {
   ask() {
     this.clear();
     const q = this.q = this.qs[this.n], t = this.t = lineText(this.scene.lines[q.line], this.v);
-    this.first = true; // right at the first try, without help
+    this.tries = 0; this.helped = false; // wrong tiles, and words shown on request
     this.done = false;
-    const dots = this.dots = h('span.qdots', { 'aria-hidden': 'true' }, this.qs.map((_, j) => h('i', { class: j < this.n ? (this.results[j] ? 'ok' : 'no') : j === this.n ? 'now' : '' })));
+    const dots = this.dots = h('span.qdots', { 'aria-hidden': 'true' }, this.qs.map((_, j) => h('i', { class: j < this.n ? this.results[j] : j === this.n ? 'now' : '' })));
     const hear = h('button.key.q-play', { type: 'button', 'aria-label': 'Hear the line', onclick: () => this.hear() }, svg('play'));
     this.say = h('div.say');
     this.verdict = h('p.verdict', { role: 'status' });
@@ -97,21 +97,58 @@ export class Check {
     this.area.replaceChildren(box);
     this.at = 0;
     this.line.slot(0);
-    const W = box.clientWidth, H = box.clientHeight;
-    this.world = world({ w: W, h: H, gravity: 2600, bounce: 0.22, friction: 0.55, lift: 480, onLift: (b, v) => this.place(b, v), onTap: (b) => this.place(b) });
-    this.ro = new ResizeObserver(() => this.world?.resize(box.clientWidth, box.clientHeight));
-    this.ro.observe(box);
-    let x = 8, row = 0;
-    q.tiles.forEach((w, k) => {
-      const el = h('button.tile-w', { type: 'button' }, h('span.face', {}, h('b', { lang: 'hi', 'data-hi-only': '' }, w.hi), h('i', { 'data-ro-only': '' }, w.roman)));
+    this.tiles = q.tiles.map((w) => {
+      const el = h('button.tile-w', { type: 'button', style: { visibility: 'hidden' } }, h('span.face', {}, h('b', { lang: 'hi', 'data-hi-only': '' }, w.hi), h('i', { 'data-ro-only': '' }, w.roman)));
       box.append(el);
-      const bw = el.offsetWidth, bh = el.offsetHeight;
-      if (x + bw > W - 8) x = 8 + (++row % 2) * 22;
-      const b = { el, w: bw, h: bh, word: w, x: clamp(x + bw / 2, bw / 2, W - bw / 2), y: -bh / 2 - k * 30, vy: 200 };
-      x += bw + 10;
-      el.style.visibility = 'hidden';
-      this.after(reduced() ? 0 : 90 + k * 60, () => { if (!this.world) return; el.style.visibility = ''; this.world.add(b); });
+      return { el, word: w };
     });
+    this.fitted = null;
+    this.fitTray();
+    this.world = world({ w: box.clientWidth, h: box.clientHeight, gravity: 2600, bounce: 0.22, friction: 0.55, lift: 480, onLift: (b, v) => this.place(b, v), onTap: (b) => this.place(b) });
+    // the notice at the top closes, the phone is turned, the message in the dock takes another row: the tray is measured again
+    this.ro = new ResizeObserver(() => { if (this.world && this.fitTray()) this.world.resize(box.clientWidth, box.clientHeight); });
+    for (const e of [this.host, box, this.panel]) this.ro.observe(e);
+    this.tiles.forEach((b, k) => {
+      Object.assign(b, { y: -b.h / 2 - k * 30, vy: 200 });
+      this.after(reduced() ? 0 : 90 + k * 60, () => { if (!this.world) return; b.el.style.visibility = ''; this.world.add(b); });
+    });
+  }
+  /** Height for the sheet and the tiles together: down to the dock, or the row of the grid on a wide page; no limit where the page scrolls */
+  get space() {
+    const dock = this.panel.closest('.dock'), { host } = this;
+    if (dock && getComputedStyle(dock).position === 'fixed') return innerHeight - dock.offsetHeight - (host.getBoundingClientRect().top + scrollY) - parseFloat(getComputedStyle(this.card).marginTop) - 14;
+    return getComputedStyle(host.parentElement).display === 'grid' ? host.clientHeight : Infinity;
+  }
+  /** The largest phrase and tiles for which every tile lies between the sheet and the dock. Then the spare words go, then the page scrolls */
+  fitTray() {
+    const { box, line, sheet } = this, room = this.space, W = box.clientWidth, key = `${Math.round(room)} ${W}`, wide = innerWidth >= 1100;
+    if (key === this.fitted) return false;
+    this.fitted = key;
+    const sizes = wide ? [84, 70, 56, 44] : innerWidth >= 700 ? [84, 64, 48, 38] : [46, 40, 34, 28], scales = wide ? [1.5, 1.25, 1, 0.8] : innerWidth >= 700 ? [1.8, 1.5, 1.2, 0.92] : [1.3, 1.1, 0.92, 0.76], high = {}, laid = {};
+    const sheetH = (k) => (high[k] ??= (line.o.max = sizes[k], line.o.min = Math.min(20, sizes[k]), line.fit(), sheet.offsetHeight));
+    const lay = (k) => (laid[k] ??= (() => {
+      box.style.setProperty('--tile', scales[k]);
+      const rows = [[]];
+      let x = 0;
+      for (const b of this.tiles) { if (b.el.isConnected) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; if (x + b.w > W && rows.at(-1).length) { rows.push([]); x = 0; } rows.at(-1).push(b); x += b.w + 8; } }
+      return { rows, need: rows.length * (this.tiles[0]?.h || 60) + 8 };
+    })());
+    const ok = (a, b) => sheetH(a) + 12 + lay(b).need <= room;
+    let a = 3, b = 3, found = false;
+    for (let sum = 0; sum <= 6 && !found; sum++) for (let i = Math.min(3, sum); i >= 0 && !found; i--) if (sum - i < 4 && ok(i, sum - i)) { a = i; b = sum - i; found = true; }
+    while (!found) {
+      const own = this.q.words.map((w) => w.hi), k = this.world ? -1 : this.tiles.findIndex((t) => !own.includes(t.word.hi));
+      if (k < 0) break;
+      this.tiles.splice(k, 1)[0].el.remove();
+      delete laid[3];
+      found = ok(3, 3);
+    }
+    line.o.max = sizes[a]; line.fit();
+    delete laid[b];
+    const { rows, need } = lay(b), h = this.tiles[0]?.h || 60;
+    if (!this.world) rows.forEach((r, n) => { const free = (W - r.reduce((s, t) => s + t.w, 0)) / (r.length + 1); let x = free * (n % 2 ? 0.7 : 1); for (const t of r) { t.x = clamp(x + t.w / 2, t.w / 2, W - t.w / 2); x += t.w + free; } });
+    box.style.height = `${Math.round(Math.max(need, Math.min(room - sheet.offsetHeight - 12, need + h * (wide ? 0.7 : 6))))}px`;
+    return true;
   }
   same(w) { return w.hi === this.q.words[this.at].hi || w.hi.replace(/[।,?!]/g, '') === this.q.words[this.at].hi.replace(/[।,?!]/g, ''); }
   /** Tile b was let go above the tray, thrown up, or tapped: fly it to the open place and see if it belongs there */
@@ -140,7 +177,7 @@ export class Check {
         this.line.slot(this.at);
         this.msg.textContent = `${settings.script === 'hindi' ? b.word.hi : b.word.roman} fits. ${left} to go.`;
       } else {
-        this.first = false;
+        this.tries++;
         this.line.dip(this.at, -1.6);
         this.world.add(Object.assign(b, { x: clamp(x, b.w / 2, this.box.clientWidth - b.w / 2), y, vx: (this.box.clientWidth / 2 - x) * 1.5 + 60, vy: 120 }));
         this.msg.textContent = 'Not that one yet. Play the line again and listen for the next word.';
@@ -149,17 +186,18 @@ export class Check {
     const sx = spring(x, (q) => { x = q; paint(); }, { eps: 0.3 }), sy = spring(y, (q) => { y = q; paint(); if (Math.abs(q - ty) < 10) land(); }, { eps: 0.3 });
     sx.to(tx, { z: 0.9, r: 0.3, v: vx }); sy.to(ty, { z: 0.9, r: 0.3, v: vy, onRest: land });
   }
-  /** Help: the next word goes up by itself. The question then no longer counts as right */
+  /** Help: the next word goes up by itself. The line then counts as built with help: not right, but not wrong either */
   help() {
     if (this.done || this.flying) return;
     const b = this.world.bodies.find((x) => this.same(x.word));
     if (!b) return;
-    this.first = false;
+    this.helped = true;
     this.place(b);
   }
   win() {
     for (const b of [...this.world.bodies]) this.world.remove(b);
-    this.settle(this.first, this.first ? 'Right, first time' : 'You built the line');
+    const ok = !this.helped && !this.tries;
+    this.settle(ok, ok ? 'Right, first time' : 'You built the line');
   }
 
   // ---------- the answer ----------
@@ -167,10 +205,12 @@ export class Check {
   settle(ok, words) {
     const { q, t } = this;
     this.done = true;
-    this.results[this.n] = ok; if (ok) this.score++;
-    this.dots.children[this.n].className = ok ? 'ok' : 'no';
+    const r = this.results[this.n] = ok ? 'ok' : q.kind === 'build' ? 'part' : 'no'; // part: built, with help or after a wrong tile
+    this.how[this.n] = { ok: 'Right', no: 'Not quite', part: this.helped ? 'With help' : 'After another try' }[r];
+    if (ok) this.score++;
+    this.dots.children[this.n].className = r;
     this.card.dataset.done = 'true';
-    this.card.dataset.r = ok ? 'ok' : 'no';
+    this.card.dataset.r = r;
     if (ok || q.kind === 'build') { this.sheet.classList.remove('on-page'); this.sheet.classList.add('on-stock'); }
     this.sheet.classList.remove('unheard');
     this.sheet.querySelectorAll('.q-ro, .q-en').forEach((e) => e.remove());
@@ -184,7 +224,7 @@ export class Check {
     this.line.strum(ok ? 1.7 : 0.8);
     if (ok) buzz(14);
     if (this.hint) this.hint.hidden = true;
-    this.msg.textContent = ok ? '' : q.kind === 'build' ? 'With a little help. Next time without.' : 'This is the line you heard.';
+    this.msg.textContent = ok ? '' : q.kind === 'build' ? this.helped ? 'With help. Next time without.' : 'Built after another try.' : 'This is the line you heard.';
     this.next.hidden = false;
     this.next.focus({ preventScroll: true });
     this.after(reduced() ? 0 : 480, () => this.done && this.play(q.line));
@@ -202,8 +242,8 @@ export class Check {
     this.card.replaceChildren(h('div.q-sheet.print.score-sheet', { class: full ? 'on-stock' : 'on-page' },
       h('h2#q-title.score', { tabindex: '-1' }, `You got ${score} of ${total}`),
       h('p', {}, full ? 'Every one right.' : 'Listen to the scene again, or try new questions.'),
-      h('ul.results', {}, this.qs.map((q, k) => h('li', { 'data-r': this.results[k] ? 'ok' : 'no' }, h('span.res-mark', {}, svg(this.results[k] ? 'check' : 'cross'), h('span.sr-only', {}, this.results[k] ? 'Right.' : 'Not quite.')),
-        h('div', {}, texts(lineText(this.scene.lines[q.line], this.v))),
+      h('ul.results', {}, this.qs.map((q, k) => h('li', { 'data-r': this.results[k] }, h('span.res-mark', {}, this.results[k] === 'part' ? h('i.res-half', { 'aria-hidden': 'true' }) : svg(this.results[k] === 'ok' ? 'check' : 'cross')),
+        h('div', {}, h('p.res-how', {}, this.how[k]), texts(lineText(this.scene.lines[q.line], this.v))),
         h('button.tool', { type: 'button', 'aria-label': `Play line ${q.line + 1}`, onclick: () => this.play(q.line) }, svg('play')))))));
     this.msg.textContent = '';
     this.acts.replaceChildren(this.nav(full));

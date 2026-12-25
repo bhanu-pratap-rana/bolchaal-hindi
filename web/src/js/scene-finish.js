@@ -36,7 +36,7 @@ export class Finish {
   constructor(o) {
     Object.assign(this, o);
     this.off = [];
-    const { lesson, scene, idx } = o, first = Math.floor(idx / PER_PAGE) * PER_PAGE, set = lesson.scenes.slice(first, first + PER_PAGE), dates = store.get('heardOn', {});
+    const { lesson, scene, idx } = o, first = Math.floor(idx / PER_PAGE) * PER_PAGE, set = lesson.scenes.slice(first, first + PER_PAGE), dates = store.map('heardOn');
     this.note = h('p.pass-note', {}, progress[scene.id]?.heard ? 'You have a stamp for this scene.' : `Hear it all to get stamp ${idx + 1}.`);
     this.spaces = h('ol.spaces', { start: String(first + 1), 'data-n': String(set.length) }, set.map((s, k) => {
       const got = progress[s.id]?.heard;
@@ -77,7 +77,7 @@ export class Finish {
     this.open();
     const space = this.spaces.querySelector(`[data-scene="${this.scene.id}"]`);
     space.querySelector('.ink')?.remove();
-    const ink = this.ink(this.lesson.scenes[this.idx], store.get('heardOn', {})[this.scene.id]);
+    const ink = this.ink(this.lesson.scenes[this.idx], store.map('heardOn')[this.scene.id]);
     const knob = h('i.knob', { 'aria-hidden': 'true' });
     const bump = spring(0, (q) => { this.passport.firstChild.style.transform = q ? `translate3d(0,${q.toFixed(2)}px,0) rotate(${(q * 0.06).toFixed(3)}deg)` : ''; }, { eps: 0.05 });
     const go = () => {

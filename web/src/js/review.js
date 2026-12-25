@@ -14,7 +14,7 @@ export function reviewer() { return store.get('reviewer', ''); }
 export function setReviewer(name) { store.set('reviewer', name); }
 
 const key = (lessonId) => `review:${lessonId}`;
-export function marks(lessonId) { return store.get(key(lessonId), {}); }
+export function marks(lessonId) { return store.map(key(lessonId)); }
 export function mark(lessonId, sceneId, i, v, patch) {
   const all = marks(lessonId);
   const k = `${sceneId}|${i}|${v}`;

@@ -36,9 +36,15 @@ export const store = {
       return raw == null ? (mem.has(key) ? mem.get(key) : fallback) : JSON.parse(raw);
     } catch { return mem.has(key) ? mem.get(key) : fallback; }
   },
+  /** An object, or an empty one: saved data of the wrong type must not empty a page */
+  map(key) { const v = this.get(key, null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
   set(key, value) {
     mem.set(key, value);
     try { localStorage.setItem('bch:' + key, JSON.stringify(value)); } catch { /* memory only */ }
+  },
+  clear() {
+    mem.clear();
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('bch:')) localStorage.removeItem(k); } catch { /* memory only */ }
   },
   remove(key) {
     mem.delete(key);

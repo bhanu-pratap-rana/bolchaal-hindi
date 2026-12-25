@@ -134,7 +134,8 @@ main>[data-bleed]{margin-inline:0}
 body:has(main>[data-bleed="photo"]) .bar{height:0;padding-block:0;flex-wrap:nowrap;pointer-events:none} /* no height, so an open notice above still pushes both down */
 body:has(main>[data-bleed="photo"]) .bar>:not(.preview-chip){margin-top:12px}
 body:has(main>[data-bleed="photo"]) .bar>*{pointer-events:auto}
-@media (max-width:419px){.badge{width:84px}.tab{padding-inline:10px}[data-nav="passport"]{display:none}}
+@media (max-width:419px){.badge{width:84px}.bar-nav .tab{padding-inline:8px;font-size:var(--fs-s)}}
+@media (max-width:374px){[data-nav="passport"]{display:none}}
 @media (max-width:339px){.badge{width:72px}.bar-nav,.bar{gap:3px}.tab{padding-inline:7px}}
 @media (min-width:700px){.badge{width:150px}.bar{padding-top:14px}.preview-chip{top:62px}.tab{padding-inline:16px}}
 @media (min-width:1200px){.badge{width:190px}}
@@ -267,6 +268,7 @@ body[data-english="false"] .hang-en{display:none}
 .deck.dragging,.rail.dragging{cursor:grabbing}
 .deck{position:relative;isolation:isolate;display:grid}
 .deck>*{--lift:0;--under:0;grid-area:1/1;position:relative;overflow:hidden;transform-origin:50% 100%;backface-visibility:hidden}
+.deck>[data-under]>*{visibility:hidden}
 .deck>*::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.38),rgb(255 255 255/0) 34%,rgb(4 7 26/.22));opacity:var(--lift)}
 .deck>*::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:var(--ink);opacity:calc(var(--under)*.34)}
 .rail{overflow:clip;overflow-clip-margin:30px}

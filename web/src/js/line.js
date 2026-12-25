@@ -6,10 +6,9 @@ import { buzz, clamp, hand, reduced, tracker } from './physics.js';
 import { onSettings, settings } from './state.js';
 
 const SHIRO = 0.59;      // height of the headline above the baseline in Anek Devanagari, in em
-const PULL = 0.36;       // how far a phrase can be pulled, in em. The room for it is always reserved, so nothing is covered
+const PULL = 0.36;       // how far a phrase can be pulled, in em. The room for it is always reserved, so the Roman and English stand still
 const SLOWEST = 0.6;     // playback rate at full stretch
 const S = 1 / 240;
-const UPPER = /[िीेैोौंँॅॉॆॊ]|र्/; // signs that stand on the headline: no room for bars above these words
 const STOP = /[।॥!]$/;   // a full stop that hangs from the string would read as the vowel ा, so the string is cut there
 const OPEN = /[थधभ]/;   // letters with an opening in the headline. A string across it would make them य, घ and म, so there the word shows its own
 const BAR = [0.32, 0.42, 0.62, 1, 0.62, 0.42, 0.32];
@@ -45,7 +44,7 @@ const latinTop = (font) => {
  *   text: { hi, roman, en }. The script setting decides what hangs: Hindi with Roman under it, Hindi alone, or the Roman
  *         itself in large type. A change of the setting redraws it in place.
  *   opt: max, min   largest and smallest type size in px (defaults follow the width of the page and the length of the line)
- *        rows, maxH most rows, most height in px
+ *        rows, maxH most rows, most height in px (pulled: with the room for a full pull)
  *        bars       voice bars on the string (true)
  *        bleed      the string runs to both edges of the nearest [data-sheet] (true)
  *        ghost      words start as empty places (Check): fill(i) shows one, slot(i) marks the next
@@ -107,7 +106,7 @@ export class HangingLine {
     }
     host.replaceChildren(this.box, ...this.under);
     this.y = new Float64Array(this.n); this.v = new Float64Array(this.n);
-    this.held = -1; this.level = this.lv = 0; this.active = -1; this.geo = null; this.room = 0;
+    this.held = -1; this.level = this.lv = 0; this.active = -1; this.geo = null;
     this.fit();
   }
 
@@ -120,7 +119,7 @@ export class HangingLine {
     const min = Math.min(max, this.o.min ?? (wide ? 28 : 22)), rows = this.long ? 99 : this.o.rows ?? (len > 34 ? 4 : 3), maxH = this.o.maxH ?? 1e4;
     const ok = (s) => {
       p.style.fontSize = `${s}px`;
-      return new Set(this.el.map((e) => e.offsetTop)).size <= rows && p.offsetHeight <= maxH && this.el.every((e) => e.offsetWidth <= p.clientWidth);
+      return new Set(this.el.map((e) => e.offsetTop)).size <= rows && p.offsetHeight + (this.o.pulled ? s * PULL : 0) <= maxH && this.el.every((e) => e.offsetWidth <= p.clientWidth);
     };
     let lo = min, hi = max;
     if (ok(hi)) lo = hi; else while (hi - lo > 1) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
@@ -156,20 +155,23 @@ export class HangingLine {
       r.path = part('path'); r.path.setAttribute('stroke-width', this.th); this.svg.append(r.path);
     });
     this.bars = [];
-    if (this.o.bars) this.placeBars(sheet.offsetWidth - ox - 20);
+    if (this.o.bars) this.placeBars(sheet.offsetWidth - ox - 14);
     this.draw();
     return this;
   }
-  /** Seven bars stand on the first string: after the last word if there is room, else above a word with nothing over its headline */
+  /** Seven bars on a free run of the string, never over a word: after the last word of the first row with room, or none at all.
+      They stay clear of the row above, and of what stands over the phrase */
   placeBars(right) {
-    const { fs } = this, r = this.rows[0], u = Math.max(3.4, fs * 0.062), gap = u * 1.95, wide = gap * 6 + u, z = this.geo[r.i.at(-1)];
-    let cx = null;
-    if (this.o.bleed && right - (z.l + z.w) > wide + 0.3 * fs) cx = z.l + z.w + 0.3 * fs + wide / 2;
-    else for (const i of [...r.i].reverse()) if ((this.latin || !UPPER.test(this.words[i])) && this.geo[i].w > wide * 0.8) { cx = this.geo[i].x; break; }
-    if (cx == null) return;
+    const { fs, host } = this, u = Math.max(3.4, fs * 0.062), gap = u * 1.95, wide = gap * 6 + u, prev = host.previousElementSibling;
+    const over = Math.min(0.5 * fs, prev ? host.offsetTop - prev.offsetTop - prev.offsetHeight : host.offsetTop); // free height above the phrase
+    const k = this.rows.findIndex((r) => { const z = this.geo[r.i.at(-1)]; return right - z.l - z.w > wide + 0.5 * fs; }), r = this.rows[k];
+    if (!r) return;
+    const z = this.geo[r.i.at(-1)], x = z.l + z.w + 0.3 * fs, top = this.sh + (k ? 0 : Math.max(0, over - 3)) - this.th / 2 - u / 2;
+    if (k || !this.o.bleed) { r.b = x + wide + 0.1 * fs; r.on = true; } // a shorter row: its string goes on under the bars
+    this.barRow = r; this.barTop = top;
     BAR.forEach((h, j) => {
       const b = part('line', j === 3 ? 'now' : ''); b.setAttribute('stroke-width', u); this.svg.append(b);
-      this.bars.push({ el: b, x: cx + (j - 3) * gap, h: h * fs * 0.4 });
+      this.bars.push({ el: b, x: x + u / 2 + j * gap, h: h * fs * 0.4 });
     });
   }
 
@@ -211,7 +213,7 @@ export class HangingLine {
       r.i.forEach((i, j) => {
         const g = this.geo[i], y = this.y[i];
         const L = j ? this.geo[r.i[j - 1]].x : r.a, yl = j ? this.y[r.i[j - 1]] : free ? y : 0;
-        const R = j < n - 1 ? this.geo[r.i[j + 1]].x : r.b, yr = j < n - 1 ? this.y[r.i[j + 1]] : free ? y : 0;
+        const R = j < n - 1 ? this.geo[r.i[j + 1]].x : r.b, yr = j < n - 1 ? this.y[r.i[j + 1]] : free && !r.on ? y : 0;
         const m = clamp((yr - yl) / (R - L || 1), -0.5, 0.5), a = Math.atan(m), h = (g.w / 2) * Math.cos(a), q = (g.w / 2) * Math.sin(a);
         this.el[i].style.transform = Math.abs(y) < 0.03 && Math.abs(a) < 1e-4 ? '' : `translate3d(0,${g2(y)}px,0) rotate(${a.toFixed(4)}rad)`;
         const x1 = g.x - h, y1 = y0 + y - q, x2 = g.x + h, y2 = y0 + y + q, c = Math.max(0, x1 - px) / 3;
@@ -225,16 +227,13 @@ export class HangingLine {
       });
       if (cut) { px += 0.18 * fs; d += `M${f(px)} ${g2(py)}`; }
       const c = Math.max(0, r.b - px) / 3;
-      r.path.setAttribute('d', free ? cut ? d : `${d}l${f(0.02 * fs)} 0` : `${d}C${f(px + c)} ${g2(py + c * ps)} ${f(r.b - c)} ${y0} ${f(r.b)} ${y0}`);
+      r.path.setAttribute('d', free && !r.on ? cut ? d : `${d}l${f(0.02 * fs)} 0` : `${d}C${f(px + c)} ${g2(py + c * ps)} ${f(r.b - c)} ${y0} ${f(r.b)} ${y0}`);
     }
-    // what stands below makes room when the phrase is pulled down onto it, inside the space that is reserved for it
-    const low = this.rows.at(-1).i.reduce((m, i) => Math.max(m, this.y[i]), 0), room = low < 3 ? 0 : Math.min(low, fs * PULL) - 3;
-    if (room !== this.room) { this.room = room; for (const e of this.under) e.style.transform = room ? `translate3d(0,${f(room)}px,0)` : ''; }
     if (!this.bars.length) return;
-    const r = this.rows[0], t = performance.now() / 1000, l = this.level;
+    const r = this.barRow, t = performance.now() / 1000, l = this.level;
     this.bars.forEach((b, j) => {
       const y = r.y0 + this.sag(r, b.x), h = b.h * (0.55 + (l ? l * (1.05 + (reduced() ? 0 : 0.35 * Math.sin(t * 17 + j * 2.1))) : 0));
-      b.el.setAttribute('x1', f(b.x)); b.el.setAttribute('x2', f(b.x)); b.el.setAttribute('y1', f(y)); b.el.setAttribute('y2', f(y - this.th / 2 - Math.max(3, h)));
+      b.el.setAttribute('x1', f(b.x)); b.el.setAttribute('x2', f(b.x)); b.el.setAttribute('y1', f(y)); b.el.setAttribute('y2', f(y - Math.min(this.barTop, this.th / 2 + Math.max(3, h))));
     });
   }
 

@@ -7,7 +7,8 @@
 //   File names carry a content hash, so cached audio never goes stale.
 // - Photos: not part of the install. From a cache (a saved day, or seen before) first, else the network, and then kept in
 //   bch-runtime. js/photo.js falls back to the small file, then to a flat colour, when neither is there.
-// Old shell and runtime caches are deleted when a new version activates; bch-packs and bch-audio are kept.
+// Old shell and runtime caches are deleted when a new version activates (a shell that an open tab still runs on, at the next
+// update after that); bch-packs and bch-audio are kept.
 const VERSION = '__VERSION__';
 const SHELL = `bch-shell-${VERSION}`;
 const RUNTIME = `bch-runtime-${VERSION}`;
@@ -28,8 +29,15 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) {
-      if ((k.startsWith('bch-shell-') && k !== SHELL) || (k.startsWith('bch-runtime') && k !== RUNTIME)) await caches.delete(k);
+    // Tabs that still run an older version keep that version's files until they are closed or load a page again: a new module
+    // among old ones would break them.
+    const names = await caches.keys(), last = names.filter((k) => k.startsWith('bch-shell-') && k !== SHELL).at(-1);
+    const open = last ? await self.clients.matchAll({ type: 'window' }) : [], was = await oldTabs();
+    const tabs = Object.fromEntries(open.map((c) => [c.id, names.includes(was[c.id]) ? was[c.id] : last])), keep = Object.values(tabs);
+    if (keep.length) await (await caches.open(TABS)).put('tabs', new Response(JSON.stringify(tabs))); else await caches.delete(TABS);
+    old = Promise.resolve(tabs);
+    for (const k of names) {
+      if ((k.startsWith('bch-shell-') && k !== SHELL && !keep.includes(k)) || (k.startsWith('bch-runtime') && k !== RUNTIME)) await caches.delete(k);
     }
     await self.clients.claim();
     await tidy();
@@ -48,8 +56,16 @@ self.addEventListener('fetch', (e) => {
   if (path.includes('/data/')) { e.respondWith(networkFirst(e)); return; }
   if (path.includes('/photos/')) { e.respondWith(photo(e)); return; }
   if (req.mode === 'navigate') { e.respondWith(caches.match('./', { cacheName: SHELL }).then((r) => r || fetch(req))); return; }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)));
+  e.respondWith((async () => {
+    const shell = (await oldTabs())[e.clientId];
+    return (shell && await caches.match(req, { ignoreSearch: true, cacheName: shell })) || await caches.match(req, { ignoreSearch: true, cacheName: SHELL }) || await caches.match(req, { ignoreSearch: true }) || fetch(req);
+  })());
 });
+
+/** { client id: shell cache } of tabs opened under an older version; read once each time the worker starts */
+const TABS = 'bch-tabs';
+let old = null;
+const oldTabs = () => (old ||= caches.match('tabs', { cacheName: TABS }).then((r) => (r ? r.json() : {})).catch(() => ({})));
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 

@@ -1,7 +1,7 @@
 // The course: every day as a photograph with its number, printed on the colour of its part, with one line of the day to hear.
 // The passport: the same twenty places. A place is a one-colour print until you have been there; then the picture is in
 // colour, and when all of its scenes have been heard it carries the course stamp (the owner's badge, unaltered) and the date.
-import { dayProgress, lastPlace, onSettings, progress, stampDate } from './state.js';
+import { dayProgress, onSettings, progress, stampDate } from './state.js';
 import { $$, h, setTitle, store } from './util.js';
 import { onLeave, currentRoute } from './route.js';
 import { svg } from './icons.js';
@@ -9,22 +9,16 @@ import { PARTS, partOf } from './parts.js';
 import { photo } from './photo.js';
 import { reduced, spring } from './physics.js';
 import { playKey, voice } from './voice.js';
-import { clipOf, loadLines, startHref, voiceOf, words } from './cards.js';
-import { offlineNote, resumeTarget, scenes, searchForm } from './views.js';
+import { clipOf, goOn, loadLines, voiceOf, words } from './cards.js';
+import { offlineNote, scenes, searchForm } from './views.js';
 
+const action = ({ href, label }) => h('a.btn.hot.large', { href }, label);
 const badge = (cls) => h('img', { class: cls, src: 'img/badge-s.webp', width: 240, height: 240, alt: '', draggable: 'false' });
-
-/** "Start day 1" or "Go on with day N": the same words and the same place as on home */
-function goOn(course) {
-  const { day, scene } = resumeTarget(course, lastPlace());
-  const any = Object.values(progress).some((p) => p.heard);
-  return { day, el: h('a.btn.hot.large', { href: startHref(course, day) || `#/scene/${scene.id}` }, any ? `Go on with day ${day.day}` : `Start day ${day.day}`) };
-}
 
 export async function renderCourse(main, course) {
   setTitle('Course');
   const my = currentRoute();
-  const { day: next, el: go } = goOn(course);
+  const { day: next, ...go } = goOn(course);
   const parts = PARTS.map((p) => ({ ...p, days: course.days.filter((d) => partOf(d.day) === p) })).filter((p) => p.days.length);
   const done = course.days.filter((d) => dayProgress(d).state === 'done').length;
   const hear = new Map();
@@ -45,7 +39,7 @@ export async function renderCourse(main, course) {
   const bar = h('nav.switcher', { 'data-bleed': '', 'aria-label': 'Parts of the course' }, h('div', {}, tabs));
   main.replaceChildren(
     h('header.top.on-stock', { 'data-bleed': '', class: `top on-stock ${parts[0]?.id}` }, h('h1.big', {}, 'The course'),
-      h('div.top-side', {}, h('p', {}, done ? `${done} of ${course.days.length} days finished.` : `${course.days.length} days, from the airport to a festival at a friend's home.`), go, offlineNote())),
+      h('div.top-side', {}, h('p', {}, done ? `${done} of ${course.days.length} days finished.` : `${course.days.length} days, from the airport to a festival at a friend's home.`), action(go), offlineNote())),
     bar,
     ...parts.map((p) => h('section.part.on-stock', { class: `part on-stock ${p.id}`, 'data-bleed': '', 'aria-labelledby': `part-${p.id}` },
       h('header', {}, h(`h2#part-${p.id}.big`, { tabindex: '-1' }, p.en), h('p.part-days', {}, `Days ${p.days[0].day} to ${p.days.at(-1).day}`)),
@@ -90,16 +84,16 @@ function dateOf(d) { // 'YYYY-MM-DD' is the learner's own calendar day, so it is
 
 export function renderPassport(main, course) {
   setTitle('Passport');
-  const { el: go } = goOn(course);
+  const go = goOn(course);
   const state = course.days.map((d) => ({ d, ...dayProgress(d) }));
   const done = state.filter((x) => x.state === 'done');
   const heard = Object.values(progress).filter((p) => p.heard).length;
-  const before = store.get('stampsSeen', []);
+  const before = [store.get('stampsSeen', [])].flat();
   const fresh = [];
   main.replaceChildren(
     h('header.top.on-stock.pass-top', { 'data-bleed': '', class: 'top on-stock move' }, h('h1.big', {}, 'Passport'),
       h('p.pass-count', {}, h('b.big', {}, done.length), ' ', h('span', {}, `of ${course.days.length} places stamped. ${heard ? `${scenes(heard)} heard so far.` : 'Nothing heard yet.'}`)),
-      h('div.top-side', {}, h('p', {}, 'Hear every scene of a day and its place is stamped with the date.'), go)),
+      h('div.top-side', {}, h('p', {}, 'Hear every scene of a day and its place is stamped with the date.'), action(go))),
     ...PARTS.map((p) => {
       const here = state.filter((x) => partOf(x.d.day) === p);
       return here.length ? h('section.leaf.on-stock.print', { class: p.id, 'data-bleed': '', 'aria-labelledby': `leaf-${p.id}` }, h(`h2#leaf-${p.id}`, {}, p.en),

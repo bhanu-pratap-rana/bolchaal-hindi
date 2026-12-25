@@ -19,7 +19,8 @@ export function openGloss(w) {
   current = w;
   dlg.querySelector('#gloss-word').textContent = w.hi;
   dlg.querySelector('#gloss-roman').textContent = w.roman;
-  dlg.querySelector('#gloss-en').textContent = w.en;
+  const en = dlg.querySelector('#gloss-en');
+  en.textContent = w.en; en.hidden = w.en.toLowerCase() === w.roman.toLowerCase(); // "train" is said once
   dlg.querySelector('#gloss-play').hidden = !w.audio;
   paint(dlg);
   if (!dlg.open) dlg.showModal();

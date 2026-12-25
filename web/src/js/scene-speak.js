@@ -12,7 +12,7 @@ const HZ = 40;
 
 /**
  * Actions follow the state, one orange key each time. turn: Record myself, then Next line once the model has been heard;
- * recording: only Stop; recorded: Play mine, then the model. Without a microphone "Hear it" leads.
+ * recording: only Stop; recorded: Play mine, then the AI voice. Without a microphone "Hear it" leads.
  * o: { recorder (or null), en, page (its sheet, js/scene-deck.js), line (hanging phrase), stock (colour), model() -> { env, from, to } | null,
  *      onHear, onReveal, onDone, onPractised, pause() }
  */
@@ -33,7 +33,7 @@ export class Turn {
     this.stop.classList.add('rec-stop');
     this.hear = button('Hear it', () => this.onHear(), 'play');
     this.again = button('Record again', () => this.record(), 'mic');
-    this.compare = button('Play mine, then the model', () => this.both());
+    this.compare = button('Play mine, then the AI voice', () => this.both());
     this.goOn = button('Next line', () => { this.reveal(); this.onDone(); });
     this.bars = h('canvas.own-bars', { 'aria-hidden': 'true' });
   }
@@ -98,7 +98,7 @@ export class Turn {
     this.endClock(); this.deafen?.();
     if (!url || !this.open) return;
     this.onPractised();
-    this.after = 'Recorded. Compare your version with the model.';
+    this.after = 'Recorded. Now hear yours next to the AI voice.';
     this.show('recorded', this.after);
     const take = await takeEnvelope(url);
     if (this.open && take && this.recorder.url === url) this.lineUp(take);
@@ -162,7 +162,7 @@ export class Turn {
     this.status.textContent = 'Your version…';
     await this.recorder.play();
     if (!this.open || run !== this.run) return;
-    this.status.textContent = 'The model…';
+    this.status.textContent = 'The AI voice…';
     this.onHear();
   }
 

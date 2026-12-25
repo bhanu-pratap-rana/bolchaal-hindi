@@ -118,7 +118,13 @@ async function route() {
     if (!r) notFound(main);
     // a browser remembers a failed module import for the life of the page, so only a reload can fetch it again
     else if (!mod) loadFailed(main, () => location.reload(), lessonId ? 'The lesson' : 'The page');
-    else await r.draw(mod, id);
+    else {
+      try { await r.draw(mod, id); } catch (err) { // never an empty page
+        console.error(err);
+        loadFailed(main, () => location.reload(), 'The page');
+        $('main .acts').append(h('button.btn', { type: 'button', onclick: () => { if (confirm('Clear your progress, saved words and settings on this device?')) { store.clear(); location.reload(); } } }, 'Reset saved data'));
+      }
+    }
     arrive();
   };
   const land = takeLanding();

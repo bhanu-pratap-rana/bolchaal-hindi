@@ -11,8 +11,8 @@ import { partOf } from './parts.js';
 import { photo } from './photo.js';
 import { deck, rail } from './touch.js';
 import { voice } from './voice.js';
-import { dayStrip, loadLines, startHref, talker, voiceOf, words } from './cards.js';
-import { offlineNote, previewNotice, resumeTarget, scenes, searchForm } from './views.js';
+import { dayStrip, goOn, loadLines, talker, voiceOf, words } from './cards.js';
+import { offlineNote, previewNotice, scenes, searchForm } from './views.js';
 
 const wide = () => innerWidth >= 900;
 const sizes = () => (wide() ? { max: Math.min(180, innerWidth * 0.115), rows: 1, maxH: innerHeight * 0.26 } : innerWidth >= 700 ? { max: 160, rows: 2, maxH: innerHeight * 0.28 }
@@ -26,10 +26,10 @@ export async function renderHome(main, course) {
     return;
   }
   const my = currentRoute();
-  const { day: next, scene } = resumeTarget(course, lastPlace());
+  const { day: next, scene, href, label } = goOn(course);
   const heard = Object.values(progress).filter((p) => p.heard).length;
   // First-visit state comes from localStorage synchronously, so the layout is known before anything else loads
-  const first = !heard && !store.get('setupDone', false);
+  const first = !heard && !lastPlace() && !store.get('setupDone', false);
   // a build with only a few days may have no covers of its own: the first line of the course stands in
   const lines = course.covers?.length ? course.covers : course.hero ? [{ ...course.hero, title_en: course.days[0].scenes[0].title_en }] : [];
   const talkers = []; // everything that is spoken: redrawn when the learner changes
@@ -125,21 +125,21 @@ export async function renderHome(main, course) {
   // ---------- the action under the pile ----------
   function firstBand() {
     const pick = (value, label) => h('button', { type: 'button', 'data-as': value, 'aria-pressed': String(settings.variant === value), onclick: () => setSetting('variant', value) }, label);
-    const day = course.days[0], desk = startHref(course, day);
+    const desk = href === '#/start';
     return h('div.band', {},
       h('div.choose', {}, h('p#learn-as', {}, 'I am learning as'),
         h('div.seg', { role: 'group', 'aria-labelledby': 'learn-as', 'aria-describedby': 'learn-why' }, pick('m', 'A man'), pick('f', 'A woman')),
         h('p.hint#learn-why', {}, 'Hindi verbs change with the speaker.')),
-      h('a.btn.hot.large', { href: desk || `#/scene/${day.scenes[0].id}`, onclick: () => {
+      h('a.btn.hot.large', { href, onclick: () => {
         store.set('setupDone', true);
         store.set('previewSeen', true); // the full sentence is on this page; the next one does not repeat it
         if (!desk) setLanding('play');
-      } }, `Start day ${day.day}`));
+      } }, label));
   }
   function nextBand() {
     const p = dayProgress(next), done = course.days.filter((d) => dayProgress(d).state === 'done').length;
     return h('div.band', {}, h('p.sum', {}, h('b', {}, `${p.heard} of ${scenes(p.total)} heard`), h('a.go', { href: '#/passport' }, `Passport: ${done} of ${course.days.length}`)),
-      h('a.btn.hot.large', { href: `#/scene/${scene.id}` }, heard ? `Go on with day ${next.day}` : `Start day ${next.day}`));
+      h('a.btn.hot.large', { href }, label));
   }
 
   // ---------- a situation: the place, and sheets with what you would say there ----------

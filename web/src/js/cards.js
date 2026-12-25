@@ -1,6 +1,7 @@
 // Pieces the pages share: a line that talks with all its keys, the strip of days, and where "Start" leads.
 // The lines themselves come from the build (tools/home_lines.py): course.covers and data/home.json.
-import { dayProgress, settings } from './state.js';
+import { dayProgress, lastPlace, progress, settings } from './state.js';
+import { resumeTarget } from './views.js';
 import { aiVoice, h, store } from './util.js';
 import { hang, holdable } from './line.js';
 import { partOf } from './parts.js';
@@ -40,6 +41,12 @@ export function startHref(course, day) {
   const p = dayProgress(day);
   if (course.open?.day === day.id && !p.heard && !store.get('setupDone', false)) return '#/start';
   return null;
+}
+
+/** The main action of home, course and passport */
+export function goOn(course) {
+  const { day, scene } = resumeTarget(course, lastPlace());
+  return { day, scene, href: startHref(course, day) || `#/scene/${scene.id}`, label: `${Object.values(progress).some((p) => p.heard) ? 'Go on with' : 'Start'} day ${day.day}` };
 }
 
 /** The twenty days as a strip to throw, with their photos. at: the day to bring into view and mark; small: the low version */
