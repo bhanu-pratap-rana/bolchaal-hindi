@@ -63,6 +63,9 @@ def get_provider_class(name: str) -> type[TTSProvider]:
     if name == "parler":
         from .parler_tts import ParlerProvider
         return ParlerProvider
+    if name == "maya":
+        from .maya_tts import MayaProvider
+        return MayaProvider
     raise ValueError(f"Unknown TTS provider: {name}")
 
 

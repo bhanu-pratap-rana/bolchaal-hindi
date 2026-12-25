@@ -51,8 +51,8 @@
       "learner": false,
       "grammar": "neutral",
       "voice": {
-        "m": "female_2",
-        "f": "female_2"
+        "m": "male_3",
+        "f": "male_3"
       }
     }
   },
