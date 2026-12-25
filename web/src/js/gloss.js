@@ -1,9 +1,18 @@
-// Word popover: meaning, Roman, AI-voiced audio, and "still learning / I know it".
+// Words: one player for every glossary word, and the popover with meaning, Roman, audio and "still learning / I know it".
 import { setWord, words } from './state.js';
 import { toast } from './util.js';
 
 let current = null;
 let audio;
+
+/** Hear one word. 'bch:solo' lets a conversation that is playing pause first, so two voices never overlap. */
+export function playWord(src) {
+  document.dispatchEvent(new Event('bch:solo'));
+  audio ||= new Audio();
+  audio.src = 'media/' + src;
+  audio.play().catch((e) => { if (e.name !== 'AbortError') toast('Couldn\'t play this word. Check your connection.'); });
+}
+export function stopWord() { audio?.pause(); }
 
 export function openGloss(w) {
   const dlg = document.getElementById('gloss');
@@ -22,12 +31,7 @@ function paint(dlg) {
 
 export function initGloss() {
   const dlg = document.getElementById('gloss');
-  dlg.querySelector('#gloss-play').addEventListener('click', () => {
-    if (!current?.audio) return;
-    audio ||= new Audio();
-    audio.src = 'media/' + current.audio;
-    audio.play().catch(() => toast('Couldn\'t play this word. Check your connection.'));
-  });
+  dlg.querySelector('#gloss-play').addEventListener('click', () => { if (current?.audio) playWord(current.audio); });
   for (const b of dlg.querySelectorAll('[data-know]')) {
     b.addEventListener('click', () => {
       setWord(current.hi, b.dataset.know);

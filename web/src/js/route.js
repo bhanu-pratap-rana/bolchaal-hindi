@@ -7,3 +7,8 @@ export const currentRoute = () => seq;
 let landing = null;
 export const setLanding = (x) => { landing = x; };
 export const takeLanding = () => { const x = landing; landing = null; return x; };
+
+// What a view must undo when it leaves the screen (listeners, audio). The router runs these before it draws the next view.
+let undo = [];
+export const onLeave = (fn) => { undo.push(fn); };
+export function leaveView() { const all = undo; undo = []; for (const fn of all) fn(); }

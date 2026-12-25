@@ -1,63 +1,94 @@
-// Boot, hash router and settings sheet.
+// Boot, hash router, header, footer and settings sheet.
 import { loadCourse, loadLesson } from './data.js';
 import { applySettings, settings, setSetting } from './state.js';
-import { loadFailed, previewNotice, renderDay, renderHome, renderWords, notFound } from './views.js';
+import { loadFailed, previewNotice, renderHome, notFound, voiceItems } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
-import { $, $$, h, store, toast, transition } from './util.js';
-import { currentRoute, nextRoute, takeLanding } from './route.js';
+import { $, $$, announce, h, store, toast, transition } from './util.js';
+import { currentRoute, leaveView, nextRoute, takeLanding } from './route.js';
 
 const main = document.getElementById('main');
 let course;
 let syncPreview = () => {};
 
-// The scene page (scene.js with the player, Speak, Check, recording and report) is imported only on a scene route
-// (plan step 12), so home parses about half the script. The service worker precaches it for later visits.
+// Everything but the course page is imported on its own route (plan step 12): the scene page (scene.js with the player,
+// Speak, Check, recording and report) and the day, Words and About pages. The service worker precaches both for later visits.
+const lazy = { scene: () => import('./scene.js'), day: () => import('./pages.js'), words: () => import('./pages.js'), about: () => import('./pages.js') };
 let sceneMod = null;
-const loadSceneModule = () => import('./scene.js').then((m) => (sceneMod = m));
 const leaveScene = () => sceneMod?.leaveScene();
 
+// Back and Forward return to where the learner was: scroll position and, on the course page, the open range of days.
+// Each history entry gets a key; the browser's own restoration runs before the page is drawn, so it is switched off.
+history.scrollRestoration = 'manual';
+const places = new Map();
+let here = null, settled = null, entries = 0;
+function enter() {
+  if (here && settled === here) places.set(here, { y: scrollY, group: $$('.grp').findIndex((g) => g.open) });
+  here = history.state?.k;
+  if (!here) { here = `${Date.now()}.${++entries}`; history.replaceState({ k: here }, ''); }
+  return places.get(here);
+}
+
+// A slow network answers a tap at once: after 250 ms a bar under the header, and one announcement
+const waitBar = h('div.wait', { 'aria-hidden': 'true', hidden: true });
+let waitTimer;
+function waiting(on) {
+  clearTimeout(waitTimer);
+  main.toggleAttribute('aria-busy', false);
+  waitBar.hidden = true;
+  if (!on) return;
+  main.setAttribute('aria-busy', 'true');
+  waitTimer = setTimeout(() => { waitBar.hidden = false; announce('Loading…'); }, 250);
+}
+
 async function route() {
-  const hash = location.hash;
-  // In-page anchors such as the skip link (#main) are not routes.
-  if (hash && !hash.startsWith('#/')) return;
+  // An in-page anchor is not a route: keep the page that is there, or show the course if there is none yet
+  const hash = location.hash.startsWith('#/') ? location.hash : '';
+  if (location.hash.length > 1 && !hash && main.children.length) return;
+  const back = enter();
   const [path] = hash.replace(/^#/, '').split('?');
   const my = nextRoute();
   const parts = path.split('/').filter(Boolean);
+  const kind = parts[0];
   for (const a of $$('[data-nav]')) a.toggleAttribute('aria-current', false);
-  const nav = (n) => $(`[data-nav="${n}"]`)?.setAttribute('aria-current', 'page');
-  // Fetch the lesson first, outside the view transition, so the animation only wraps a quick DOM swap
+  const nav = kind === 'words' ? 'words' : kind === 'about' ? '' : 'home';
+  $(`[data-nav="${nav}"]`)?.setAttribute('aria-current', 'page');
+  // Fetch first, outside the view transition, so the animation only wraps a quick DOM swap
   // and a slow network can't hold up the next navigation.
-  const lessonId = parts[0] === 'day' ? parts[1] : parts[0] === 'scene' ? parts[1]?.replace(/s\d+$/, '') : null;
-  let sceneView = null;
-  if (lessonId) {
-    if (parts[0] === 'scene') leaveScene();
-    main.setAttribute('aria-busy', 'true');
-    [, sceneView] = await Promise.all([loadLesson(lessonId).catch(() => {}),
-      parts[0] === 'scene' ? loadSceneModule().catch(() => null) : null]);
-    main.removeAttribute('aria-busy');
+  const lessonId = kind === 'day' || kind === 'scene' ? parts[1]?.replace(/s\d+$/, '') : null;
+  let mod = null;
+  if (lazy[kind]) {
+    if (kind === 'scene') leaveScene();
+    waiting(true);
+    [mod] = await Promise.all([lazy[kind]().catch(() => null), lessonId && course.days.some((d) => d.id === lessonId) ? loadLesson(lessonId).catch(() => {}) : null]);
     if (my !== currentRoute()) return;
+    if (kind === 'scene' && mod) sceneMod = mod;
   }
+  waiting(false);
   const render = async () => {
-    if (parts[0] !== 'scene') leaveScene();
-    syncPreview(!parts.length);
-    if (!parts.length) { nav('home'); renderHome(main, course); document.title = 'Bolchaal Hindi: spoken Hindi for travellers'; }
-    else if (parts[0] === 'day' && parts[1]) { nav('home'); await renderDay(main, course, parts[1]); document.title = `Day ${parseInt(parts[1].slice(1), 10) || ''}: Bolchaal Hindi`; }
+    if (kind !== 'scene') leaveScene();
+    leaveView();
+    syncPreview(!kind);
+    if (!kind) renderHome(main, course, { group: back?.group >= 0 ? back.group : null });
     // a browser remembers a failed module import for the life of the page, so only a reload can fetch it again
-    else if (parts[0] === 'scene' && parts[1] && !sceneView) { nav('home'); loadFailed(main, () => location.reload()); }
-    else if (parts[0] === 'scene' && parts[1]) { nav('home'); await sceneView.renderScene(main, course, parts[1]); document.title = `${$('#scene-title')?.textContent || 'Scene'}: Bolchaal Hindi`; }
-    else if (parts[0] === 'words') { nav('words'); await renderWords(main, course, parts[1]); document.title = 'Words: Bolchaal Hindi'; }
+    else if (lazy[kind] && !mod) loadFailed(main, () => location.reload(), lessonId ? 'The lesson' : 'The page');
+    else if (kind === 'day' && parts[1]) await mod.renderDay(main, course, parts[1]);
+    else if (kind === 'scene' && parts[1]) await mod.renderScene(main, course, parts[1]);
+    else if (kind === 'words') await mod.renderWords(main, course, parts[1]);
+    else if (kind === 'about') mod.renderAbout(main, course);
     else notFound(main);
   };
   const land = takeLanding();
   await transition(render);
   if (my !== currentRoute()) return;
-  window.scrollTo(0, 0);
+  $('#foot').hidden = false; // after the first page is drawn, so it never shifts
+  window.scrollTo(0, back?.y || 0);
+  settled = here;
   const t = main.querySelector('h1') || main;
   if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
   // "Start day 1" lands play-ready: Play takes focus as soon as the audio can play (prefetched on home, so usually at once)
-  const play = land === 'play' && parts[0] === 'scene' ? main.querySelector('.play') : null;
+  const play = land === 'play' && kind === 'scene' ? main.querySelector('.play') : null;
   if (play && !play.disabled) { play.focus({ preventScroll: true }); return; }
   t.focus({ preventScroll: true });
   if (play) whenEnabled(play).then(() => { if (my === currentRoute() && document.activeElement === t) play.focus({ preventScroll: true }); });
@@ -88,13 +119,19 @@ function initSettings() {
     const t = e.target;
     setSetting(t.name, t.type === 'checkbox' ? t.checked : t.value);
   });
-  $('#open-settings').addEventListener('click', async () => {
+  const open = async () => {
     sync();
-    $('#voice-list').replaceChildren(...Object.values(course.voices).filter((v, i, a) => a.findIndex((x) => x.label === v.label) === i)
-      .map((v) => h('li', {}, `${v.label} (${v.gender === 'm' ? 'male' : 'female'} voice): ${v.licence}${v.commercial ? '' : '. Not licensed for commercial use: demo only.'}`)));
-    const s = await storageSummary();
-    if (s) $('#storage-info').textContent = s;
+    $('#voice-list').replaceChildren(...voiceItems(course));
+    $('#storage-info').textContent = await storageSummary() || 'Nothing saved yet. Open a day and choose "Save for offline".';
     dlg.showModal();
+  };
+  $('#open-settings').addEventListener('click', open);
+  $('#foot-voices').addEventListener('click', async () => {
+    await open();
+    const d = $('.about-voices details');
+    d.open = true;
+    d.querySelector('summary').focus();
+    d.closest('.about-voices').scrollIntoView({ block: 'start' });
   });
 }
 
@@ -105,8 +142,8 @@ function banners() {
     const show = (on) => { b.hidden = !on; chip.setAttribute('aria-expanded', String(on)); };
     const chip = h('button.preview-chip', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'preview-banner', onclick: () => {
       opened = b.hidden; show(opened); store.set('previewSeen', !opened);
-    } }, 'Preview');
-    $('#top .bar-nav').before(chip);
+    } }, h('span', {}, 'Preview'));
+    $('#top .brand').after(chip);
     b.replaceChildren(
       h('p', {}, previewNotice()),
       h('button.link-btn', { type: 'button', onclick: () => { opened = false; show(false); store.set('previewSeen', true); } }, 'Got it'));
@@ -148,6 +185,11 @@ async function boot() {
     return;
   }
   banners();
+  $('#foot-report').hidden = !course.report_url;
+  $('#foot-report a').href = course.report_url || '';
+  $('.bar').after(waitBar);
+  // Skip link: focus moves, the address does not, so reload and Back keep the page
+  $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus({ preventScroll: true }); main.scrollIntoView(); });
   addEventListener('hashchange', route);
   route();
   registerSW();
