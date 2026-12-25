@@ -6,14 +6,14 @@ The site plays pre-made audio from `media/`. The course voices are **Maya 2 Nati
 
 | Slot | Voice | Used for | Pace (syllables/s) | Usual pitch |
 | --- | --- | --- | --- | --- |
-| `male_1` | Akshat | the learner as a man, some other men | 5.2 | 124 Hz |
+| `male_1` | Akshat | the learner as a man, some other men | 5.6 | 124 Hz |
 | `male_2` | Shaunak | most staff, drivers, shopkeepers | 5.7 | 135 Hz |
 | `male_3` | Ritvik | third man in a scene (d09 colleague, d19 family) | 6.5 | 177 Hz |
-| `female_1` | Tanushree | the learner as a woman, some other women, all vocabulary words | 5.1 | 226 Hz |
-| `female_2` | Ishwari | second woman in a scene | 5.5 | 253 Hz |
+| `female_1` | Tanushree | the learner as a woman, some other women, all vocabulary words | 5.3 | 226 Hz |
+| `female_2` | Ishwari | second woman in a scene | 6.0 | 253 Hz |
 
 How they were chosen (2026-12-25): nine Hindi conversational voices read 28 sentences and 20 single words, two takes each, and were measured. These are measurements, not a listening test: **a Hindi speaker must still listen before publishing.**
-- Abhay (4.0) and Nivedita (4.5) speak too slowly for the 4.8 to 5.6 target, Sreekar (6.4) too fast.
+- Abhay and Nivedita (both 4.8) are the slowest and uneven, Sreekar (6.4) is too fast.
 - Akshat and Shaunak talk together most often. They are close in pitch (1.5 semitones) but far apart in timbre (17 on a scale where two clips of one voice differ by 6). Ritvik is higher (177 Hz) and was the first choice, but he really speaks at 6.5 syllables/s, which is fast for learners: his first measurement (5.6) included silence and a stray sound at the end of each take. He now has only 8 line versions.
 - Tanushree was among the clearest on single words (the right word was chosen 56 times in 60) and says them without dragging.
 - Change a voice by editing `voice`, `label` and `f0` (its usual pitch, used to catch odd takes) in `content/voices.json`.
