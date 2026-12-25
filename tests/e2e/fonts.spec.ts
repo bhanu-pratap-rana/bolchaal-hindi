@@ -65,7 +65,7 @@ test('home asks for at most five font files, and the site ships no others', asyn
 });
 
 test('English and Roman text render in Anek too: a browser drops a face whose weight range has no Hindi partner', async ({ page }) => {
-  await page.goto('./#/scene/d07s1');
+  await page.goto('./#/scene/d07s13');
   await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   const cdp = await page.context().newCDPSession(page);

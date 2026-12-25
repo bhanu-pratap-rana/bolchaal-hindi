@@ -37,7 +37,7 @@ test.describe('sheets and list', () => {
   });
 
   test('beside the sheet from 1100 px: a tap on a line plays the conversation from there, in all three scripts', async ({ page }) => {
-    await openScene(page, 'd07s1', { width: 1280, height: 800 });
+    await openScene(page, 'd07s13', { width: 1280, height: 800 });
     const rows = page.locator('.lines .ln');
     for (const c of ['.t-hi', '.t-ro', '.t-en']) await expect(rows.nth(2).locator(c)).toBeVisible();
     await rows.nth(2).click();

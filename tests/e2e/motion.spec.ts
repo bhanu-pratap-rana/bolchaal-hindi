@@ -5,7 +5,7 @@ import { atLine, openScene, sheet, still, topSheet } from './scene';
 // tab of the next speaker comes forward, and the words light as they are spoken. Springs move transform and opacity only;
 // with reduced motion the same changes happen at once.
 
-const SCENE = 'd07s1';
+const SCENE = 'd07s13';
 const holdAudio = (page: Page) => page.addInitScript(() => {
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { (window as any).__audio = this; return play.call(this); };

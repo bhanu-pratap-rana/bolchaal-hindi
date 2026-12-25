@@ -32,7 +32,7 @@ test.describe('a line on a cover', () => {
 
 test.describe('Speak turns', () => {
   test('only one turn is ever open; stepping away closes it and hides its line again', async ({ page }) => {
-    await openScene(page, 'd07s1?mode=speak');
+    await openScene(page, 'd07s13?mode=speak');
     await player(page, 'Play').click();
     await expect(turnOf(page)).toBeVisible({ timeout: 15_000 });
     await seekTo(page, 0);
@@ -49,7 +49,7 @@ test.describe('Speak turns', () => {
 
   test('a recording stops by itself after 15 seconds and the page follows', async ({ page }) => {
     await page.clock.install();
-    await page.goto('./#/scene/d07s1?mode=speak');
+    await page.goto('./#/scene/d07s13?mode=speak');
     await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
     await player(page, 'Play').click();
     await turnOf(page).getByRole('button', { name: 'Record myself' }).click();
@@ -62,7 +62,7 @@ test.describe('Speak turns', () => {
   });
 
   test('skipping every line ends with an honest message, not praise', async ({ page }) => {
-    await openScene(page, 'd07s1?mode=speak');
+    await openScene(page, 'd07s13?mode=speak');
     await player(page, 'Play').click();
     for (let k = 0; k < 6 && !(await page.locator('.end-card').count()); k++) {
       const next = turnOf(page).getByRole('button', { name: 'Next line' });
@@ -71,12 +71,12 @@ test.describe('Speak turns', () => {
     }
     await expect(page.locator('.end-card')).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('.end-card')).toContainText('Try the lines you skipped.');
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bch:progress') || '{}').d07s1?.spoke)).toBeFalsy();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bch:progress') || '{}').d07s13?.spoke)).toBeFalsy();
   });
 
   test('without a microphone the turn says why and still leads somewhere', async ({ page }) => {
     await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
-    await openScene(page, 'd07s1?mode=speak');
+    await openScene(page, 'd07s13?mode=speak');
     await player(page, 'Play').click();
     await turnOf(page).getByRole('button', { name: 'Record myself' }).click();
     await expect(turnOf(page)).toContainText(/microphone/i);
@@ -87,7 +87,7 @@ test.describe('Speak turns', () => {
 test.describe('hidden lines', () => {
   test('a line hidden until heard is hidden from assistive technology and the keyboard too', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('bch:settings', JSON.stringify({ listenFirst: true })));
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     const lesson = await (await page.request.get('data/lessons/d07.json')).json();
     const line = lesson.scenes[0].lines[0];
     const tree = async () => `${await sheet(page, 0).ariaSnapshot()}\n${await (await allLines(page)).first().ariaSnapshot()}`;
@@ -102,12 +102,12 @@ test.describe('hidden lines', () => {
 
 test.describe('player', () => {
   test('the position slider moves by the keyboard: ends, lines and seconds', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     const range = page.getByRole('slider', { name: 'Position in the conversation' });
     await range.focus();
     await page.keyboard.press('PageDown');
     await page.keyboard.press('PageUp');
-    await expect(range).toHaveAttribute('aria-valuetext', /^Line 2 of 5/);
+    await expect(range).toHaveAttribute('aria-valuetext', /^Line 2 of 7/);
     const at = await position(page);
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => position(page)).toBeGreaterThan(at);
@@ -117,7 +117,7 @@ test.describe('player', () => {
 
   test('the audio error and its Try again survive a change of mode', async ({ page, context }) => {
     await context.route('**/media/scenes/**', (r) => r.abort());
-    await page.goto('./#/scene/d07s1');
+    await page.goto('./#/scene/d07s13');
     await expect(page.getByRole('alert')).toContainText('didn\'t load', { timeout: 15_000 });
     await page.getByRole('button', { name: /Speak/ }).click();
     await expect(page.getByRole('alert')).toContainText('didn\'t load');
@@ -140,7 +140,7 @@ test.describe('player', () => {
 
 test.describe('Check', () => {
   test('results do not rest on colour: the right and the chosen answer are named', async ({ page }) => {
-    await openScene(page, 'd07s1?mode=check');
+    await openScene(page, 'd07s13?mode=check');
     // answer until one is wrong, then look at it
     for (let i = 0; i < 12; i++) {
       await answer(page, i % 2);
@@ -219,8 +219,8 @@ test.describe('finding the way', () => {
 
   test('home goes on with the next unheard scene once the last one is finished', async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s1' }));
-      localStorage.setItem('bch:progress', JSON.stringify({ d07s1: { heard: true }, d07s2: { heard: true } }));
+      localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s13' }));
+      localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true }, d07s2: { heard: true } }));
     });
     await page.goto('./');
     await expect(page.getByRole('link', { name: 'Go on with day 7' })).toHaveAttribute('href', '#/scene/d07s3');
@@ -287,7 +287,7 @@ test.describe('large text and forced colours', () => {
   test('200% text at 390 px never scrolls sideways', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
-    for (const r of ['', '#/start', '#/course', '#/passport', '#/day/d01', '#/day/d17', '#/scene/d07s1', '#/scene/d07s1?mode=check', '#/words', '#/about']) {
+    for (const r of ['', '#/start', '#/course', '#/passport', '#/day/d01', '#/day/d17', '#/scene/d07s13', '#/scene/d07s13?mode=check', '#/words', '#/about']) {
       await page.goto('about:blank');
       await page.goto('./' + r);
       await page.locator('main h1').first().waitFor();
@@ -298,7 +298,7 @@ test.describe('large text and forced colours', () => {
 
   test('with forced colours the active line and the chosen mode keep an outline', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await expect(page.locator('.cast .who[data-on="true"]')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('.modes button[aria-pressed="true"]')).toHaveCSS('border-bottom-style', 'solid');
   });

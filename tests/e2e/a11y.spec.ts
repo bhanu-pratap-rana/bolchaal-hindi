@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // Automated accessibility checks (WCAG 2.1 A/AA rules). This catches a subset of problems; it doesn't replace testing with a screen reader.
-for (const [name, path] of [['home', './'], ['passport desk', './#/start'], ['not found', './#/nope'], ['day', './#/day/d07'], ['scene', './#/scene/d07s1'], ['words', './#/words/d07'],
-  ['about', './#/about'], ['speak', './#/scene/d07s1?mode=speak'], ['check', './#/scene/d07s1?mode=check'], ['one-scene day', './#/day/d17'],
+for (const [name, path] of [['home', './'], ['passport desk', './#/start'], ['not found', './#/nope'], ['day', './#/day/d07'], ['scene', './#/scene/d07s13'], ['words', './#/words/d07'],
+  ['about', './#/about'], ['speak', './#/scene/d07s13?mode=speak'], ['check', './#/scene/d07s13?mode=check'], ['one-scene day', './#/day/d17'],
   ['course', './#/course'], ['passport', './#/passport'], ['credits', './#/credits']]) {
   test(`${name} page has no serious accessibility violations`, async ({ page }) => {
     await page.goto(path);
@@ -14,7 +14,7 @@ for (const [name, path] of [['home', './'], ['passport desk', './#/start'], ['no
   });
 }
 
-for (const [name, path] of [['home', './'], ['passport desk', './#/start'], ['not found', './#/nope'], ['scene', './#/scene/d07s1'], ['check', './#/scene/d07s1?mode=check'], ['words', './#/words'], ['about', './#/about'], ['day', './#/day/d07'], ['course', './#/course'],
+for (const [name, path] of [['home', './'], ['passport desk', './#/start'], ['not found', './#/nope'], ['scene', './#/scene/d07s13'], ['check', './#/scene/d07s13?mode=check'], ['words', './#/words'], ['about', './#/about'], ['day', './#/day/d07'], ['course', './#/course'],
   ['passport', './#/passport'], ['credits', './#/credits']]) test(`dark theme ${name} has no contrast violations`, async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(path);

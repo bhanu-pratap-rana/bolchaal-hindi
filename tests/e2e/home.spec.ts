@@ -164,7 +164,7 @@ test.describe('first run', () => {
     test('a scene script that fails to load shows the error with Try again, which recovers', async ({ page }) => {
       let fail = true;
       await page.route('**/js/scene-lines.js', (r) => (fail ? r.abort() : r.continue()));
-      await page.goto('./#/scene/d07s1');
+      await page.goto('./#/scene/d07s13');
       await expect(page.getByRole('alert')).toContainText('didn\'t load');
       fail = false;
       await page.getByRole('button', { name: 'Try again' }).click();

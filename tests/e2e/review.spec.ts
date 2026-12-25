@@ -8,7 +8,7 @@ const rem = (page: Page, size: string) => page.addInitScript((s) => { document.a
 const save = (page: Page, data: Record<string, unknown>) => page.addInitScript((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(`bch:${k}`, typeof v === 'string' && v.startsWith('raw:') ? v.slice(4) : JSON.stringify(v)); }, data);
 
 test.describe('the place is seen on a phone', () => {
-  for (const id of ['d01s1', 'd03s8', 'd04s1', 'd14s1', 'd17s1']) test(`${id}: a quiet header, and more than half of the photo above the sheet is not shaded`, async ({ page }) => {
+  for (const id of ['d01s1', 'd03s8', 'd04s1', 'd14s6', 'd17s1']) test(`${id}: a quiet header, and more than half of the photo above the sheet is not shaded`, async ({ page }) => {
     await noNotice(page);
     await openScene(page, id, { width: 390, height: 844 });
     await expect(page.locator('.scene-head').getByRole('link', { name: 'Back to day' })).toHaveAttribute('href', `#/day/${id.slice(0, 3)}`);
@@ -46,7 +46,7 @@ test.describe('voice bars', () => {
     test.setTimeout(90_000);
     await noNotice(page);
     await save(page, { settings: { script } });
-    for (const id of ['d01s2', 'd03s8', 'd07s1', 'd10s1', 'd12s3', 'd17s1']) for (const width of [390, 1280]) {
+    for (const id of ['d01s2', 'd03s8', 'd07s13', 'd10s1', 'd12s1', 'd17s1']) for (const width of [390, 1280]) {
       await openScene(page, id, { width, height: 844 });
       await still(page);
       expect(await touching(page), `${id} at ${width}`).toEqual([]);

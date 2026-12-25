@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { activeIndex, allLines, answer, atLine, closeList, nextQuestion, openScene as open, sheet, stage, topSheet, turnOf } from './scene';
 
-const SCENE = '#/scene/d07s1';
+const SCENE = '#/scene/d07s13';
 const openScene = (page: Parameters<typeof open>[0], hash = SCENE) => open(page, hash);
 
 test.describe('course', () => {
@@ -141,7 +141,8 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Close settings' }).click();
     await allLines(page);
     await expect(page.locator('.ln .fem').first()).toBeVisible();
-    await expect(page.locator('.ln').filter({ has: page.locator('.fem') }).first()).toContainText('सकती');
+    // The learner's own line changes, not only the waiter's words to her.
+    await expect(page.locator('.ln').filter({ has: page.locator('.fem') }).filter({ hasText: 'सकती' })).toHaveCount(1);
     await page.reload();
     await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
     await allLines(page);
@@ -207,7 +208,7 @@ test.describe('practice', () => {
     }
     await expect(quiz.getByRole('heading', { name: /You got \d of \d/ })).toBeVisible();
     await page.goto('./#/day/d07');
-    await expect(page.locator('a.scene-card[href="#/scene/d07s1"]')).toContainText('best check');
+    await expect(page.locator('a.scene-card[href="#/scene/d07s13"]')).toContainText('best check');
   });
 
   test('tapping a word opens its meaning and marks it known', async ({ page }) => {
@@ -285,7 +286,7 @@ test.describe('reviewers and offline', () => {
     await page.goto('./#/day/d07');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export review CSV' }).click()]);
     const csv = await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'));
-    expect(csv).toContain('"d07s1","1","m"');
+    expect(csv).toContain('"d07s13","1","m"');
     expect(csv).toContain('"OK"');
     expect(csv).toContain('Pause too short');
   });

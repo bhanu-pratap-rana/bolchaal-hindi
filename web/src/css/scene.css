@@ -18,6 +18,8 @@ body[data-route="scene"] main{padding-bottom:0}
 .titles{min-width:0}
 .scene-hi{font-size:1.5rem;line-height:1.2!important}
 .scene-head h1{font-size:1.125rem;line-height:1.25}
+/* a long title is set smaller on phones, so the photo stays the larger part */
+@media (max-width:599px){.long .scene-hi{font-size:1.125rem}.scene-head.long h1{font-size:1rem;line-height:1.2}}
 .t-row{text-wrap:balance}.t-row :is(h1,p){display:inline}
 .where{margin-left:8px;font-size:var(--fs-meta);line-height:1.25;white-space:nowrap}
 body[data-route="scene"] .bar{padding-inline:14px;justify-content:flex-end}

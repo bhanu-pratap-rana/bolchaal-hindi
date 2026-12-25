@@ -129,7 +129,7 @@ class SceneView {
       photo(scene.id, { eager: true, sizes: '(min-width:1100px) 42vw, 100vw', cls: 'scene-photo vt', attrs: { 'data-bleed': 'photo' } }),
       this.stage = h('div.stage', { class: tall ? 'tall' : '', 'data-bleed': '', 'data-mode': this.mode },
         crumbs([`Day ${lesson.day}`, `#/day/${lesson.id}`], [`Scene ${this.idx + 1} of ${lesson.scenes.length}`]),
-        this.headEl = h('header.scene-head', {},
+        this.headEl = h('header.scene-head', { class: scene.title_hi.length + scene.title_en.length > 64 ? 'long' : '' },
           h('a.tab.icon.back', { href: `#/day/${lesson.id}`, 'aria-label': `Back to day ${lesson.day}` }, svg('cross')),
           h('div.titles', {}, h('p.scene-hi.big', { lang: 'hi', 'data-hi-only': '' }, scene.title_hi),
             h('div.t-row', {}, h('h1#scene-title', { tabindex: '-1' }, scene.title_en), h('p.where', {}, `Scene ${this.idx + 1} of ${lesson.scenes.length}`)),

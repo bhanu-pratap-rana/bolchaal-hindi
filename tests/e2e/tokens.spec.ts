@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { allLines } from './scene';
 
 // Plan step 14: tokens, type scale, 14 px floor, Hindi line boxes. Assertions read computed styles from the built site.
-const SCENE = './#/scene/d07s1';
+const SCENE = './#/scene/d07s13';
 
 test('dialogue Hindi follows the type scale and keeps a line box of at least 1.4 times the font size', async ({ page }) => {
   await page.goto(SCENE);

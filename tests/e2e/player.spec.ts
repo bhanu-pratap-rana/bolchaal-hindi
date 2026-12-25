@@ -31,7 +31,7 @@ test.describe('the dock', () => {
   for (const size of [{ width: 375, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }]) {
     test(`sheet, sound, keys and modes share one screen, keys in the lower part of it (${size.width}x${size.height})`, async ({ page }) => {
       await noNotice(page);
-      await openScene(page, 'd07s1', size);
+      await openScene(page, 'd07s13', size);
       const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
       const [pile, wave, keys, modes, play] = [await box('.pile'), await box('.timeline'), await box('.controls'), await box('.modes'), await box('.play')];
       expect(pile.height).toBeGreaterThanOrEqual(230);
@@ -71,7 +71,7 @@ test.describe('the dock', () => {
   });
 
   test('short viewport (320x256, like 400% zoom): nothing is fixed, the scene scrolls and still plays', async ({ page }) => {
-    await openScene(page, 'd07s1', { width: 320, height: 256 });
+    await openScene(page, 'd07s13', { width: 320, height: 256 });
     await expect(page.locator('.play')).toHaveCount(1);
     await expect(page.locator('.dock')).toHaveCSS('position', 'static');
     const title = (await page.locator('main h1').boundingBox())!;
@@ -84,7 +84,7 @@ test.describe('the dock', () => {
   });
 
   test('speed goes 1, 0.85, 0.7 and round again, and the voice follows', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await page.locator('.play').click();
     const key = page.locator('.speed');
     await expect(key).toHaveAttribute('data-rate', '1');
@@ -92,7 +92,7 @@ test.describe('the dock', () => {
   });
 
   test('Repeat holds one line until it is switched off', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await page.getByRole('button', { name: 'Next line' }).click();
     const key = page.getByRole('button', { name: 'Repeat this line' });
     await key.click();
@@ -108,7 +108,7 @@ test.describe('the dock', () => {
   });
 
   test('the English can be switched off and on', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     const key = page.getByRole('button', { name: 'EN: show English' });
     await expect(topSheet(page).locator('.hang-en')).toBeVisible();
     await key.click();
@@ -120,7 +120,7 @@ test.describe('the dock', () => {
 });
 
 test.describe('header and targets', () => {
-  for (const path of ['./', './#/scene/d07s1']) {
+  for (const path of ['./', './#/scene/d07s13']) {
     test(`header fits 320 px with the Preview control (${path})`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(path);
@@ -155,11 +155,11 @@ test.describe('header and targets', () => {
       expect(await tooSmall(page)).toEqual([]);
       await closeList(page);
       expect(await tooSmall(page)).toEqual([]);
-      await openScene(page, 'd07s1?mode=speak', size);
+      await openScene(page, 'd07s13?mode=speak', size);
       await page.locator('.play').click();
       await expect(page.getByRole('group', { name: 'Your turn' })).toBeVisible({ timeout: 15_000 });
       expect(await tooSmall(page)).toEqual([]);
-      await openScene(page, 'd07s1?mode=check', size);
+      await openScene(page, 'd07s13?mode=check', size);
       expect(await tooSmall(page)).toEqual([]);
     });
   }
@@ -186,7 +186,7 @@ test.describe('glossary words', () => {
 
 test.describe('one next step at a time', () => {
   test('a Speak turn has one primary button: Record myself, then Next line once the model was heard', async ({ page }) => {
-    await openScene(page, 'd07s1?mode=speak');
+    await openScene(page, 'd07s13?mode=speak');
     await page.locator('.play').click();
     const turn = page.getByRole('group', { name: 'Your turn' });
     await expect(turn).toBeVisible({ timeout: 15_000 });
@@ -196,8 +196,8 @@ test.describe('one next step at a time', () => {
   });
 
   test('at the end of a scene there is one visible Next scene link; Check shows no "heard" card', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('bch:progress', JSON.stringify({ d07s1: { heard: true } })));
-    await openScene(page, 'd07s1');
+    await page.addInitScript(() => localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })));
+    await openScene(page, 'd07s13');
     await seekTo(page, 960);
     await page.locator('.play').click();
     await expect(page.locator('.end-card')).toBeVisible({ timeout: 10_000 });
@@ -241,7 +241,7 @@ test.describe('nothing hides under the player or the header', () => {
 
 test.describe('announcements and labels', () => {
   test('continuous playback does not announce each line', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await recordStatus(page);
     await page.locator('.play').click();
     await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('2');
@@ -249,7 +249,7 @@ test.describe('announcements and labels', () => {
   });
 
   test('pause, step and replay announce the line', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await recordStatus(page);
     await page.locator('.play').click();
     await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('1');
@@ -265,12 +265,12 @@ test.describe('announcements and labels', () => {
     await expect.poll(async () => (await said(page)).at(-1)).toBe(`${who}: ${lines[2].en}`);
     // a replay plays audio, so it only says where it is
     await page.keyboard.press('r');
-    await expect.poll(async () => (await said(page)).at(-1)).toMatch(/^Line 3 of 5: /);
+    await expect.poll(async () => (await said(page)).at(-1)).toMatch(/^Line 3 of 7: /);
     expect(await said(page)).toHaveLength(3);
   });
 
   test('check mode never announces the line it plays', async ({ page }) => {
-    await openScene(page, 'd07s1?mode=check');
+    await openScene(page, 'd07s13?mode=check');
     await recordStatus(page);
     await page.getByRole('button', { name: 'Hear the line' }).click();
     await page.waitForTimeout(1200);
@@ -278,7 +278,7 @@ test.describe('announcements and labels', () => {
   });
 
   test('the tab of the speaker who is heard belongs to the sheet; every tab says "AI voice"', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await page.locator('.play').click();
     for (const i of [0, 1]) {
       await atLine(page, i);
@@ -293,7 +293,7 @@ test.describe('announcements and labels', () => {
   });
 
   test('"Finished" stays at the end of the scene; it is not replaced by "Paused"', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await seekTo(page, 960);
     await page.locator('.play').click();
     await expect(page.locator('.player .now')).toHaveAttribute('data-state', 'finished', { timeout: 10_000 });
@@ -306,7 +306,7 @@ test.describe('announcements and labels', () => {
   });
 
   test('keyboard shortcuts and lock-screen controls still drive the player', async ({ page }) => {
-    await openScene(page, 'd07s1');
+    await openScene(page, 'd07s13');
     await page.locator('main h1').click();
     await page.keyboard.press('l');
     await atLine(page, 1);

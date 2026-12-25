@@ -7,13 +7,13 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 | Anek Devanagari and its Latin (Ek Type), subset and cut to the widths and weights in use | Every text in the app | SIL Open Font License 1.1 (`web/src/fonts/OFL-Anek-Devanagari.txt`) | Yes | Yes (self-hosted woff2) | github.com/EkType/Anek |
 | Course badge (`web/src/img/badge*.webp`, and the app icons cut from it) | Logo | Supplied by the project owner; not redrawn. Rights stay with the owner | Owner to confirm | Yes | Owner's artwork |
 | Paper grain (`web/src/img/grain.png`) | Faint print texture | Project work (generated noise) | Yes | Yes | Made for this project |
-| Piper voice `hi_IN-pratham-medium` | Demo voice male_1 | CC BY-NC-SA 4.0 (trained on AI4Bharat data) | **No** | Yes, as generated audio in the preview | huggingface.co/rhasspy/piper-voices |
-| Piper voice `hi_IN-priyamvada-medium` | Demo voices female_1, female_2 (pitch-shifted) | CC BY-NC-SA 4.0 | **No** | Yes, as generated audio in the preview | huggingface.co/rhasspy/piper-voices |
-| Piper voice `hi_IN-rohan-medium` | Demo voice male_2 | IIT Madras IndicTTS licence (unverified wording; check before commercial use) | Unverified | Yes, as generated audio in the preview | huggingface.co/rhasspy/piper-voices |
+| Piper voice `hi_IN-pratham-medium` | Demo voice male_1 | CC BY-NC-SA 4.0 (trained on AI4Bharat data) | **No** | No (earlier preview only) | huggingface.co/rhasspy/piper-voices |
+| Piper voice `hi_IN-priyamvada-medium` | Demo voices female_1, female_2 (pitch-shifted) | CC BY-NC-SA 4.0 | **No** | No (earlier preview only) | huggingface.co/rhasspy/piper-voices |
+| Piper voice `hi_IN-rohan-medium` | Demo voice male_2 | IIT Madras IndicTTS licence (unverified wording; check before commercial use) | Unverified | No (earlier preview only) | huggingface.co/rhasspy/piper-voices |
 | Kokoro-82M (hexgrad), via kokoro-onnx | Natural-voice profile `natural-kokoro` (hm_omega, hm_psi, hf_alpha, hf_beta) | Apache-2.0 (model card; Hindi voices' training data not documented, verify before launch) | Yes | Not yet (under listening test) | github.com/thewh1teagle/kokoro-onnx releases |
 | espeak-ng (via kokoro-onnx) | Build-time Hindi phonemes for Kokoro | GPL-3.0 (build tool only) | Build tool only; not copied into the app | No | github.com/espeak-ng/espeak-ng |
 | piper-tts (Python package) | Build-time speech synthesis | GPL-3.0 | Build tool only; not copied into the app | No | pypi.org/project/piper-tts |
-| AI4Bharat Indic Parler-TTS (voices Aman, Rani, Rohit, Divya) | Course voices (`launch-parler`), generated 2026-11-27 | Apache-2.0, as recorded in `content/voices.json` from the model card; not re-verified. The model is gated on Hugging Face (`tools/tts/parler_tts.py`) | Per that record; see TODO below | Yes, as generated audio | huggingface.co/ai4bharat/indic-parler-tts |
+| AI4Bharat Indic Parler-TTS (voices Aman, Rani, Rohit, Divya) | Earlier course voices (`launch-parler`), generated 2026-11-27, replaced by Maya 2 Native in December 2026 | Apache-2.0, as recorded in `content/voices.json` from the model card; not re-verified. The model is gated on Hugging Face (`tools/tts/parler_tts.py`) | Per that record; see TODO below | No longer; earlier versions in the git history hold that audio | huggingface.co/ai4bharat/indic-parler-tts |
 | Maya 2 Native (Maya Research; voices Akshat, Ritvik, Shaunak, Tanushree, Ishwari) | Course voices (`launch-maya`), generated at build time. The model card says the voice names are synthetic personas | Apache-2.0, weights and code (`LICENSE` in both repositories) | Yes | Yes, as generated audio | huggingface.co/maya-research/maya2-native, github.com/MayaResearch/maya2-native |
 | Mimi audio codec (Kyutai) | Turns Maya's output into sound at build time | CC-BY-4.0: **attribution required**, see below | Yes, with attribution | Only through the generated audio | huggingface.co/kyutai/mimi |
 | Qwen3-1.7B-Base (Alibaba Cloud, Qwen team) | Base model Maya 2 Native was trained from | Apache-2.0 | Yes | No | huggingface.co/Qwen/Qwen3-1.7B-Base |
@@ -28,7 +28,7 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 
 The course audio is built with the `launch-maya` profile (`content/voices.json`; Maya 2 Native via `tools/tts/maya_tts.py`); `profile` in `media/manifest.json` says which one made the files now in `media/`. The Parler, Piper and Kokoro rows apply only while audio from those profiles is in `media/`.
 
-**Attribution for the audio:** "Voices generated with Maya 2 Native by Maya Research (Apache-2.0), using the Mimi codec by Kyutai ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The voices are synthetic." This text should also appear in the app's credits when the Maya audio goes live.
+**Attribution for the audio:** "Voices generated with Maya 2 Native by Maya Research (Apache-2.0), using the Mimi codec by Kyutai ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The voices are synthetic." The same credit is on the app's About page.
 
 Before a public or commercial launch, confirm permission to publish the course text.
 
