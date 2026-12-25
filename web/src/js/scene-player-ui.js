@@ -36,7 +36,7 @@ export class PlayerBar {
           h('button.tool', { type: 'button', 'aria-label': 'Next line', 'aria-keyshortcuts': 'L', onclick: () => onStep(1) }, svg('next')),
           h('button.tool', { type: 'button', 'aria-label': 'Replay this line', 'aria-keyshortcuts': 'R', onclick: onReplay }, svg('replay'))),
         h('div.ctl-side', {}, this.speedBtn, this.timeEl)),
-      h('p.keys', {}, 'Keyboard: Space plays or pauses, J and L move a line, R replays the line.')));
+      h('p.keys', {}, 'Keys: Space plays, J and L move a line, R replays.')));
   }
 
   setPlaying(playing) {
@@ -74,7 +74,7 @@ export class PlayerBar {
    */
   show(state, { who, count = '', text, lang } = {}) {
     this.now.dataset.state = state;
-    this.now.style.setProperty('--c', who?.color || 'var(--syahi-3)');
+    this.now.style.setProperty('--c', who?.color || 'var(--text-2)');
     this.mk.replaceChildren(...(who ? [markEl(who.mark, who.you)] : []));
     const named = who && state !== 'turn';
     this.nn.textContent = named ? who.name : '';

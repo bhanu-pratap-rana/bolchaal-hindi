@@ -410,7 +410,7 @@ class SceneView {
     const next = this.lesson.scenes[this.idx + 1];
     const reviewPanel = this.review ? h('section.panel', {},
       h('h2', {}, 'Review this scene'),
-      h('p', {}, `Reviewing as ${reviewer() || 'an unnamed reviewer'}, ${this.v === 'f' ? 'woman' : 'man'} learner version. Set your name and the version in the green bar at the top.`),
+      h('p', {}, `Reviewing as ${reviewer() || 'an unnamed reviewer'}, ${this.v === 'f' ? 'woman' : 'man'} learner version. Set your name and the version in the bar at the top.`),
       h('button.btn', { type: 'button', onclick: () => {
         const all = marks(this.lesson.id);
         this.scene.lines.forEach((ln, i) => {
@@ -440,6 +440,7 @@ class SceneView {
     if (!this.lineEls) return;
     this.lineEls.forEach((el, j) => {
       el.dataset.active = String(j === i);
+      el.classList.toggle('on-page', j === i); // the line in the hand is a white sheet: ink text, speaker colours for paper
       if (j < i) { el.dataset.heard = 'true'; this.reveal(j); }
     });
     const ln = this.scene.lines[i];
@@ -669,7 +670,7 @@ class SceneView {
       const q = qs[n];
       const t = lineText(this.scene.lines[q.line], this.v);
       const dots = h('span.qdots', { 'aria-hidden': 'true' }, qs.map((_, j) => h('i', { class: j < n ? (results[j] ? 'ok' : 'no') : j === n ? 'now' : '' })));
-      const hear = h('button.key.q-play', { type: 'button', 'aria-label': 'Hear the line', onclick: () => this.replay(q.line) }, svg('play', true));
+      const hear = h('button.key.q-play', { type: 'button', 'aria-label': 'Hear the line', onclick: () => this.replay(q.line) }, svg('play'));
       const title = { meaning: 'Listen. What does this line mean?', spot: 'Listen. Which word do you hear?', gap: 'Listen. Which word fills the gap?' }[q.kind];
       const prompt = q.kind === 'gap' ? [
         h('p.prompt-hi', { lang: 'hi', 'data-hi-only': '' }, ...q.masked.split('\u0000').flatMap((part, k) => k ? [h('span.gap', { role: 'img', 'aria-label': 'missing word' }, '?'), part] : [part])),

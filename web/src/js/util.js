@@ -9,7 +9,8 @@ export function h(tag, attrs = {}, ...kids) {
   }
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v == null || v === false) continue;
-    if (k === 'text') el.textContent = v;
+    if (k === 'class') { for (const c of String(v).split(/\s+/)) if (c) el.classList.add(c); } // joins the classes in the tag, never replaces them
+    else if (k === 'text') el.textContent = v;
     else if (k === 'html') el.innerHTML = v;
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'style' && typeof v === 'object') for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; }

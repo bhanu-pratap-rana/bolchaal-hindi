@@ -68,7 +68,7 @@ function firstCover(course) {
     h('div.choose', {}, h('p#learn-as', {}, 'I am learning as'), choice, h('p.hint#learn-why', {}, 'Hindi verbs change with the speaker.')), foot);
   let line, off;
   cover.start = () => {
-    line = hang(say, text(), { max: innerWidth >= 900 ? 170 : 92, rows: innerWidth >= 900 ? 1 : 2, maxH: innerWidth >= 900 ? 260 : innerHeight * 0.24 });
+    line = hang(say, text(), { max: innerWidth >= 900 ? 170 : 92, rows: innerWidth >= 900 ? 1 : 2, maxH: innerWidth >= 900 ? 260 : innerHeight * (innerHeight < 700 ? 0.17 : 0.24) });
     const clip = () => ({ src: x.audio[v()], cues: x.cue && [x.cue[v()]], i: 0, hi: text().hi });
     const { key } = phrase(line, clip, { label: 'Play this line' });
     foot.append(key, h('a.btn.hot.large', { href: `#/scene/${day.scenes[0].id}`, onclick: () => {
@@ -97,7 +97,7 @@ function resumeCover(day, scene, heard, sum) {
     h('p.hint', {}, sum), h('div.acts', {}, h('a.btn.hot.large', { href: `#/scene/${scene.id}` }, heard ? 'Continue' : 'Start listening')));
   cover.start = () => {
     // a title has no Roman spelling in the lesson data, so with "Roman only" the English title above stands alone
-    const line = hang(say, { hi: scene.title_hi }, { silent: true, bars: false, max: innerWidth >= 900 ? 170 : 92, rows: innerWidth >= 900 ? 1 : 2, maxH: innerWidth >= 900 ? 260 : innerHeight * 0.26 });
+    const line = hang(say, { hi: scene.title_hi }, { silent: true, bars: false, max: innerWidth >= 900 ? 170 : 92, rows: innerWidth >= 900 ? 1 : 2, maxH: innerWidth >= 900 ? 260 : innerHeight * (innerHeight < 700 ? 0.2 : 0.26) });
     say.addEventListener('pointerdown', (e) => line.dip(line.near(e.clientX, e.clientY), 2));
     line.strum(1.2);
     onLeave(() => line.destroy());

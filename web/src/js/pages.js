@@ -29,9 +29,9 @@ export async function renderDay(main, course, dayId) {
   const known = vocab.filter((w) => words[w.hi] === 'known').length;
   const nextDay = course.days[course.days.indexOf(day) + 1];
   const sceneHref = (d) => `#/scene/${(d.scenes.find((s) => !progress[s.id]?.heard) || d.scenes[0]).id}`;
-  const say = h('div.day-hi', { 'aria-hidden': 'true', 'data-hi-only': '' });
+  const say = h('div.day-hi', { 'aria-hidden': 'true', 'data-hi-only': '', 'data-sheet': '' });
   main.replaceChildren(
-    h('header.day-top.on-stock.print', { class: `day-top on-stock print ${partOf(day.day).id}`, 'data-bleed': 'photo', 'data-sheet': '' },
+    h('header.day-top.on-stock.print', { class: `day-top on-stock print ${partOf(day.day).id}`, 'data-bleed': 'photo' },
       photo(day.id, { eager: true, sizes: '(min-width:900px) 58vw, 100vw', cls: 'vt', alt: true }),
       say, h('p.sr-only', { lang: 'hi', 'data-hi-only': '' }, lesson.title_hi),
       h('h1', {}, `Day ${day.day}. ${lesson.title_en}`),
