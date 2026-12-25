@@ -12,12 +12,14 @@ const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javas
 const PREFIX = '/bolchaal-hindi/';
 
 export type Hit = { path: string; range: string | undefined; status: number; sent: number; size: number; at: number; done: boolean };
-export type Fault = { delay?: number; status?: number; cutAfter?: number; body?: (b: Buffer) => Buffer };
+export type Fault = { delay?: number; status?: number; cutAfter?: number; stallAfter?: number; body?: (b: Buffer) => Buffer };
 
 export class SlowServer {
   log: Hit[] = [];
   /** bytes per second shared by all media responses; 0 = no limit */
   rate = 0;
+  /** the built site to serve */
+  root = 'dist';
   /** return a fault for a request, or nothing */
   fault: (path: string, nth: number) => Fault | undefined = () => undefined;
   private server!: Server;
@@ -40,7 +42,7 @@ export class SlowServer {
     this.log.push(hit);
     const f = this.fault(path, nth) || {};
     if (f.delay) await new Promise((ok) => setTimeout(ok, f.delay));
-    const file = join('dist', normalize(path));
+    const file = join(this.root, normalize(path));
     if (f.status || !existsSync(file) || !statSync(file).isFile()) { hit.status = f.status || 404; res.writeHead(hit.status).end(); return; }
     let body = readFileSync(file);
     if (f.body) body = f.body(body);
@@ -59,11 +61,13 @@ export class SlowServer {
     const STEP = 50; // ms
     if (slow) this.active++;
     let gone = false;
+    res.setMaxListeners(0); // one 'close' listener per wait below
     res.on('close', () => { gone = true; });
     for (let pos = 0; pos < body.length && !gone;) {
       const n = slow && this.rate ? Math.max(512, Math.round((this.rate * STEP) / 1000 / this.active)) : 65536;
       let part = body.subarray(pos, pos + n);
       if (f.cutAfter != null && hit.sent + part.length > f.cutAfter) part = part.subarray(0, f.cutAfter - hit.sent);
+      if (f.stallAfter != null && hit.sent >= f.stallAfter) { await new Promise((ok) => res.once('close', ok)); break; } // open, but silent
       const room = part.length ? res.write(part) : true;
       pos += part.length; hit.sent += part.length;
       if (f.cutAfter != null && hit.sent >= f.cutAfter) { setTimeout(() => res.destroy(), 100); gone = true; break; }

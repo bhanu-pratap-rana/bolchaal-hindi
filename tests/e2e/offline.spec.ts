@@ -187,6 +187,45 @@ test.describe('played audio', () => {
     expect(srv.sent(file)).toBeLessThan(size(file) * 1.2);
   });
 
+  for (const [what, fault] of [['stops sending half way', { stallAfter: 300_000 }], ['never answers', { delay: 90_000 }]] as const) {
+    test(`a download that ${what} without closing is replaced, also after a reload`, async ({ page, srv }) => {
+      const file = sceneAudio('d17s1');
+      await visit(page, srv, '#/day/d17');
+      srv.fault = (p, nth) => (p === file && nth === 0 ? fault : undefined);
+      await go(page, '#/scene/d17s1');
+      await expect.poll(() => srv.hits(file).length).toBe(1);
+      await page.waitForTimeout(1000);
+      await page.reload();
+      await expect(page.locator('.play')).toBeEnabled({ timeout: 20_000 });
+      await page.locator('.play').click();
+      await expect.poll(async () => (await cached(page, 'bch-audio', file))?.sha, { timeout: 20_000 }).toBe(sha(file));
+      expect((await audio(page)).err).toBeNull();
+    });
+  }
+
+  test('storage that refuses every write does not stop lessons or audio', async ({ page, context, srv }) => {
+    await visit(page, srv);
+    await context.serviceWorkers()[0].evaluate(() => {
+      const full = async () => { throw new DOMException('full', 'QuotaExceededError'); };
+      Cache.prototype.put = full; caches.open = full;
+    });
+    await openScene(page, '#/scene/d02s1');
+    await page.locator('.play').click();
+    await expect.poll(() => time(page)).toBeGreaterThan(0.3);
+  });
+
+  test('a page from the previous version (no crossOrigin) can seek far ahead through this worker', async ({ page, srv }) => {
+    await page.addInitScript(() => Object.defineProperty(HTMLMediaElement.prototype, 'crossOrigin', { set() {}, get() { return null; } }));
+    await visit(page, srv);
+    srv.rate = SLOW_4G;
+    await openScene(page, '#/scene/d17s1');
+    await page.locator('.play').click();
+    await expect.poll(() => time(page)).toBeGreaterThan(0.1);
+    const d = (await audio(page)).d;
+    await page.locator('.timeline input').evaluate((el: HTMLInputElement) => { el.value = '800'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await expect.poll(() => time(page), { timeout: 8000 }).toBeGreaterThan(d * 0.8 + 0.2);
+  });
+
   test('a 503 on the audio is retried', async ({ page, srv }) => {
     const file = sceneAudio('d02s1');
     await visit(page, srv);
@@ -356,5 +395,66 @@ test.describe('offline packs', () => {
     await save(page).click();
     await expect(page.locator('#save-hint')).toContainText('Not enough space');
     expect(srv.hits('media/vocab/')).toEqual([]);
+  });
+
+  test('removing a day keeps the word clips that another saved day uses', async ({ page, srv }) => {
+    await visit(page, srv, '#/day/d01');
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    await go(page, '#/day/d02');
+    await expect(page.locator('h1')).toContainText('Day 2');
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    await go(page, '#/day/d01');
+    await expect(page.locator('h1')).toContainText('Day 1');
+    await page.getByRole('button', { name: 'Remove offline copy' }).click();
+    await expect(save(page)).toBeVisible();
+    const left = await page.evaluate(async () => (await (await caches.open('bch-packs')).keys()).map((r) => new URL(r.url).pathname.replace('/bolchaal-hindi/', '')).filter((p) => p.startsWith('media/')));
+    expect(left.sort()).toEqual(files('d02', 'm').sort());
+  });
+
+  test('a pack saved while an old cached lesson is on screen holds the new lesson', async ({ page, srv }) => {
+    await visit(page, srv, '#/day/d02');
+    await page.reload(); // cached by the worker
+    await expect(page.locator('h1')).toContainText('Day 2');
+    const deployed = (slow: boolean) => (p: string) => (p === 'data/course.json' ? { body: (b: Buffer) => Buffer.from(b.toString().replace(/"version":"\w+"/, '"version":"next"')) }
+      : p === 'data/lessons/d02.json' ? { delay: slow ? 6000 : 0, body: (b: Buffer) => Buffer.from(b.toString().replace(/"title_en":"/, '"title_en":"Newer ')) } : undefined);
+    srv.fault = deployed(true);
+    await page.reload();
+    await expect(page.locator('h1')).toContainText('Day 2', { timeout: 6000 });
+    srv.fault = deployed(false);
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+    const pack = await page.evaluate(async () => {
+      const c = await caches.open('bch-packs');
+      return { version: (await (await c.match('packs/d02-m.json'))!.json()).version, lesson: await (await c.match('data/lessons/d02.json'))!.text() };
+    });
+    expect(pack.version).toBe('next');
+    expect(pack.lesson).toContain('"title_en":"Newer ');
+  });
+
+  test('two saves of one day at once (a second tab) download each file once', async ({ page, context, srv }) => {
+    await visit(page, srv, '#/day/d01');
+    const second = await context.newPage();
+    await second.goto(srv.url + '#/day/d01');
+    await expect(save(second)).toBeVisible();
+    srv.rate = 500_000;
+    srv.log = [];
+    await save(page).click();
+    await expect.poll(() => srv.hits('media/').length).toBeGreaterThan(2);
+    await save(second).click();
+    for (const p of [page, second]) await expect(p.getByText('Saved on this device.')).toBeVisible({ timeout: 40_000 });
+    expect(srv.hits('media/').map((x) => x.path).sort()).toEqual(files('d01', 'm').sort());
+  });
+
+  test('a save whose download hangs ends with an error and does not block the next one', async ({ page, srv }) => {
+    await page.addInitScript(() => { const real = AbortSignal.timeout; AbortSignal.timeout = (ms) => real.call(AbortSignal, ms / 100); });
+    await visit(page, srv, '#/day/d01');
+    const bad = files('d01', 'm')[2];
+    srv.fault = (p, nth) => (p === bad && nth === 0 ? { delay: 90_000 } : undefined);
+    await save(page).click();
+    await expect(page.locator('#save-hint')).toContainText('Couldn\'t save', { timeout: 10_000 });
+    await save(page).click();
+    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
   });
 });

@@ -48,11 +48,32 @@ export async function otherSavedVariant(id) {
   return !navigator.onLine && !(await savedPack(id, settings.variant)) && (await savedPack(id, other)) ? other : null;
 }
 
+// sw.js lets 'reload' through to the network. A download that hangs must end, since others wait for it (see alone); saving again resumes.
+const get = (url) => fetch(url, { cache: 'reload', signal: AbortSignal.timeout?.(18e4) });
+
+/** Saves and removals run one at a time, in every tab: two saves would fetch each file twice, and a removal during a save
+ *  would leave a "complete" pack with files missing. */
+const alone = (fn) => (navigator.locks ? navigator.locks.request(PACKS, fn) : fn());
+
+/** Delete the files no pack record lists any more (days share word clips) */
+async function sweep(cache, files) {
+  const used = new Set();
+  for (const k of await cache.keys()) if (k.url.includes('/packs/')) for (const u of (await (await cache.match(k)).json()).files) used.add(u);
+  for (const u of files) if (!used.has(u)) await cache.delete(u);
+}
+
 /** Call inside the tap: the browser may only grant persistent storage there. Throws 'space' when the day doesn't fit. */
-export async function savePack(lesson, v, version, onProgress) {
+export function savePack({ id }, v, version, onProgress) {
   navigator.storage?.persist?.().catch(() => {}); // best effort; the answer changes nothing here
+  return alone(() => save(id, v, version, onProgress));
+}
+async function save(id, v, version, onProgress) {
+  // The lesson on screen may be an old copy (slow network); storing that under the new version would hide the update
+  const r = await get(`data/lessons/${id}.json`);
+  if (!r.ok) throw new Error(`${id}.json: ${r.status}`);
+  const lesson = await r.json();
   const cache = await openPacks();
-  const old = await record(lesson.id, v);
+  const old = await record(id, v);
   const files = lessonAudio(lesson, v);
   const there = await Promise.all(files.map((u) => cache.match(u)));
   const todo = files.filter((_, i) => !there[i]);
@@ -61,13 +82,13 @@ export async function savePack(lesson, v, version, onProgress) {
     if (e?.quota && e.quota - e.usage < lesson.pack[v] * (todo.length / files.length)) throw new Error('space');
   }
   // keeps the old list too, so files an unfinished update leaves behind are still removed later
-  await cache.put(key(lesson.id, v), json({ day: lesson.id, variant: v, version, files: [...new Set([...files, ...(old?.files || [])])], complete: false }));
+  await cache.put(key(id, v), json({ day: id, variant: v, version, files: [...new Set([...files, ...(old?.files || [])])], complete: false }));
   const played = await caches.open(PLAYED);
   let done = files.length - todo.length;
   const next = async () => {
     for (let url = todo.shift(); url; url = todo.shift()) {
       const have = await played.match(url);
-      const res = have || await fetch(url, { cache: 'reload' }); // sw.js lets 'reload' through to the network
+      const res = have || await get(url);
       if (!res.ok) { todo.length = 0; throw new Error(`${url}: ${res.status}`); }
       const blob = await res.blob();
       await cache.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(blob.size) } }));
@@ -78,23 +99,22 @@ export async function savePack(lesson, v, version, onProgress) {
   const lanes = await Promise.allSettled([next(), next(), next(), next()]);
   const failed = lanes.find((x) => x.status === 'rejected');
   if (failed) throw failed.reason;
-  await cache.put(`data/lessons/${lesson.id}.json`, json(lesson)); // the lesson that matches this audio
-  await cache.put(key(lesson.id, v), json({ day: lesson.id, variant: v, version, files, bytes: lesson.pack?.[v], complete: true, at: Date.now() }));
-  // an update leaves files behind that neither variant uses any more
-  const other = (await record(lesson.id, v === 'm' ? 'f' : 'm'))?.files || [];
-  for (const u of old?.files || []) if (!files.includes(u) && !other.includes(u) && u.startsWith('media/')) await cache.delete(u);
+  await cache.put(`data/lessons/${id}.json`, json(lesson)); // the lesson that matches this audio
+  await cache.put(key(id, v), json({ day: id, variant: v, version, files, bytes: lesson.pack?.[v], complete: true, at: Date.now() }));
+  // an update leaves files behind that nothing uses any more
+  await sweep(cache, (old?.files || []).filter((u) => u.startsWith('media/')));
 }
 
 /** Remove a day: both variants */
-export async function removePack(id) {
+export const removePack = (id) => alone(async () => {
   const cache = await openPacks();
+  const files = [`data/lessons/${id}.json`];
   for (const v of VARIANTS) {
-    const r = await record(id, v);
-    for (const u of r?.files || []) await cache.delete(u);
+    files.push(...((await record(id, v))?.files || []));
     await cache.delete(key(id, v));
   }
-  await cache.delete(`data/lessons/${id}.json`);
-}
+  await sweep(cache, files);
+});
 
 export async function storageSummary() {
   const days = new Set();

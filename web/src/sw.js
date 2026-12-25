@@ -14,6 +14,7 @@ const AUDIO = 'bch-audio';
 const SHELL_FILES = __SHELL__;
 const DATA_WAIT = 3000;        // ms before a cached lesson is shown instead of waiting for the network
 const RETRY_WAIT = 400;        // ms before the one retry
+const STALL_WAIT = 10000;      // ms of silence before an audio download is given up and opened again
 const AUDIO_CAP = 12e6;        // bytes of played audio to keep; the oldest files leave first
 const SEEK_WAIT = 128 * 1024;  // a seek at most this far past what has arrived waits for it; further ahead asks the network
 
@@ -39,8 +40,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   const path = url.pathname;
-  // js/offline.js saves a pack with cache: 'reload': straight to the network, and no second copy in bch-audio
-  if (path.includes('/media/')) { if (req.cache !== 'reload') e.respondWith(media(e, url.origin + path)); return; }
+  // js/offline.js saves a pack with cache: 'reload': straight to the network, no cached lesson and no second copy in bch-audio
+  if (req.cache === 'reload' && /\/(media|data)\//.test(path)) return;
+  if (path.includes('/media/')) { e.respondWith(media(e, url.origin + path)); return; }
   if (path.includes('/data/')) { e.respondWith(networkFirst(e)); return; }
   if (req.mode === 'navigate') { e.respondWith(caches.match('./', { cacheName: SHELL }).then((r) => r || fetch(req))); return; }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)));
@@ -49,15 +51,29 @@ self.addEventListener('fetch', (e) => {
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** fetch with one retry after a network error or a 5xx answer. Throws, or returns the last answer. */
-async function fetchRetry(req, init) {
+async function fetchRetry(req, init, get = fetch) {
   try {
-    const res = await fetch(req, init);
+    const res = await get(req, init);
     if (res.status < 500) return res;
   } catch (err) {
     if (!navigator.onLine) throw err;
   }
   await sleep(RETRY_WAIT);
-  return fetch(req, init);
+  return get(req, init);
+}
+
+/** fetch that gives up when no answer has begun after STALL_WAIT. The body is not limited: see read(). */
+async function fetchSoon(req, init) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), STALL_WAIT);
+  try { return await fetch(req, { ...init, signal: ac.signal }); } finally { clearTimeout(t); }
+}
+
+/** One part of a file straight from the network. Rebuilt, because Chromium stops an audio element that gets some parts from
+ *  the network and some from a worker (js/player.js avoids that with crossOrigin; a page of an older version does not). */
+async function part(req) {
+  const res = await fetch(req);
+  return res.status === 206 ? new Response(res.body, { status: 206, headers: res.headers }) : res;
 }
 
 // ---------- lesson data ----------
@@ -67,7 +83,7 @@ async function networkFirst(e) {
     const res = await fetchRetry(req, { cache: 'no-cache' });
     if (res.ok) {
       await res.clone().arrayBuffer(); // the whole body counts towards the time limit, not just the headers
-      await (await caches.open(RUNTIME)).put(req, res.clone()).catch(() => {}); // storage full: still answer
+      try { await (await caches.open(RUNTIME)).put(req, res.clone()); } catch { /* storage full or blocked: still answer */ }
     }
     return res;
   })();
@@ -88,14 +104,14 @@ async function media(e, url) {
   const req = e.request;
   let f = fills.get(url), first = false;
   if (!f) {
-    const hit = await caches.match(url);
+    const hit = await caches.match(url).catch(() => null);
     if (hit) return fromCache(hit, req);
     f = fills.get(url);
   }
   if (!f) {
     // A request for a later part with no download to join (the page started before this worker did): only that part
     const from = req.headers.has('range') ? Number(/bytes=(\d+)-/.exec(req.headers.get('range'))?.[1] ?? Infinity) : 0;
-    if (from > SEEK_WAIT) return fetch(req);
+    if (from > SEEK_WAIT) return part(req);
     f = { url, buf: null, got: 0, size: 0, users: 0, eager: false, reader: null, reading: null, retried: false };
     first = true;
     f.head = connect(f);
@@ -109,9 +125,9 @@ async function media(e, url) {
   const r = f.buf && range(req, f.size);
   if (!f.buf || !r || r.start > f.got + SEEK_WAIT) {
     f.users--;
-    if (f.buf) { release(f); return r ? fetch(req) : outside(f.size); }
+    if (f.buf) { release(f); return r ? part(req) : outside(f.size); }
     // a 404, a failed download or an answer without a length: the browser's own request, unchanged
-    fills.delete(url);
+    if (fills.get(url) === f) fills.delete(url);
     if (first && other && !req.headers.has('range')) return other;
     if (first) other?.body?.cancel().catch(() => {});
     return fetch(req);
@@ -124,12 +140,12 @@ async function media(e, url) {
 /** Open (or, after a break, continue) the download. The first call returns the response when it can't be used as audio. */
 async function connect(f) {
   if (f.buf) {
-    const res = await fetch(f.url, { headers: { Range: `bytes=${f.got}-` } });
+    const res = await fetchSoon(f.url, { headers: { Range: `bytes=${f.got}-` } });
     if (res.status !== 206 || !res.headers.get('content-range')?.startsWith(`bytes ${f.got}-`)) throw new Error(`resume ${res.status}`);
     f.reader = res.body.getReader();
     return null;
   }
-  const res = await fetchRetry(f.url);
+  const res = await fetchRetry(f.url, {}, fetchSoon);
   const size = Number(res.headers.get('content-length'));
   if (res.status !== 200 || !size || !res.body || res.headers.has('content-encoding')) return res;
   f.type = res.headers.get('content-type') || 'audio/mpeg';
@@ -144,7 +160,11 @@ function more(f) { return (f.reading ||= read(f).finally(() => { f.reading = nul
 async function read(f) {
   try {
     if (!f.reader) await connect(f);
-    const { done, value } = await f.reader.read();
+    // A connection can stay open and silent (the phone changed networks). Every request for the file waits on this one, even
+    // after a reload, so it is dropped here: cancel() ends the read, and the next one continues from there on a new connection.
+    const { reader } = f;
+    const t = setTimeout(() => reader.cancel().catch(() => {}), STALL_WAIT);
+    const { done, value } = await reader.read().finally(() => clearTimeout(t));
     if (done) throw new Error('cut short');
     f.buf.set(value, f.got); // throws if the file is longer than announced
     f.got += value.length;
@@ -180,9 +200,9 @@ function stream(f, pos, end) {
     async pull(c) {
       try { while (f.got <= pos) await more(f); } catch (err) { leave(); throw err; }
       if (!open) return;
-      const part = f.buf.slice(pos, Math.min(f.got, end + 1, pos + 65536));
-      c.enqueue(part);
-      pos += part.length;
+      const bytes = f.buf.slice(pos, Math.min(f.got, end + 1, pos + 65536));
+      c.enqueue(bytes);
+      pos += bytes.length;
       if (pos > end) { leave(); c.close(); }
     },
     cancel: leave,
