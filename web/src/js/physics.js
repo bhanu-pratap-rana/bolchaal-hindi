@@ -4,11 +4,9 @@
 const H = 1 / 240, TAU = Math.PI * 2;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// Reduced motion: live OS setting, or setReduced(true | false | null) for an in-app switch.
+// Reduced motion: the live setting of the system
 const mq = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-let forced = null;
-export const reduced = () => forced ?? !!mq?.matches;
-export const setReduced = v => { forced = v; };
+export const reduced = () => !!mq?.matches;
 
 // One shared rAF loop. It stops when nothing moves.
 const live = new Set();
@@ -162,17 +160,6 @@ export function press(el, { depth = 4, squash = 0.04 } = {}) {
   const ev = { pointerdown: e => e.button || on(), pointerup: off, pointercancel: off, pointerleave: off, pointerenter: e => e.buttons & 1 && on(), keydown: key(on), keyup: key(off), blur: off };
   for (const n in ev) el.addEventListener(n, ev[n]);
   return () => { for (const n in ev) el.removeEventListener(n, ev[n]); };
-}
-
-// The same spring as CSS: {easing:'linear(...)', duration ms}. For one-shot moves nobody can grab.
-export function springCSS(opt = {}, points = 48) {
-  if (reduced()) return { easing: 'linear', duration: 0 };
-  const { k, c } = coef(opt), path = [0];
-  let x = 0, v = 0, calm = 0;
-  while (calm < 12 && path.length < 960) { v += (k * (1 - x) - c * v) * H; x += v * H; path.push(x); calm = Math.abs(1 - x) < 0.002 ? calm + 1 : 0; }
-  const n = path.length - 1;
-  const out = Array.from({ length: points + 1 }, (_, i) => i === points ? 1 : +path[Math.round(i * n / points)].toFixed(3));
-  return { easing: `linear(${out.join(',')})`, duration: Math.round(n * H * 1000) };
 }
 
 /**

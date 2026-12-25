@@ -5,7 +5,7 @@ import { loadFailed, previewNotice, notFound, voiceItems } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
-import { $, $$, announce, h, loadStyle, store, toast, transition } from './util.js';
+import { $, $$, announce, h, loadStyle, store, toast, transition, useStyle } from './util.js';
 import { setPart } from './parts.js';
 import { usePhotos } from './photo.js';
 import { initPress } from './physics.js';
@@ -106,6 +106,7 @@ async function route() {
   const render = async () => {
     if (kind !== 'scene') leaveScene();
     leaveView();
+    useStyle('scene', kind === 'scene');
     syncPreview(!kind || kind === 'start'); // these two carry the notice themselves
     // the frame: which page this is, its part colour, and how the masthead sits on it
     const { body } = document;

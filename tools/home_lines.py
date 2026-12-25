@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 IDEAL, TOO_LONG = 20, 48
+DESK_PHOTO = "d02"  # behind the passport desk: people walking through an airport; saved offline with the day it opens
 
 
 def score(lesson: dict, line: dict, like: str = "") -> int:
@@ -44,7 +45,7 @@ def opening(lesson: dict, audio: dict) -> dict | None:
         a, b = (s["lines"] + [None, None])[:2]
         if a and b and "passport" in a["en"].lower() and not lesson["roles"][a["role"]].get("learner") \
                 and lesson["roles"][b["role"]].get("learner") and len(s["lines"]) > 2:
-            return {"day": lesson["id"], "scene": s["id"], "audio": {v: x["audio"] for v, x in audio[s["id"]]["variants"].items()}}
+            return {"day": lesson["id"], "scene": s["id"], "photo": DESK_PHOTO, "audio": {v: x["audio"] for v, x in audio[s["id"]]["variants"].items()}}
     return None
 
 

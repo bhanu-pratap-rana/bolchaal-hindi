@@ -95,9 +95,6 @@ export const voice = {
   rate(r) { if (cur) cur.rate = r; rep?.rate(r); },
 };
 
-/** The driver js/line.js holdable() asks for, for a clip that may change (clip is a function) */
-export const clipDriver = (clip, o = {}) => ({ play: ({ loop }) => voice.play(clip(), { ...o, loop }), loop: (on) => { voice.loop = on; }, rate: (r) => voice.rate(r) });
-
 /**
  * A round play key: a tap plays or stops, keeping it down repeats. label: what it plays, in English or Roman.
  * start(o) is called with { key, loop } and usually is (o) => voice.play(clip(), { line, ...o }).

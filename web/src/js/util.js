@@ -124,14 +124,6 @@ export function markEl(shape, you) {
   return s;
 }
 
-const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('hi', { granularity: 'grapheme' }) : null;
-/** First visible character, safe for Devanagari conjuncts */
-export function initial(text) {
-  if (!text) return '?';
-  if (segmenter) for (const s of segmenter.segment(text)) return s.segment;
-  return text[0];
-}
-
 const styles = {};
 /** Load css/<name>.css once and wait for it (the scene's stylesheet comes with the scene) */
 export function loadStyle(name) {
@@ -144,6 +136,9 @@ export function loadStyle(name) {
     l.addEventListener('error', () => { l.remove(); delete styles[name]; no(new Error(href)); });
   }));
 }
+
+/** The scene's stylesheet stays loaded after a visit but only applies on scenes, so its rules never reach a page */
+export function useStyle(name, on) { const l = document.querySelector(`link[rel="stylesheet"][href="css/${name}.css"]`); if (l?.sheet) l.sheet.disabled = !on; }
 
 /** Run a DOM update inside a view transition when supported and motion is allowed. Resolves after the update; after() runs when the picture stands still.
  *  The browser takes no taps while pictures travel, so the first page comes without, and a touch ends the travelling. */

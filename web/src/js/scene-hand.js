@@ -3,6 +3,14 @@
 import { h, store } from './util.js';
 import { buzz, clamp, drag, reduced, spring } from './physics.js';
 
+/** The passport itself, the same object at the desk (js/start.js) and in the scene */
+export const passportBook = () => h('div.passport', { 'aria-hidden': 'true' }, h('div.pass-front', {}, h('span', { lang: 'hi' }, 'पासपोर्ट'), h('i'), h('span', {}, 'Passport')));
+
+/** How many lines of the scene were already heard at the desk; the scene takes the number once and goes on from there */
+let atDesk = null;
+export const leaveDesk = (scene, lines) => { atDesk = { scene, lines }; };
+export const heardAtDesk = (scene) => { const n = atDesk?.scene === scene ? atDesk.lines : 0; atDesk = null; return n; };
+
 /** The line after which the passport is wanted, or -1: only in d01s2, only while it has not been handed over yet */
 export function handLine(scene) {
   if (scene.id !== 'd01s2' || store.get('handed', false)) return -1;
@@ -16,7 +24,7 @@ export function handLine(scene) {
  */
 export function handOver({ host, target, onDone }) {
   let done = false, timer = 0;
-  const book = h('div.passport', { 'aria-hidden': 'true' }, h('div.pp-cover', {}, h('span', {}, 'PASSPORT'), h('i.pp-globe'), h('i.pp-line')));
+  const book = passportBook();
   let size = 1, x = 0, y = 0;
   const scale = spring(1, (s) => { size = s; paint(); }, { eps: 0.002 });
   const paint = () => { book.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(-7 + clamp(x * 0.05, -14, 14)).toFixed(2)}deg) scale(${size.toFixed(3)})`; };

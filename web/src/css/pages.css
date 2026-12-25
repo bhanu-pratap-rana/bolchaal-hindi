@@ -16,7 +16,7 @@
 .front{--band:114px;--ph:clamp(118px,100svh - 590px,46svh);position:relative;overflow:clip;padding-bottom:16px}
 .front h1{position:absolute;z-index:55;inset:0 0 auto;height:var(--shot,var(--ph));display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--edge) 12px;color:var(--white);font-size:1.3125rem;text-shadow:0 1px 14px rgb(4 7 26/.75);pointer-events:none}
 .front h1 span{font-weight:500}
-.pile{min-height:calc(100svh - var(--band) - 28px)}
+.front .pile{min-height:calc(100svh - var(--band) - 28px)}
 .cover{display:flex;flex-direction:column;overflow:hidden;padding-bottom:20px}
 .cover>.ph{flex:1 0 var(--ph);min-height:0}
 .cover>.ph>img{position:absolute;inset:0}
@@ -44,7 +44,7 @@
 @media (min-width:900px){
   .front{--ph:250px;--band:112px;padding-bottom:20px}
   .front h1{width:calc(33.3vw - var(--edge) - 24px);left:var(--edge);right:auto;padding:0 0 26px;color:var(--ink);text-shadow:none;font-size:clamp(1.375rem,1.9vw,1.875rem);line-height:1.15}
-  .pile{min-height:min(calc(100svh - var(--band) - 36px),1000px)}
+  .front .pile{min-height:min(calc(100svh - var(--band) - 36px),1000px)}
   /* the Roman and English stand under the phrase at the left, the keys on the same line at the right */
   .cover{display:grid;grid-template:minmax(var(--ph),1fr) auto/minmax(0,1fr) auto auto;padding-bottom:26px;column-gap:26px}
   .cover>.ph{grid-area:1/1/2/4;margin-left:33.3vw}.cover>.ph.shade::after{background:linear-gradient(200deg,rgb(4 7 26/.26),transparent 32%)}
@@ -142,14 +142,14 @@ body[data-script="roman"] .situ-en{font:800 clamp(2.75rem,10vw,6rem)/1 var(--f-b
 .find-row{display:flex;gap:10px}
 .find-row input{flex:1 1 0}
 
-/* ---------- the opening of day 1: the immigration desk ---------- */
+/* ---------- the opening of day 1: the immigration desk (the passport is also in the scene, js/scene-hand.js) ---------- */
 .desk{--ph:clamp(132px,26svh,360px);position:relative;display:flex;flex-direction:column;min-height:100svh;overflow:clip}
 .desk>.ph{position:absolute;inset:0 0 auto;height:calc(var(--ph) + 40px)}
 .desk>.ph::after{background:linear-gradient(rgb(4 7 26/.1),transparent 40%,rgb(4 7 26/.84))!important}
 .desk>header{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;height:var(--ph);padding:0 var(--edge)}
 .desk h1{padding-bottom:12px;font-size:1.3125rem;text-shadow:0 1px 12px rgb(4 7 26/.7)}
 .desk .go{white-space:nowrap}
-.desk .pile{min-height:0;margin:0 12px;color:var(--ink)}
+.desk .pile{margin:0 12px;color:var(--ink)}
 .desk-page{display:flex;flex-direction:column;padding:14px 16px 20px;box-shadow:var(--raised)}
 .desk-page .who{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
 .desk-page .line-keys{margin-top:auto}
@@ -343,7 +343,7 @@ body[data-script="roman"] .word .wr{font:800 2.125rem/1.1 var(--f-big)}
 .phrase .ph-en{color:var(--text)}
 .ph-where{color:var(--text-2);font-size:var(--fs-s)}
 .more-btn{margin-top:20px}
-.no-match{display:grid;gap:12px;padding:12px 0 24px}
+.no-match{display:grid;gap:12px;padding:32px 0 24px}
 .no-match h2{font:800 clamp(2.75rem,11vw,5rem)/1 var(--f-big);overflow-wrap:anywhere}
 .examples{display:flex;flex-wrap:wrap;gap:4px 20px}
 .examples a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;font-weight:700}

@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { allLines, atLine, closeList, sheet, topSheet } from './scene';
+import { activeIndex, allLines, atLine, closeList, sheet, topSheet } from './scene';
 
 // Home and the first run. Home is a pile of covers, each with one real line of the course (course.json "covers", chosen at
 // build time); under it "I am learning as" and "Start day 1", with the CTA inside the first screen. Start day 1 opens at the
@@ -207,10 +207,39 @@ test.describe('first run', () => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
     const b = (await play.boundingBox())!;
     expect(b.y + b.height).toBeLessThanOrEqual(640);
-    // one press of the focused button plays the first line
+    // one press of the focused button plays on after what was heard at the desk (the question the passport answered)
     await page.keyboard.press('Enter');
-    await atLine(page, 0);
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    expect(Number(await activeIndex(page))).toBeGreaterThanOrEqual(1);
+    await expect(page.locator('.passport')).toHaveCount(0);
+  });
+
+  test('the scene goes on where the desk stopped, does not ask for the passport again, and still earns its stamp', async ({ page }) => {
+    await firstRun(page, { width: 390, height: 844 });
+    await page.getByRole('link', { name: 'Start day 1' }).click();
+    await page.getByRole('button', { name: 'Hand it over' }).click();
+    await expect(page.locator('#desk-ask')).toContainText('is waiting for your answer', { timeout: 30_000 });
+    await page.getByRole('link', { name: 'Go on with the conversation' }).click();
+    await expect(page.locator('.play')).toBeFocused();
+    await expect(sheet(page, 3)).not.toHaveAttribute('inert');
+    await page.keyboard.press('Enter');
+    await atLine(page, 4);
+    await expect(page.locator('.passport')).toHaveCount(0);
+    await expect(page.locator('.space[data-scene="d01s2"]')).toHaveAttribute('data-stamped', 'true', { timeout: 40_000 });
+  });
+
+  test('styles of the scene do not reach the pages after a visit to one', async ({ page }) => {
+    const box = (sel: string) => page.locator(sel).first().evaluate((el) => { const s = getComputedStyle(el); return [s.display, s.position, s.fontSize, s.margin, el.clientWidth]; });
+    const look = async () => { await page.goto('./#/about'); await expect(page.locator('.about')).toBeVisible(); const a = await box('.about'); await page.goto('./#/'); await expect(page.locator('.cover').first()).toBeVisible(); await settle(page); return [a, await box('.cover .from'), await box('.front .pile')]; };
+    const before = await look();
+    await page.goto('./#/scene/d02s1');
+    await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+    const list = await allLines(page);
+    expect(await list.first().locator('.play-from').evaluate((b) => getComputedStyle(b).position)).toBe('absolute');
+    await closeList(page);
+    expect(await look()).toEqual(before);
+    await page.goto('./#/scene/d02s1'); // and they are back for the next scene
+    await expect(page.locator('.dock')).toHaveCSS('position', (page.viewportSize()!.width >= 1100 ? 'static' : 'fixed'));
   });
 
   test('Repeat, Slow and the scene link answer the mouse on a wide screen: nothing lies over them', async ({ page }) => {

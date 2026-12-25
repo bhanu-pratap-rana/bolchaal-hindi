@@ -27,7 +27,7 @@ export function lineRow({ i, t, you, color, mark, name, onPlay, extra }) {
     h('p.t-hi', { lang: 'hi', 'data-hi-only': '' }, t.hi),
     h('p.t-ro', { 'data-ro-only': '' }, t.roman),
     h('p.t-en', {}, t.en),
-    h('button.from', { type: 'button', 'aria-label': `Play from line ${i + 1}`, onclick: onPlay }),
+    h('button.play-from', { type: 'button', 'aria-label': `Play from line ${i + 1}`, onclick: onPlay }),
     extra);
 }
 

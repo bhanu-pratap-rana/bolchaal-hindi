@@ -208,7 +208,7 @@ export async function renderWords(main, course, dayId) {
   const address = () => `#/words${dayId ? `/${dayId}` : ''}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`;
   let timer;
   const keep = () => { clearTimeout(timer); if (my === currentRoute() && location.hash !== address()) history.replaceState(history.state, '', address()); };
-  const search = h('input', { type: 'search', value: query, placeholder: 'Search in English, Roman or Hindi', 'aria-label': 'Search words and phrases',
+  const search = h('input', { type: 'search', value: query, placeholder: 'Search', 'aria-label': 'Search words and phrases',
     oninput: (e) => { query = e.target.value; limit = PAGE; paint(); clearTimeout(timer); timer = setTimeout(keep, 200); }, onchange: keep });
   const sel = h('select', { 'aria-label': 'Show', onchange: (e) => { filter = e.target.value; limit = PAGE; paint(); } },
     h('option', { value: 'all' }, 'All words'), h('option', { value: 'learning' }, 'Still learning'), h('option', { value: 'known' }, 'Known'));
@@ -219,7 +219,7 @@ export async function renderWords(main, course, dayId) {
   main.replaceChildren(
     h('header.words-top.on-stock.print', { 'data-bleed': 'photo', 'data-search': query.trim() ? '' : null, class: `words-top on-stock print ${partOf(dayId || 'd01').id}` }, photo(dayId || 'd09', { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'vt' }),
       h('div', {}, h('h1.big', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
-        h('p', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.'))),
+        h('p', {}, 'Search every conversation and the glossary in English, Roman or Hindi. Words have an AI-generated voice; mark the ones you know.'))),
     h('div.words-tools', {}, search, sel),
     h('nav.word-days', { 'data-bleed': '', 'aria-label': 'Words by day' }, dayRail),
     count, gone, none, phraseHead, phrases, wordHead, list, more);

@@ -3,12 +3,13 @@
 // goes on in the scene itself. Everything said here is read from the lesson (course.open names the scene).
 import { lineText, loadLesson } from './data.js';
 import { settings } from './state.js';
-import { aiVoice, announce, h, setTitle, speakerName } from './util.js';
+import { aiVoice, announce, h, setTitle, speakerName, store } from './util.js';
 import { currentRoute, onLeave, setLanding } from './route.js';
 import { buzz, clamp, drag, spring } from './physics.js';
 import { photo } from './photo.js';
 import { deck } from './touch.js';
 import { talker } from './cards.js';
+import { leaveDesk, passportBook } from './scene-hand.js';
 import { voice } from './voice.js';
 import { loadFailed, loading, notFound, previewNotice } from './views.js';
 
@@ -36,23 +37,23 @@ export async function renderStart(main, course) {
       h('p.who', {}, h('b.nm', {}, speakerName(x.role)), h('span.ai', {}, aiVoice(x.voice[v]))), say, keys);
   });
   const pile = h('div.pile', {}, pages);
-  const pass = h('div.passport', { 'aria-hidden': 'true' }, h('div.pass-front', {}, h('span', { lang: 'hi' }, 'पासपोर्ट'), h('i'), h('span', {}, 'Passport')));
+  const pass = passportBook();
   const ask = h('p#desk-ask', {}, `The ${officer} wants your passport. Throw it over the desk.`);
   const give = h('button.btn.hot.large', { type: 'button', onclick: () => hand(0, -900) }, 'Hand it over');
   const cue = h('div.desk-cue', {}, ask, h('div.acts', {}, give));
   const act = h('div.desk-act', {}, cue, pass);
   const root = h('section.desk.on-ink', { class: 'move', 'data-bleed': 'photo', 'aria-labelledby': 'desk-title' },
-    photo('d02', { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'shade vt' }),
+    photo(open.photo, { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'shade vt' }),
     h('header', {}, h('h1#desk-title', {}, scene.title_en), h('a.go', { href: `#/scene/${course.days.find((d) => d.id === open.day).scenes[0].id}` }, 'Skip this')),
     pile, act, course.preview ? h('p.preview-note', {}, previewNotice()) : null);
   main.replaceChildren(root);
 
-  let gone = false, given = false;
+  let gone = false, given = false, told = 0; // told: lines heard to the end; the scene goes on after them
   const dk = deck(pile, pages, { peek: 12 });
   says.forEach(([say, keys], i) => { const t = talker(say, lines[i], { max: big ? 104 : 76, rows: big ? 2 : 3, maxH: innerHeight * (innerHeight < 700 ? 0.17 : 0.2) }); keys.append(...t.keys); talks.push(t); });
   const speak = (i, then) => {
     let over = false;
-    const end = () => { if (!over) { over = true; if (!gone) then?.(); } };
+    const end = () => { if (!over) { over = true; told = Math.max(told, i + 1); if (!gone) then?.(); } };
     // the browser only lets a page speak after a tap; opened from its address, the desk waits for the play key
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     voice.play(clip(i), { line: talks[i].line, key: talks[i].keys[0], onEnd: end });
@@ -90,9 +91,10 @@ export async function renderStart(main, course) {
   function accept() {
     if (given) return;
     given = true;
+    store.set('handed', true); // the scene does not ask for it again
     setTimeout(() => buzz(16), 380);
     act.classList.add('given');
-    const go = h('a.btn.hot.large', { href: `#/scene/${open.scene}`, onclick: () => setLanding('play') }, 'Go on with the conversation');
+    const go = h('a.btn.hot.large', { href: `#/scene/${open.scene}`, onclick: () => { setLanding('play'); leaveDesk(open.scene, Math.max(1, told)); } }, 'Go on with the conversation');
     const focus = document.activeElement === give;
     ask.textContent = `The ${officer} has your passport.`;
     announce(`You handed over your passport. The ${officer} has another question.`);

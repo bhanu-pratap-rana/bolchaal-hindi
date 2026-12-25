@@ -7,10 +7,9 @@
 Combines content/lessons/*.json with media/manifest.json (audio + cues from
 build_audio.py), writes dist/data/course.json (small index) and
 dist/data/lessons/<id>.json (loaded on demand), copies only the audio the
-included lessons use, and stamps the service worker with a build version. Scenes mapped in content/scene-settings.json get a
-`backdrop` name in their lesson data (drawings in web/src/art; the current design shows photographs instead).
+included lessons use, and stamps the service worker with a build version.
 Photos: content/photos.json is written to data/photos.json (credits page) and, reduced to what a picture needs, into
-course.json (`photos`); each lesson lists its own files for the offline pack. They are not in the service worker shell. course.json also carries a small `hero` entry for the home page (docs/redesign-plan.md 4.1):
+course.json (`photos`); each lesson lists its own files for the offline pack. They are not in the service worker shell. course.json also carries a small `hero` entry, which home shows when none of its covers can be built:
 the first line of the first scene of the first built day, read from the lesson here, never copied by hand. The other lines
 that talk outside a scene come from tools/home_lines.py: `covers` and `open` in course.json, and data/home.json.
 """
@@ -33,7 +32,7 @@ HERO_MAX_BYTES = 1024
 
 
 def hero_entry(lesson: dict, scene_audio: dict, voices: dict) -> dict:
-    """Home hero (plan 4.1, concept A): the first line of the lesson's first scene, its speaker and audio per variant.
+    """The line home falls back to when no cover can be built: the first line of the lesson's first scene, its speaker and audio per variant.
 
     `cast` is the speaker's position in the cast order the app uses for mark shape and colour (util.js roleColors and
     roleMarks: the learner first, then the other roles in file order). `voice` holds the voice name per learner variant,
@@ -84,9 +83,9 @@ def webp_width(path: Path) -> int:
     return int.from_bytes(b[24:27], "little") + 1
 
 
-def lesson_photos(lesson: dict, photos: dict[str, dict]) -> list[str]:
-    """Files of the day's own photo and of any scene photo (<scene id>.webp), for the offline pack."""
-    ids = [lesson["id"], *(s["id"] for s in lesson["scenes"])]
+def lesson_photos(lesson: dict, photos: dict[str, dict], more: tuple[str, ...] = ()) -> list[str]:
+    """Files of the day's own photo, of any scene photo (<scene id>.webp) and of `more`, for the offline pack."""
+    ids = dict.fromkeys([lesson["id"], *(s["id"] for s in lesson["scenes"]), *more])
     return [f"photos/{i}{x}.webp" for i in ids if i in photos for x in (["-s", ""] if "s" in photos[i] else [""])]
 
 
@@ -109,8 +108,6 @@ def main() -> int:
     out: Path = args.out
 
     manifest = json.loads((MEDIA / "manifest.json").read_text())
-    settings_path = ROOT / "content/scene-settings.json"
-    backdrops = json.loads(settings_path.read_text())["scenes"] if settings_path.exists() else {}
     credits = json.loads((ROOT / "content/photos.json").read_text(encoding="utf-8"))
     try:
         photos = photo_map(credits, SRC / "photos")
@@ -134,6 +131,7 @@ def main() -> int:
     (out / "data/lessons").mkdir(parents=True)
     used: set[str] = set()
     days = []
+    desk = opening(keep[0], manifest["lessons"][keep[0]["id"]]["scenes"]) if keep else None  # the passport desk, js/start.js
     for L in keep:
         audio = manifest["lessons"][L["id"]]
         scenes_idx = []
@@ -143,12 +141,6 @@ def main() -> int:
                 print(f"ERROR {s['id']}: audio is out of date with the text; rebuild audio", file=sys.stderr)
                 return 1
             s["variants"], s["spoken"] = a["variants"], a.get("spoken", {})
-            back = backdrops.get(s["id"])  # decorative backdrop (read-only use of content/scene-settings.json)
-            if back:
-                if not (SRC / "art" / f"{back}.svg").exists():
-                    print(f"ERROR {s['id']}: backdrop '{back}' has no file in web/src/art", file=sys.stderr)
-                    return 1
-                s["backdrop"] = back
             used |= {v["audio"] for v in a["variants"].values()}
             scenes_idx.append({"id": s["id"], "title_hi": s["title_hi"], "title_en": s["title_en"],
                                "lines": len(s["lines"]), "duration": a["variants"]["m"]["duration"]})
@@ -156,7 +148,7 @@ def main() -> int:
             v["audio"] = audio["vocab"].get(v["hi"])
             if v["audio"]:
                 used.add(v["audio"])
-        L["photos"] = lesson_photos(L, photos)
+        L["photos"] = lesson_photos(L, photos, (desk["photo"],) if desk and desk["day"] == L["id"] else ())
         L["pack"] = pack_bytes(L, MEDIA)
         (out / "data/lessons" / f"{L['id']}.json").write_text(json.dumps(L, ensure_ascii=False, separators=(",", ":")))
         days.append({"id": L["id"], "day": L["day"], "status": L["status"], "title_hi": L["title_hi"],
@@ -185,7 +177,7 @@ def main() -> int:
         course["hero"] = hero
         # other lines that talk outside a scene: the covers of home come with the course, the rest is fetched by home and course
         course["covers"], more = home_lines(json.loads((ROOT / "content/home-lines.json").read_text(encoding="utf-8")), keep, manifest)
-        if desk := opening(first, manifest["lessons"][first["id"]]["scenes"]):
+        if desk:
             course["open"] = desk
         (out / "data/home.json").write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")))
     (out / "data/course.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
@@ -194,8 +186,8 @@ def main() -> int:
 
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
                    and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
-                   and not {"media", "lessons", "photos", "art"} & set(p.relative_to(out).parts)
-                   and p.name not in ("sw.js", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
+                   and not {"media", "lessons", "photos"} & set(p.relative_to(out).parts)
+                   and p.name not in ("sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
     sw = (out / "sw.js").read_text().replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (out / "sw.js").write_text(sw)
     (out / ".nojekyll").write_text("")

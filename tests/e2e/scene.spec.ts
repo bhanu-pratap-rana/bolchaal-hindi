@@ -166,7 +166,7 @@ test.describe('the end of a scene', () => {
     const space = page.locator('.space[data-scene="d01s2"]');
     await expect(space).toHaveAttribute('data-stamped', 'true');
     await expect(space).toContainText('At the immigration desk');
-    await expect(page.locator('.pass-count')).toHaveText('1 of 6 stamped');
+    await expect(page.locator('.passport-page .stamped')).toHaveText('1 of 6 stamped');
     await expect(page.locator('.knob')).toHaveCount(0);
     await expect(page.locator('.space')).toHaveCount(6);
     await page.getByRole('button', { name: 'A line to keep' }).click();

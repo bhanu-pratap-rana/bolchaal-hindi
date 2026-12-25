@@ -299,7 +299,7 @@ test.describe('announcements and labels', () => {
     await expect(page.locator('.player .now')).toHaveAttribute('data-state', 'finished', { timeout: 10_000 });
     await page.waitForTimeout(400);
     await expect(page.locator('.player .now')).toHaveAttribute('data-state', 'finished');
-    await expect(page.getByRole('heading', { name: 'Scene done' }).or(page.getByRole('heading', { name: 'End of the conversation' }))).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Scene done' }).or(page.getByRole('heading', { name: 'End of the scene' }))).toBeVisible();
     await page.getByRole('button', { name: 'Again' }).click();
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
     await atLine(page, 0);

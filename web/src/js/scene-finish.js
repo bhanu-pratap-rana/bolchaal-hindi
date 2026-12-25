@@ -37,14 +37,14 @@ export class Finish {
     Object.assign(this, o);
     this.off = [];
     const { lesson, scene, idx } = o, first = Math.floor(idx / PER_PAGE) * PER_PAGE, set = lesson.scenes.slice(first, first + PER_PAGE), dates = store.get('heardOn', {});
-    this.note = h('p.pass-note', {}, progress[scene.id]?.heard ? 'You have a stamp for this scene.' : `Hear the whole scene to get the stamp for space ${idx + 1}.`);
+    this.note = h('p.pass-note', {}, progress[scene.id]?.heard ? 'You have a stamp for this scene.' : `Hear it all to get stamp ${idx + 1}.`);
     this.spaces = h('ol.spaces', { start: String(first + 1), 'data-n': String(set.length) }, set.map((s, k) => {
       const got = progress[s.id]?.heard;
       return h('li.space', { 'data-stamped': String(!!got), 'data-scene': s.id, style: { '--r': `${TILT[k]}deg` } }, h('span.no', {}, h('span.sr-only', {}, 'Space '), String(first + k + 1)), got ? this.ink(s, dates[s.id]) : null);
     }));
     const move = (label, d) => h('button.link-btn', { type: 'button', onclick: () => this.onTurn(d) }, label);
     this.passport = h('article.page.passport-page.print.on-page', { 'data-sheet': '', 'aria-label': 'Your passport page for this day' },
-      h('div.page-in', {}, h('div.pass-head', {}, h('p', {}, h('b.pass-day', {}, `Day ${lesson.day}`), h('span', {}, lesson.title_en)), h('p.pass-count', {}, this.count())),
+      h('div.page-in', {}, h('div.pass-head', {}, h('p', {}, h('b.pass-day', {}, `Day ${lesson.day}`), h('span', {}, lesson.title_en)), h('p.stamped', {}, this.count())),
         this.spaces, h('div.pass-foot', {}, this.note, move('A line to keep', 1))));
     // the line to keep: one of the learner's own, of a length that can be remembered
     this.keep = o.lines.map((l, i) => [l.you ? 0 : 50, Math.abs(l.t.hi.length - 22), i]).sort((a, b) => a[0] + a[1] - b[0] - b[1])[0][2];
@@ -84,7 +84,7 @@ export class Finish {
       if (!reduced()) space.append(knob);
       this.off.push(drop(knob, { lift: true, turn: -4, hit: () => {
         space.append(ink); space.dataset.stamped = 'true';
-        this.passport.querySelector('.pass-count').textContent = this.count();
+        this.passport.querySelector('.stamped').textContent = this.count();
         this.note.textContent = 'This scene has its stamp.';
         if (!reduced()) bump.to(0, { z: 0.3, r: 0.3, v: 320 });
         after?.();

@@ -25,7 +25,7 @@ import { LineDeck } from './scene-deck.js';
 import { Turn } from './scene-speak.js';
 import { Check } from './scene-check.js';
 import { Finish } from './scene-finish.js';
-import { handLine, handOver } from './scene-hand.js';
+import { handLine, handOver, heardAtDesk } from './scene-hand.js';
 
 let active = null; // the scene currently on screen, so the router can tear it down
 
@@ -61,7 +61,9 @@ class SceneView {
     this.mode = MODES.some(([m]) => m === params.get('mode')) ? params.get('mode') : 'listen';
     this.startLine = params.has('line') ? Number(params.get('line')) : null;
     this.firstScene = !lastPlace() && !store.get('heldOnce', false);
-    this.seen = new Set(); // lines that became active while audio was playing
+    const met = heardAtDesk(this.scene.id); // the first lines were heard at the desk: go on after them
+    this.seen = new Set(Array.from({ length: met }, (_, i) => i)); // lines that became active while audio was playing
+    if (met && this.startLine == null) { this.startLine = met; this.fromDesk = true; }
     this.colors = roleColors(lesson);
     this.marks = roleMarks(lesson);
     this.learner = Object.keys(lesson.roles).find((r) => lesson.roles[r].learner);
@@ -266,8 +268,7 @@ class SceneView {
         const i = this.startLine;
         this.startLine = null;
         p.seek(this.variant.cues[i][0] + 0.001);
-        this.lineEls?.[i]?.classList.add('found');
-        this.deck?.pages[i].classList.add('found');
+        if (!this.fromDesk) { this.lineEls?.[i]?.classList.add('found'); this.deck?.pages[i].classList.add('found'); } // a line someone was sent to
         if (this.side.contains(this.list)) this.keepInList(i, 'auto');
       }
     });
@@ -514,7 +515,7 @@ class SceneView {
         this.renderBody(); toast('Unmarked lines set to OK');
       } }, 'Mark the rest OK')) : null;
     this.aside.replaceChildren(...[
-      this.scene.situation ? h('p.about', {}, this.scene.situation) : null, // on phones the title over the photo leaves no room for it
+      this.scene.situation ? h('p.about-scene', {}, this.scene.situation) : null, // on phones the title over the photo leaves no room for it
       reviewPanel,
       pr.heard && this.mode === 'listen' && !this.finished ? h('section.panel.done-card', {},
         h('h2', {}, 'You\'ve heard this scene'),
@@ -633,7 +634,7 @@ class SceneView {
     const nextDay = dayDone && !next ? nextDayId(this.course, this.lesson.id) : null;
     const speaking = this.mode === 'speak';
     this.endCard = h('section.end-card.panel-in', { 'aria-labelledby': 'end-title' },
-      h('div.end-top', {}, h('h2#end-title', { tabindex: '-1' }, dayDone ? `Day ${this.lesson.day} complete` : done ? 'Scene done' : 'End of the conversation'),
+      h('div.end-top', {}, h('h2#end-title', { tabindex: '-1' }, dayDone ? `Day ${this.lesson.day} complete` : done ? 'Scene done' : 'End of the scene'),
         h('button.link-btn', { type: 'button', onclick: () => { this.interrupt(); this.player.seek(0); this.syncDeck(); this.togglePlay(); } }, 'Again'),
         next ? h('a.go.onward', { href: `#/scene/${next.id}` }, 'Next scene')
           : h('a.go.onward', { href: `#/day/${nextDay || this.lesson.id}` }, nextDay ? 'Start the next day' : 'Back to the day')),
