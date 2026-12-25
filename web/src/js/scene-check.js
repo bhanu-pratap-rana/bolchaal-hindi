@@ -102,7 +102,7 @@ export class Check {
       box.append(el);
       return { el, word: w };
     });
-    this.fitted = null;
+    this.fitted = this.sizes = null;
     this.fitTray();
     this.world = world({ w: box.clientWidth, h: box.clientHeight, gravity: 2600, bounce: 0.22, friction: 0.55, lift: 480, onLift: (b, v) => this.place(b, v), onTap: (b) => this.place(b) });
     // the notice at the top closes, the phone is turned, the message in the dock takes another row: the tray is measured again
@@ -133,9 +133,10 @@ export class Check {
       for (const b of this.tiles) { if (b.el.isConnected) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; if (x + b.w > W && rows.at(-1).length) { rows.push([]); x = 0; } rows.at(-1).push(b); x += b.w + 8; } }
       return { rows, need: rows.length * (this.tiles[0]?.h || 60) + 8 };
     })());
-    const ok = (a, b) => sheetH(a) + 12 + lay(b).need <= room;
-    let a = 3, b = 3, found = false;
-    for (let sum = 0; sum <= 6 && !found; sum++) for (let i = Math.min(3, sum); i >= 0 && !found; i--) if (sum - i < 4 && ok(i, sum - i)) { a = i; b = sum - i; found = true; }
+    const ok = (a, b, spare = 0) => sheetH(a) + 12 + lay(b).need + spare * (this.tiles[0]?.h || 0) <= room;
+    // sizes stay for the whole question while they fit. At first: with room for one more row, as thrown tiles pile up higher; else without
+    let [a, b] = this.sizes || [3, 3], found = !!this.sizes && W === this.trayW && ok(a, b);
+    for (const [spare, most] of [[1, 3], [0, 6]]) for (let sum = 0; sum <= most && !found; sum++) for (let i = Math.min(3, sum); i >= 0 && !found; i--) if (sum - i < 4 && ok(i, sum - i, spare)) { a = i; b = sum - i; found = true; }
     while (!found) {
       const own = this.q.words.map((w) => w.hi), k = this.world ? -1 : this.tiles.findIndex((t) => !own.includes(t.word.hi));
       if (k < 0) break;
@@ -143,7 +144,8 @@ export class Check {
       delete laid[3];
       found = ok(3, 3);
     }
-    line.o.max = sizes[a]; line.fit();
+    this.sizes = [a, b]; this.trayW = W;
+    line.o.max = sizes[a]; line.o.min = Math.min(20, sizes[a]); line.fit();
     delete laid[b];
     const { rows, need } = lay(b), h = this.tiles[0]?.h || 60;
     if (!this.world) rows.forEach((r, n) => { const free = (W - r.reduce((s, t) => s + t.w, 0)) / (r.length + 1); let x = free * (n % 2 ? 0.7 : 1); for (const t of r) { t.x = clamp(x + t.w / 2, t.w / 2, W - t.w / 2); x += t.w + free; } });

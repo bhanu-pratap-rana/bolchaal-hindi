@@ -1,6 +1,8 @@
 import { test as base, expect, BrowserContext, Page } from '@playwright/test';
 import { atLine } from './scene';
-import { readFileSync, statSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { SlowServer } from './slow-server';
 
@@ -460,5 +462,37 @@ test.describe('offline packs', () => {
     await expect(page.locator('#save-hint')).toContainText('Couldn\'t save', { timeout: 10_000 });
     await save(page).click();
     await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
+  });
+});
+
+test.describe('an update while a tab is open', () => {
+  /** An older build: other modules (scene.js needs something only its own util.js has), the same worker under another version */
+  function olderBuild() {
+    const dir = mkdtempSync(join(tmpdir(), 'bch-old-'));
+    cpSync('dist', dir, { recursive: true, filter: (p) => !/dist\/media/.test(p) });
+    symlinkSync(join(process.cwd(), 'dist/media'), join(dir, 'media'));
+    const edit = (f: string, fn: (t: string) => string) => writeFileSync(join(dir, f), fn(readFileSync(join(dir, f), 'utf8')));
+    edit('js/util.js', (t) => `${t}\nexport const onlyInOld = 1;\n`);
+    edit('js/scene.js', (t) => `import { onlyInOld } from './util.js';\nwindow.__build = 'old' + onlyInOld;\n${t}`);
+    edit('sw.js', (t) => t.replace(/const VERSION = '[^']+'/, "const VERSION = 'older00000'"));
+    return dir;
+  }
+  test('the open tab keeps its own files and opens a scene; a reload brings the new version', async ({ page, srv }) => {
+    const dir = olderBuild();
+    try {
+      srv.root = dir;
+      await visit(page, srv);
+      srv.root = 'dist';
+      const version = JSON.parse(readFileSync('dist/data/course.json', 'utf8')).version;
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r!.update()).then(() => {}));
+      await expect.poll(() => page.evaluate((v) => caches.has(`bch-shell-${v}`), version)).toBe(true);
+      await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !r!.installing && !r!.waiting && r!.active?.state === 'activated'));
+      await openScene(page, '#/scene/d03s1');
+      expect(await page.evaluate(() => (window as any).__build)).toBe('old1');
+      await expect(page.getByRole('heading', { name: /didn't load/ })).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
+      expect(await page.evaluate(() => (window as any).__build)).toBeUndefined();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });

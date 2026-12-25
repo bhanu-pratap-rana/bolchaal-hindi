@@ -350,6 +350,7 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   & .dock{position:static;margin:30px 14px 0!important;padding-inline:0;background:none}
   & .dock-in,& .controls,& .player .now{height:auto;min-height:0}
   & .controls,& .player .now,& .turn-top{flex-wrap:wrap;white-space:normal}
+  & .player .now{line-height:1.35}
   & .controls{justify-content:center;gap:8px 12px;margin:8px 0 16px}
   & .scene-hi{display:none}
   & .scene-head{padding-right:64px}

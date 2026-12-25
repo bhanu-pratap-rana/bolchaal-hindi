@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { answer, atLine, drag, nextQuestion, openScene, seekTo, sheet, still, topSheet, turnOf } from './scene';
+import { answer, atLine, drag, nextQuestion, noNotice, openScene, seekTo, sheet, still, topSheet, turnOf } from './scene';
 
 // What a hand can do in a scene, and the plain keys that do the same: Check tiles, your turn, the end of a scene, the passport.
 
@@ -97,7 +97,53 @@ test.describe('Check: falling word tiles', () => {
     await openTray(page);
     await answer(page);
     await expect(page.locator('.verdict')).toHaveText('You built the line');
-    await expect(page.locator('.qdots i').first()).toHaveClass('no');
+    await expect(page.locator('.qdots i').first()).toHaveClass('part');
+    // one consistent result: the same state, words and mark on the answer, on the dot and on the score page; no cross, no point
+    await expect(page.locator('.check-panel .msg')).toContainText('With help');
+    await nextQuestion(page);
+    while (await quiz(page).getAttribute('data-kind') !== 'score') { await answer(page); await nextQuestion(page); }
+    const row = page.locator('.results > li').first();
+    await expect(row).toHaveAttribute('data-r', 'part');
+    await expect(row.locator('.res-how')).toHaveText('With help');
+    await expect(row.locator('.res-half')).toBeVisible();
+    await expect(row.locator('.res-mark svg')).toHaveCount(0);
+    const right = await page.locator('.results > li[data-r="ok"]').count();
+    await expect(page.getByRole('heading', { name: `You got ${right} of` })).toBeVisible();
+  });
+
+  // Finding B1: every tile between the sheet and the dock, on the first question of the opening scene (nine words)
+  for (const [w, h, notice] of [[320, 568, false], [360, 640, false], [390, 664, false], [390, 844, false], [390, 844, true], [1440, 900, false]] as const) {
+    test(`nine word tiles rest clear of the slots and of the dock (${w}x${h}${notice ? ', notice open' : ''})`, async ({ page }) => {
+      if (!notice) await noNotice(page);
+      await openScene(page, 'd01s2?mode=check', { width: w, height: h });
+      await expect(page.locator('#preview-banner')).toBeVisible({ visible: notice });
+      await page.waitForTimeout(900);
+      await still(page);
+      const m = await page.evaluate(() => {
+        const box = (e: Element) => e.getBoundingClientRect(), sheet = box(document.querySelector('.q-sheet')!), dock = box(document.querySelector('.dock .panel-in')!);
+        const all = [...document.querySelectorAll('.tile-w')].map(box);
+        return { n: all.length, slots: document.querySelectorAll('.hw').length, high: all.filter((r) => r.top < sheet.bottom - 1).length, low: all.filter((r) => r.bottom > dock.top + 1).length, side: all.filter((r) => r.left < -1 || r.right > innerWidth + 1).length, small: all.filter((r) => r.width < 44 || r.height < 44).length,
+          cut: [...document.querySelectorAll('.hw')].filter((e) => box(e).bottom > sheet.bottom).length };
+      });
+      expect(m.n).toBeGreaterThanOrEqual(m.slots);
+      expect({ ...m, n: 0, slots: 0 }).toEqual({ n: 0, slots: 0, high: 0, low: 0, side: 0, small: 0, cut: 0 });
+    });
+  }
+
+  test('an empty place gives no letter away: the string runs unbroken over it', async ({ page }) => {
+    await openScene(page, 'd01s2?mode=check'); // भारत has an open letter, which breaks the string once the word stands there
+    const moves = () => page.locator('.q-sheet .wire path').first().evaluate((p) => p.getAttribute('d')!.match(/M/g)!.length);
+    expect(await moves()).toBe(1);
+  });
+
+  test('the five questions ask about five different lines when the scene has them', async ({ page }) => {
+    await openScene(page, 'd01s2?mode=check');
+    const L = await (await page.request.get('data/lessons/d01.json')).json();
+    const seen = await page.evaluate(async (lesson) => {
+      const { buildQuestions } = await import(new URL('js/check.js', location.href.split('#')[0]).href);
+      return lesson.scenes.flatMap((s: any) => [0, 1, 2].map((a) => { const q = buildQuestions(lesson, s, 'm', a); return { lines: new Set(q.map((x: any) => x.line)).size, n: q.length, can: s.lines.length, id: s.id }; }));
+    }, L);
+    for (const s of seen) if (s.can >= 7) expect(s.lines, s.id).toBe(s.n);
   });
 
   test('a scene with no line short enough for tiles asks about meaning and words instead', async ({ page }) => {
