@@ -42,7 +42,7 @@
 @media (max-width:359px){.desk.desk h1{font-size:1rem}.desk.desk .desk-cue{font-size:1rem}.front{--band:114px;--fs-ro:1.375rem}.line-keys{gap:0}.line-keys .key{margin-right:2px}.cover .tool:has(span){min-width:52px;padding-inline:3px}.turns .tool{min-width:44px}.band .btn{font-size:1.0625rem;padding-inline:14px}.band .seg button{padding-inline:8px}.next-up{padding-right:100px}}
 @media (min-width:700px){.front{--ph:36svh}.front h1{font-size:1.75rem;padding-bottom:18px}.band{align-items:center;padding-top:34px}.band .choose{display:flex;gap:4px 14px}.band .hint{position:static;width:auto;height:auto;clip-path:none}}
 @media (min-width:900px){
-  .front{--ph:250px;--band:112px;padding-bottom:20px}
+  .front{--ph:250px;--band:124px;padding-bottom:20px}
   .front h1{width:calc(33.3vw - var(--edge) - 24px);left:var(--edge);right:auto;padding:0 0 26px;color:var(--ink);text-shadow:none;font-size:clamp(1.375rem,1.9vw,1.875rem);line-height:1.15}
   .front .pile{min-height:min(calc(100svh - var(--band) - 36px),1000px)}
   /* the Roman and English stand under the phrase at the left, the keys on the same line at the right */
@@ -54,7 +54,7 @@
   .cover>.line-keys{grid-area:2/2;align-self:end;padding:0}
   .from{grid-area:2/3;align-self:end;display:grid;justify-items:start;min-height:64px;margin:0 calc(var(--edge) + 120px) 0 0;font-size:1.1875rem;max-width:11em}.from .ai{margin-top:-10px}
   .next-up{grid-area:2/1/3/4;align-self:end;padding:0}.resume>.say{padding-bottom:84px}.turns{margin-top:-90px;margin-bottom:26px}
-  .band{padding-top:34px}
+  .band{padding-top:46px}
 }
 @media (min-width:900px) and (max-height:780px){.front h1 span{display:none}}
 .after{display:grid;gap:14px;padding:40px 0 8px}
@@ -180,7 +180,7 @@ body[data-script="roman"] .situ-en{font:800 clamp(2.75rem,10vw,6rem)/1 var(--f-b
 .switcher .tab{flex:none;background:var(--stock);color:var(--ink);box-shadow:none}
 .switcher .tab[aria-current]{background:var(--white);color:var(--ink)}
 .switcher .tab:focus-visible{outline-color:#FFD37A;outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--ink)!important}
-.part{padding:34px 0 48px}
+section.part{padding:34px 0 48px}
 .part header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 20px;padding:0 var(--edge) 22px}
 .part h2{font-size:clamp(3.75rem,17vw,11.5rem);line-height:.9;scroll-margin-top:84px}
 .part-days{font-weight:700;font-size:1.1875rem}
@@ -220,7 +220,7 @@ body[data-script="roman"] :is(.stop-en){margin-top:10px;font-size:1.375rem}
   .help .t2{grid-column:4/-1}.help .t2 .shot{aspect-ratio:16/8}
   .stamp{width:150px;height:150px;right:-18px;top:-26px}
 }
-@media (min-width:900px){.stop-hi{font-size:3.25rem}.stop-en{font-size:1.1875rem}.stop-n{font-size:13rem}.part{padding:56px 0 90px}}
+@media (min-width:900px){.stop-hi{font-size:3.25rem}.stop-en{font-size:1.1875rem}.stop-n{font-size:13rem}section.part{padding:56px 0 90px}}
 @media (hover:hover){:is(.stop-link:hover .stop-en,.scene-card:hover .t-name,.phrase:hover .ph-en,.place-link:hover b:not(.big)){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
 
 /* ---------- passport ---------- */

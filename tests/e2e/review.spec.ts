@@ -336,3 +336,30 @@ test('About credits the maker of the voices and of the codec, and still says the
   await expect(s.getByRole('link', { name: 'Mimi' })).toHaveAttribute('href', 'https://huggingface.co/kyutai/mimi');
   await expect(s.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
 });
+
+test.describe('nothing covers a label', () => {
+  test('Roman only, Check: the question sheet starts below the Preview chip', async ({ page }) => {
+    await noNotice(page);
+    await page.addInitScript(() => localStorage.setItem('bch:settings', '{"script":"roman"}'));
+    await openScene(page, 'd03s1?mode=check', { width: 390, height: 844 });
+    const chip = (await page.locator('.preview-chip>span').boundingBox())!, card = (await page.locator('.q-sheet').boundingBox())!;
+    expect(card.y).toBeGreaterThanOrEqual(chip.y + chip.height);
+  });
+  test('200% text: a role name stays inside its tab', async ({ page }) => {
+    await noNotice(page);
+    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
+    await openScene(page, 'd03s1', { width: 390, height: 844 });
+    const out = await page.locator('.cast .who').evaluateAll((tabs) => tabs.flatMap((t) => {
+      const b = t.getBoundingClientRect(), mark = t.querySelector('.mk')?.getBoundingClientRect(), r = document.createRange();
+      return [...t.querySelectorAll('.nm, .vn')].flatMap((e) => { r.selectNodeContents(e); return [...r.getClientRects()].filter((c) => c.left < b.left || c.right > b.right || (mark?.width && c.left < mark.right && c.right > mark.left && c.top < mark.bottom && c.bottom > mark.top)).map(() => e.textContent); });
+    }));
+    expect(out).toEqual([]);
+  });
+  test('home on a laptop: the pile of covers stands clear of the row under it', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('bch:last', '{"day":"d01","scene":"d01s2"}'); localStorage.setItem('bch:progress', '{"d01s2":{"heard":true}}'); localStorage.setItem('bch:handed', 'true'); });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./'); await still(page);
+    const pile = Math.max(...await page.locator('.front .pile>*').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().bottom)));
+    for (const b of await page.locator('.band .btn, .band a, .band .choose').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().top))) expect(b).toBeGreaterThan(pile + 5);
+  });
+});

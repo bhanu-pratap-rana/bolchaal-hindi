@@ -281,6 +281,8 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
 /* ---------- sizes ---------- */
 @media (max-width:1099px){.opt[disabled]:not([data-r]),li:has(>.opt[disabled]:not([data-r])){display:none}} /* after the answer only yours and the right one stay */
 /* short phones: the sheet matters more than the title */
+/* Roman only: a title without its Hindi row still ends below the Preview chip, not under it */
+@media (max-width:1099px) and (min-height:701px){.stage[data-mode="check"] .scene-head{min-height:84px}}
 @media (max-width:1099px) and (max-height:700px){.scene-hi,body[data-route="scene"] .bar .badge{display:none}.scene-head{padding-right:128px}body[data-route="scene"] .preview-chip{top:0;right:62px}.controls{height:74px}.controls .key.xl{width:62px;height:62px}.dock-in{min-height:140px}.cast{margin-top:6px}.page-in{padding-top:14px}.modes button{min-height:44px}.timeline{height:44px}
   .talk .face{width:64px;height:64px}.talk .face .i{width:28px;height:28px}.rec-time{top:20px}.stage{padding-bottom:calc(var(--player-h) + 28px)}
   .stage[data-mode="check"] .quiz{margin-top:8px;gap:8px}.q-sheet{padding:8px 16px 10px}.q-head{margin:0 0 6px}.opt{min-height:48px}
@@ -356,6 +358,7 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   & .scene-head{padding-right:64px}
   & .scene-head h1{overflow-wrap:anywhere}
   & .cast{margin-top:14px}
+  & .cast .nm{font-size:.875em}& .cast .mk{display:none}
   & .pile>.page{height:auto;min-height:420px}
   & .page-in{position:relative;inset:auto;min-height:420px;padding-bottom:56px}
   & .more{white-space:normal}

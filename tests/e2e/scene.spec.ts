@@ -98,6 +98,7 @@ test.describe('Check: falling word tiles', () => {
     await answer(page);
     await expect(page.locator('.verdict')).toHaveText('You built the line');
     await expect(page.locator('.qdots i').first()).toHaveClass('part');
+    expect(await page.locator('.qdots i').evaluateAll((all) => all.map((e) => [e.clientWidth, e.clientHeight].join()))).toEqual(Array(5).fill('12,12')); // round, whatever its state
     // one consistent result: the same state, words and mark on the answer, on the dot and on the score page; no cross, no point
     await expect(page.locator('.check-panel .msg')).toContainText('With help');
     await nextQuestion(page);
