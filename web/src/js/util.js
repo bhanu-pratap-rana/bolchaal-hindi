@@ -159,3 +159,6 @@ export async function transition(update, after) {
   t.finished.catch(() => {}).then(() => { removeEventListener('pointerdown', cut, true); after?.(); });
   try { await t.updateCallbackDone; } catch (e) { console.error(e); }
 }
+
+/** The learner has enlarged the text so far that this window holds less than a small phone does: rows wrap and nothing stays fixed */
+export const largeText = () => { const k = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; return k > 1.1 && (innerWidth / k < 375 || innerHeight / k < 580); };

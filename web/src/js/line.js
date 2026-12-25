@@ -139,7 +139,7 @@ export class HangingLine {
     this.geo = this.el.map((e) => ({ l: e.offsetLeft + p.offsetLeft, t: e.offsetTop + p.offsetTop, w: e.offsetWidth }));
     const ink = document.createElement('canvas').getContext('2d'); ink.font = css.font;
     // h: how much of an open or stopped word is letters
-    this.geo.forEach((g, i) => { const w = this.words[i]; g.stop = !this.latin && STOP.test(w); g.open = !this.latin && OPEN.test(w); g.h = g.stop || g.open ? ink.measureText(w.replace(/[^\p{L}\p{M}]+$/u, '')).width / (ink.measureText(w).width || 1) - (g.stop ? this.th * 0.6 / g.w : 0) : 0; }); // the round end of the string stays clear of the stop
+    this.geo.forEach((g, i) => { const w = this.words[i], seen = !this.latin && !this.el[i].classList.contains('ghost'); g.stop = seen && STOP.test(w); g.open = seen && OPEN.test(w); /* an empty place gives no letter away */ g.h = g.stop || g.open ? ink.measureText(w.replace(/[^\p{L}\p{M}]+$/u, '')).width / (ink.measureText(w).width || 1) - (g.stop ? this.th * 0.6 / g.w : 0) : 0; }); // the round end of the string stays clear of the stop
     this.rows = [];
     this.geo.forEach((g, i) => { const r = this.rows.at(-1); g.x = g.l + g.w / 2; if (r && Math.abs(r.t - g.t) < 4) r.i.push(i); else this.rows.push({ t: g.t, i: [i] }); });
     this.el.forEach((e) => { e.style.transformOrigin = `50% ${this.sh}px`; });
@@ -294,9 +294,9 @@ export class HangingLine {
   hum(level) { this.lv = level; wake(this); }
   // ---------- empty places (Check, Speak) ----------
   slot(i) { this.el.forEach((e, j) => e.classList.toggle('slot', j === i)); }
-  fill(i) { this.el[i]?.classList.remove('ghost', 'slot'); }
+  fill(i) { this.el[i]?.classList.remove('ghost', 'slot'); this.layout(); }
   /** Hide or show every word, keeping its place. Hidden words are also hidden from screen readers. */
-  blank(on) { for (const e of this.el) e.classList.toggle('ghost', on); if (on) this.p.setAttribute('aria-hidden', 'true'); else this.p.removeAttribute('aria-hidden'); for (const e of this.under) if (e.classList.contains('hang-ro')) e.hidden = on; }
+  blank(on) { for (const e of this.el) e.classList.toggle('ghost', on); if (on) this.p.setAttribute('aria-hidden', 'true'); else this.p.removeAttribute('aria-hidden'); for (const e of this.under) if (e.classList.contains('hang-ro')) e.hidden = on; if (this.geo) this.layout(); }
 
   destroy() {
     live.delete(this); this.ro.disconnect(); this.offSettings?.(); this.offHold?.();
@@ -354,13 +354,14 @@ export function holdable(line, driver, { onTap, onRate, onHold } = {}) {
 
 /**
  * Start and end of every word of a line, in seconds of the scene file.
- * Real times win: line.words = [[start, end], ...], one per displayed (space-separated) word, from the audio build.
+ * Real times win: words = [[start, end], ...], one per displayed (space-separated) word, from the audio build
+ * (variants[v].words[line]; null where the build could not tell).
  * Without them an estimate: letters laid along the voice's own energy (env from js/bars.js), so pauses do not count;
  * without env, along the time alone.
  */
 export function wordTimes(hi, [a, b], { words, env } = {}) {
   const w = hi.trim().split(/\s+/);
-  if (Array.isArray(words) && words.length === w.length && words.every((x) => Array.isArray(x) && Number.isFinite(x[0]))) return words.map(([s, e], i) => [s, e ?? words[i + 1]?.[0] ?? b]);
+  if (words?.length === w.length && words.every((x) => Number.isFinite(x?.[0]))) return words;
   const len = w.map((x) => x.replace(/[।,?!.ािीुूेैोौंँ्]/g, '').length + 0.8), all = len.reduce((m, x) => m + x, 0);
   const out = [];
   if (env) {

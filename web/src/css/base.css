@@ -139,6 +139,8 @@ body:has(main>[data-bleed="photo"]) .bar>*{pointer-events:auto}
 @media (max-width:339px){.badge{width:72px}.bar-nav,.bar{gap:3px}.tab{padding-inline:7px}}
 @media (min-width:700px){.badge{width:150px}.bar{padding-top:14px}.preview-chip{top:62px}.tab{padding-inline:16px}}
 @media (min-width:1200px){.badge{width:190px}}
+/* enlarged text: the masthead takes the rows it needs, and pushes a picture down instead of lying on it */
+:root[data-large] body:not([data-route="scene"]) .bar{height:auto;flex-wrap:wrap;padding-block:10px 12px;& .bar-nav{flex-wrap:wrap}& .preview-chip{position:static;margin:0}}
 /* a compact masthead: the badge gives up its size, not its place */
 body[data-bar="small"] .badge{width:72px}
 /* a slow network: a line of the string waits at the top edge */

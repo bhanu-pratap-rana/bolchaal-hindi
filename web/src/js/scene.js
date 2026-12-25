@@ -7,7 +7,7 @@ import { ScenePlayer, mediaSession } from './player.js';
 import { Recorder, recordSupported } from './record.js';
 import { mark, marks, reviewOn, reviewer } from './review.js';
 import { lastPlace, markScene, nextSpeed, onSettings, progress, setLastPlace, setSetting, settings, words } from './state.js';
-import { aiVoice, announce, h, roleColors, roleMarks, setTitle, speakerName, store, toast } from './util.js';
+import { aiVoice, announce, h, largeText, roleColors, roleMarks, setTitle, speakerName, store, toast } from './util.js';
 import { crumbs, loadFailed, loading, notFound } from './views.js';
 import { openGloss, stopWord } from './gloss.js';
 import { svg } from './icons.js';
@@ -176,8 +176,7 @@ class SceneView {
     const cover = () => {
       root.style.setProperty('--player-h', `${Math.round(this.coverHeight())}px`);
       // enlarged text: the dock goes back into the page, which then scrolls (css/scene.css data-large)
-      const rem = parseFloat(getComputedStyle(root).fontSize) / 16;
-      this.stage?.toggleAttribute('data-large', rem > 1.1 && (innerWidth / rem < 375 || innerHeight / rem < 580));
+      this.stage?.toggleAttribute('data-large', largeText());
       root.style.setProperty('--above', `${Math.round(this.main.getBoundingClientRect().top + scrollY)}px`); // an open notice above the scene takes room from it
     };
     this.cover = cover;
@@ -255,11 +254,7 @@ class SceneView {
 
   /** Start and end of each word of line i: real times where the audio build gives them, else an estimate from the sound */
   times(i) {
-    const cue = this.variant.cues[i], ln = this.scene.lines[i];
-    let real = this.variant.words?.[i] ?? (this.v === 'f' && ln.f ? ln.f.words : ln.words);
-    // a line that is the same for both learners stands at another place in the other file: such times are not for this one
-    if (real && !(real[0]?.[0] >= cue[0] - 0.3 && real.at(-1)?.[0] <= cue[1] + 0.1)) real = null;
-    return wordTimes(this.text(i).hi, cue, { words: real, env: this.env });
+    return wordTimes(this.text(i).hi, this.variant.cues[i], { words: this.variant.words?.[i], env: this.env });
   }
 
   bind() {

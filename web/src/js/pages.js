@@ -245,6 +245,7 @@ export function renderAbout(main, course) {
   setTitle('About');
   const part = (id, title, ...kids) => h('section', { 'aria-labelledby': id }, h(`h2#${id}`, {}, title), kids);
   const p = (...kids) => h('p', {}, kids);
+  const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   const sceneCount = course.days.reduce((n, d) => n + d.scenes.length, 0);
   main.replaceChildren(
     h('header.about-top.on-stock.print', { 'data-bleed': 'photo', class: 'about-top on-stock print folk' }, photo('hero-2', { eager: true, sizes: '100vw', cls: 'vt', alt: true }),
@@ -258,6 +259,7 @@ export function renderAbout(main, course) {
         ['Check', 'A few quick listening questions.']].map(([a, b]) => h('div', {}, h('dt.big', {}, a), h('dd', {}, b))))),
     part('about-voices', 'The voices are AI-generated',
       p('Every voice in this course is AI-generated text-to-speech, not a recording of a person. Each role has its own voice, so you can tell speakers apart. A word may sound slightly off.'),
+      p('The voices are made with ', out('https://huggingface.co/maya-research/maya2-native', 'Maya 2 Native'), ' by Maya Research (', out('https://www.apache.org/licenses/LICENSE-2.0', 'Apache-2.0'), '), which uses the ', out('https://huggingface.co/kyutai/mimi', 'Mimi'), ' audio codec by Kyutai (', out('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), ').'),
       h('ul', {}, voiceItems(course))),
     part('about-review', 'How the lessons are checked',
       course.preview ? h('p', {}, 'This is a preview. ', 'The lessons were drafted with AI help and are still under review by students and a Hindi teacher.') : null,

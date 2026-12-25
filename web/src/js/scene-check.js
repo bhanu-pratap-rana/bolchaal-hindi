@@ -71,7 +71,7 @@ export class Check {
   /** The line with one empty place; the English stays, as the sense of it helps to find the word */
   gap(q, t) {
     const at = t.hi.trim().split(/\s+/).findIndex((w) => w.includes(q.answer)), e = this.line.el[at];
-    if (e) { e.classList.add('ghost', 'slot'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'missing word'); this.missing = e; }
+    if (e) { e.classList.add('ghost', 'slot'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'missing word'); this.line.layout(); }
     this.say.after(h('p.q-ro', { 'data-ro-only': '' }, q.maskedRoman), h('p.q-en', {}, t.en));
   }
   options(q) {
@@ -147,7 +147,7 @@ export class Check {
     delete laid[b];
     const { rows, need } = lay(b), h = this.tiles[0]?.h || 60;
     if (!this.world) rows.forEach((r, n) => { const free = (W - r.reduce((s, t) => s + t.w, 0)) / (r.length + 1); let x = free * (n % 2 ? 0.7 : 1); for (const t of r) { t.x = clamp(x + t.w / 2, t.w / 2, W - t.w / 2); x += t.w + free; } });
-    box.style.height = `${Math.round(Math.max(need, Math.min(room - sheet.offsetHeight - 12, need + h * (wide ? 0.7 : 6))))}px`;
+    box.style.height = `${Math.round(room === Infinity ? need : Math.max(need, Math.min(room - sheet.offsetHeight - 12, need + h * (wide ? 0.7 : 6))))}px`;
     return true;
   }
   same(w) { return w.hi === this.q.words[this.at].hi || w.hi.replace(/[।,?!]/g, '') === this.q.words[this.at].hi.replace(/[।,?!]/g, ''); }

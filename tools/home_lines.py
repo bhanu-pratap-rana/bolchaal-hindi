@@ -34,8 +34,9 @@ def entry(lesson: dict, scene: dict, i: int, audio: dict, voices: dict) -> dict:
     out["voice"] = {v: voices[slot]["label"] for v, slot in role["voice"].items() if slot in voices}
     out["audio"] = {v: a["audio"] for v, a in audio["variants"].items()}
     out["cue"] = {v: a["cues"][i] for v, a in audio["variants"].items()}
-    if line.get("words"):
-        out["words"] = line["words"]
+    words = {v: a["words"][i] for v, a in audio["variants"].items() if a.get("words") and a["words"][i]}  # real word times, per learner
+    if words:
+        out["words"] = words
     return out
 
 

@@ -13,7 +13,7 @@ import { holdKeys, playKey, voice } from './voice.js';
 /** A line for the chosen learner */
 export const words = (x) => (settings.variant === 'f' && x.f ? { ...x, ...x.f } : x);
 export const voiceOf = (x) => aiVoice(x.voice[settings.variant]);
-export const clipOf = (x) => { const v = settings.variant; return { src: x.audio[v], cues: [x.cue[v]], i: 0, hi: words(x).hi, words: Array.isArray(x.words) ? x.words : x.words?.[v] }; };
+export const clipOf = (x) => { const v = settings.variant; return { src: x.audio[v], cues: [x.cue[v]], i: 0, hi: words(x).hi, words: x.words?.[v] }; };
 
 let more;
 /** data/home.json: { rails, slow, days }; null when it cannot be fetched (the page then does without) */

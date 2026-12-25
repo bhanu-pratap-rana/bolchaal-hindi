@@ -26,7 +26,7 @@ export async function renderStart(main, course) {
   // the first three lines as talking lines: asked, answered, asked again
   const lines = scene.lines.slice(0, 3).map((ln, i) => {
     const t = lineText(ln, v), role = lesson.roles[ln.role], x = scene.variants[v];
-    return { ...t, role, voice: { [v]: course.voices[role.voice[v]]?.label }, audio: { [v]: x.audio }, cue: { [v]: x.cues[i] }, words: ln.words };
+    return { ...t, role, voice: { [v]: course.voices[role.voice[v]]?.label }, audio: { [v]: x.audio }, cue: { [v]: x.cues[i] }, words: x.words?.[i] };
   });
   const officer = speakerName(lines[0].role).toLowerCase();
   const says = [], talks = [];
@@ -58,7 +58,7 @@ export async function renderStart(main, course) {
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     voice.play(clip(i), { line: talks[i].line, key: talks[i].keys[0], onEnd: end });
   };
-  const clip = (i) => ({ src: lines[i].audio[v], cues: [lines[i].cue[v]], i: 0, hi: lines[i].hi, words: Array.isArray(lines[i].words) ? lines[i].words : lines[i].words?.[v] });
+  const clip = (i) => ({ src: lines[i].audio[v], cues: [lines[i].cue[v]], i: 0, hi: lines[i].hi, words: lines[i].words });
 
   // ---------- the passport: paper weight, leans into the pull, gets smaller as it crosses the desk ----------
   let vx = 0, lastX = 0, lastT = 0, tilt = 0, held = false, nudge = 0;

@@ -33,6 +33,13 @@ class Choice(unittest.TestCase):
         self.assertEqual(hl.opening(ok, audio)["scene"], "d01s1")
         self.assertIsNone(hl.opening(lesson(("me", "क", "My passport"), ("o", "ख", "Yes"), ("me", "ग", "Ok")), audio))
 
+    def test_word_times_go_with_the_line_for_each_learner(self):
+        L = lesson(("o", "क ख", "One"), ("me", "ग घ", "Two"))
+        t = [[1.0, 1.2], [1.3, 1.6]]
+        audio = {"variants": {v: {"audio": f"{v}.mp3", "cues": [[0, 0.9], [1.0, 1.6]], "words": w} for v, w in (("m", [None, t]), ("f", [None, None]))}}
+        self.assertEqual(hl.entry(L, L["scenes"][0], 1, audio, {})["words"], {"m": t})
+        self.assertNotIn("words", hl.entry(L, L["scenes"][0], 0, audio, {}))
+
 
 class RealCourse(unittest.TestCase):
     def test_every_line_is_a_line_of_its_scene_with_audio_for_both_learners(self):

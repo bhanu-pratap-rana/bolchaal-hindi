@@ -57,7 +57,7 @@ test.describe('Speak turns', () => {
     // the running take offers nothing but Stop
     await expect(turnOf(page).getByRole('button')).toHaveCount(1);
     await page.clock.fastForward(15_500);
-    await expect(turnOf(page).getByRole('button', { name: 'Play mine, then the model' })).toBeVisible();
+    await expect(turnOf(page).getByRole('button', { name: 'Play mine, then the AI voice' })).toBeVisible();
     await expect(turnOf(page).locator('.btn.hot')).toHaveCount(1);
   });
 

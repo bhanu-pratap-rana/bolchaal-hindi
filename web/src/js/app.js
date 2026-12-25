@@ -5,7 +5,7 @@ import { loadFailed, previewNotice, notFound, voiceItems } from './views.js';
 import { initGloss } from './gloss.js';
 import { registerSW, storageSummary } from './offline.js';
 import { exportCourseCSV, reviewOn, reviewer, setReview, setReviewer } from './review.js';
-import { $, $$, announce, h, loadStyle, store, toast, transition, useStyle } from './util.js';
+import { $, $$, announce, h, largeText, loadStyle, store, toast, transition, useStyle } from './util.js';
 import { setPart } from './parts.js';
 import { usePhotos } from './photo.js';
 import { initPress } from './physics.js';
@@ -258,6 +258,10 @@ async function boot() {
   document.body.append(waitBar);
   usePhotos(course.photos);
   initPress();
+  const size = () => document.documentElement.toggleAttribute('data-large', largeText()); // css/base.css: the masthead wraps
+  new ResizeObserver(size).observe($('.bar-nav'));
+  addEventListener('resize', size);
+  size();
   // Skip link: focus moves, the address does not, so reload and Back keep the page
   $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus({ preventScroll: true }); main.scrollIntoView(); });
   addEventListener('hashchange', route);

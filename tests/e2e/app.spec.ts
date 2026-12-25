@@ -192,7 +192,7 @@ test.describe('practice', () => {
     await expect(turn.getByRole('button', { name: /Stop recording/ })).toBeVisible();
     await page.waitForTimeout(700);
     await turn.getByRole('button', { name: /Stop recording/ }).click();
-    await expect(turn.getByRole('button', { name: 'Play mine, then the model' })).toBeVisible();
+    await expect(turn.getByRole('button', { name: 'Play mine, then the AI voice' })).toBeVisible();
     expect(posts).toEqual([]);
   });
 

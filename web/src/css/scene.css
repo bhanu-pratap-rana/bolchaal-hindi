@@ -16,12 +16,12 @@ body[data-route="scene"] main{padding-bottom:0}
 .scene-head::before{content:"";position:absolute;z-index:-1;inset:-12px -14px -30px;background:linear-gradient(rgb(4 7 26/.72),rgb(4 7 26/.64) calc(100% - 34px),transparent)}
 .back{flex:none;align-self:flex-start}
 .titles{min-width:0}
-.scene-hi{font-size:1.875rem;line-height:1.2!important}
+.scene-hi{font-size:1.5rem;line-height:1.2!important}
 .scene-head h1{font-size:1.125rem;line-height:1.25}
 .t-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
 .where{font-size:var(--fs-meta);line-height:1.25;white-space:nowrap}
 body[data-route="scene"] .bar{padding-inline:14px;justify-content:flex-end}
-body[data-route="scene"] .bar-nav,.banner:not([hidden])~.bar .preview-chip{display:none}
+body[data-route="scene"] .bar-nav{display:none}
 body[data-route="scene"] .bar .badge{width:52px;margin:8px 0 0}
 body[data-route="scene"] .preview-chip{right:14px}
 .scene-head .situation{display:none;color:var(--white);font-size:var(--fs-s)}
@@ -32,7 +32,7 @@ body[data-route="scene"] .preview-chip{right:14px}
 .cast .who{--lift:6px;min-width:0;max-width:62%;min-height:44px;padding:6px 14px 3px;border-radius:4px 4px 0 0;line-height:1.2;transform:translateY(0)}
 .cast .who[data-on="false"]{background:var(--ink);color:#F3F5FA;--text-2:#C2CAE6;--s1:#58CBC6;--s2:#8CC8F5;--s3:#FFA3BD;--s4:#E8B587}
 .cast .id{display:grid;min-width:0}
-.cast .nm,.cast .vn{overflow-wrap:anywhere} /* a long label takes another row: "AI voice" is never cut off */
+.cast .nm,.cast .vn{overflow-wrap:break-word} /* a long label takes another row: "AI voice" is never cut off */
 .cast .vn{font-size:var(--fs-meta)}
 .cast .you{margin-left:auto;text-align:right;flex-direction:row-reverse}
 .cast .who[data-speaking="true"] .mk{transform:scale(1.35)}
@@ -287,7 +287,7 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 0}.check-panel .msg{text-align:left;font-size:var(--fs-s)}.check-panel .msg:empty{display:block}
   .end-card p{display:none}.card-shot{min-height:0}.photo-card .hang-ro{font-size:1.125rem}.spaces{grid-auto-rows:minmax(42px,1fr)}.space .no{font-size:2.25rem}.passport-page .page-in{padding:10px 16px 6px}.pass-day{font-size:1.75rem}.ink{padding:5px 9px 2px}.ink b{-webkit-line-clamp:1}}
 @media (max-width:349px){.tip{display:none}.controls{margin-inline:-14px}.controls .tool{min-width:44px!important}.controls .key.xl{width:56px;height:56px}.cast .who{padding-inline:10px}
-  .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) 128px;gap:12px}.check-panel .btn{padding-inline:8px;font-size:var(--fs-s)}.q-head h2{font-size:1.125rem}}
+  .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) 128px;gap:12px}.check-panel .btn{padding-inline:8px;font-size:var(--fs-s)}.q-head h2{font-size:1.125rem}.where{display:none}}
 @media (min-width:700px) and (max-width:1099px){
   .stage>*{margin-inline:var(--pad)}body[data-route="scene"] :is(.bar,.preview-chip){padding-inline:var(--pad);right:0}.scene-head::before{inset-inline:calc(-1*var(--pad))}body[data-route="scene"] .bar .badge{width:84px;margin-top:4px}.scene-head{padding-right:150px}.dock{padding-inline:calc(50vw - 300px)}.scene-hi{font-size:2.5rem}.page-in{padding:32px 36px 24px}.more{left:36px}.q-sheet{padding:20px 36px 24px}
   .end-actions .btn{flex:0 1 auto}}
@@ -347,7 +347,7 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
 
 /* enlarged text (js/scene.js data-large): nothing is fixed or cut, rows wrap, the page scrolls */
 .stage[data-large]{padding-bottom:24px;
-  & .dock{position:static;padding-inline:0;background:none}
+  & .dock{position:static;margin:30px 14px 0!important;padding-inline:0;background:none}
   & .dock-in,& .controls,& .player .now{height:auto;min-height:0}
   & .controls,& .player .now,& .turn-top{flex-wrap:wrap;white-space:normal}
   & .controls{justify-content:center;gap:8px 12px;margin:8px 0 16px}
