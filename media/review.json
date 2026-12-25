@@ -1,0 +1,654 @@
+{
+ "d01": [
+  {
+   "where": [
+    "d01s4 line 8 (m)",
+    "d01s4 line 8 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "जी अवश्य।",
+   "reasons": [
+    "words differ (50%): heard “जी आवाश्या”"
+   ]
+  },
+  {
+   "where": [
+    "d01s5 line 5 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "यह लीजिए पासपोर्ट।",
+   "reasons": [
+    "too fast (6.6 syllables/s)"
+   ]
+  }
+ ],
+ "d02": [
+  {
+   "where": [
+    "d02s1 line 2 (m)",
+    "d02s1 line 2 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपको कहाँ जाना है?",
+   "reasons": [
+    "too fast (7.3 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d02s1 line 4 (m)",
+    "d02s1 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "कृपया टर्मिनल दो में जाइए।",
+   "reasons": [
+    "too fast (6.7 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d02s6 line 2 (m)",
+    "d02s6 line 2 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "कृपया अपना पासपोर्ट दिखाइए।",
+   "reasons": [
+    "too fast (6.9 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d02s9 line 1 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "मुझे व्हीलचेयर की आवश्यकता है।",
+   "reasons": [
+    "too fast (7.1 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d02s9 line 1 (f)"
+   ],
+   "voice": "Tanushree",
+   "text": "मुझे व्हीलचेयर की आवश्यकता है।",
+   "reasons": [
+    "words differ (17%): heard “मुझे वीलचेर की आविशक्ता है”"
+   ]
+  },
+  {
+   "where": [
+    "d02 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "प्रस्थान द्वार या गेट",
+   "reasons": [
+    "too slow (2.6 syllables/s)"
+   ]
+  }
+ ],
+ "d03": [
+  {
+   "where": [
+    "d03s8 line 12 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "आपकी सहायता के लिए धन्यवाद।",
+   "reasons": [
+    "too fast (7.3 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d03s10 line 6 (f)"
+   ],
+   "voice": "Akshat",
+   "text": "कोई बात नहीं।",
+   "reasons": [
+    "too fast (6.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d03 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "फुट ओवर ब्रिज",
+   "reasons": [
+    "words differ (20%): heard “फुट ओवर बिज्ज”"
+   ]
+  }
+ ],
+ "d04": [
+  {
+   "where": [
+    "d04s3 line 3 (f)"
+   ],
+   "voice": "Tanushree",
+   "text": "मैं नई हूँ, मुझे रास्ता नहीं पता। वहाँ कैसे जाऊँ?",
+   "reasons": [
+    "words differ (6%): heard “मैं नहीं हूँ, मुझे रास्ता नहीं पता, वहां कैसे जाऊं।”"
+   ]
+  },
+  {
+   "where": [
+    "d04s12 line 1 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "माफ़ कीजिए, क्या यही जयपुर का मुख्य बस अड्डा है?",
+   "reasons": [
+    "words differ (6%): heard “माफ कीजिये क्या यही जैपूर का मुख्य बस अड़ा है।”"
+   ]
+  },
+  {
+   "where": [
+    "d04s12 line 1 (f)"
+   ],
+   "voice": "Tanushree",
+   "text": "माफ़ कीजिए, क्या यही जयपुर का मुख्य बस अड्डा है?",
+   "reasons": [
+    "words differ (9%): heard “माफ कीजिये, क्या यही जैपूर का मुख्योबस अड़ा है?”"
+   ]
+  },
+  {
+   "where": [
+    "d04 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "वैध",
+   "reasons": [
+    "words differ (67%): heard “वेधि”"
+   ]
+  }
+ ],
+ "d05": [
+  {
+   "where": [
+    "d05s2 line 5 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "क्या इसमें पैसे भी जमा कराए जा सकते हैं?",
+   "reasons": [
+    "too fast (7.4 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d05s6 line 3 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "ओह! मैं गलती से गलत ट्रेन में चढ़ गया। अब मुझे क्या करना चाहिए?",
+   "reasons": [
+    "words differ (7%): heard “ओ, मैं गलती से गलट ट्रेन में चड़ गया, अब मुझे क्या करना चाहिए?”"
+   ]
+  },
+  {
+   "where": [
+    "d05s10 line 4 (m)",
+    "d05s10 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपको आवश्यक शुल्क जमा करना होगा। उसके बाद हम आपको बाहर निकलने में सहायता करेंगे।",
+   "reasons": [
+    "too fast (7.1 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d05 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "नियंत्रण कक्ष",
+   "reasons": [
+    "words differ (30%): heard “नियंद्रन्कक्षु”"
+   ]
+  }
+ ],
+ "d06": [
+  {
+   "where": [
+    "d06s1 line 4 (m)",
+    "d06s1 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपको एकल कमरा चाहिए या दो लोगों के लिए?",
+   "reasons": [
+    "too fast (6.7 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d06s1 line 6 (m)"
+   ],
+   "voice": "Shaunak",
+   "text": "आप कितने दिनों के लिए ठहरेंगे?",
+   "reasons": [
+    "too fast (6.8 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d06s1 line 6 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आप कितने दिनों के लिए ठहरेंगी?",
+   "reasons": [
+    "too fast (7.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d06s4 line 1 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "क्या कमरे में वाई-फाई की सुविधा है?",
+   "reasons": [
+    "too fast (6.5 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d06s6 line 2 (m)",
+    "d06s6 line 2 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "असुविधा के लिए क्षमा कीजिए। हम तुरंत तकनीशियन भेजते हैं।",
+   "reasons": [
+    "words differ (8%): heard “असुविधा के लिए शमा कीजे हम तुरन तकनीशिन भेजते हैं”",
+    "too fast (6.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d06s7 line 4 (m)",
+    "d06s7 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "अभी भिजवाते हैं।",
+   "reasons": [
+    "too fast (7.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d06s9 line 2 (m)",
+    "d06s9 line 2 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "मैं उपलब्धता देखता हूँ।",
+   "reasons": [
+    "too fast (6.8 syllables/s)"
+   ]
+  }
+ ],
+ "d07": [
+  {
+   "where": [
+    "d07s6 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपका बहुत आभार मैडम। हम हमेशा कोशिश करते हैं कि हमारे मेहमानों को कोई परेशानी न हो।",
+   "reasons": [
+    "too fast (6.7 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d07 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "ऑर्डर",
+   "reasons": [
+    "words differ (50%): heard “पॉडर”"
+   ]
+  }
+ ],
+ "d08": [
+  {
+   "where": [
+    "d08s2 line 5 (f)"
+   ],
+   "voice": "Tanushree",
+   "text": "थोड़ा कम नहीं होगा? डेढ़ सौ रुपये ले लीजिए।",
+   "reasons": [
+    "words differ (7%): heard “थोड़ा कम नहीं होगा, देड़ सो रुपे ले लीजे”"
+   ]
+  },
+  {
+   "where": [
+    "d08s7 line 4 (m)"
+   ],
+   "voice": "Shaunak",
+   "text": "आइए बैठिए सर। मैं आपके सामने ही मीटर चालू कर देता हूँ।",
+   "reasons": [
+    "too fast (7.1 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d08s7 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आइए बैठिए मैडम। मैं आपके सामने ही मीटर चालू कर देता हूँ।",
+   "reasons": [
+    "too fast (7.2 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d08s8 line 5 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "क्या यहाँ गाड़ी खड़ी करने में कोई परेशानी तो नहीं होगी?",
+   "reasons": [
+    "too fast (6.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d08 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "ऑनलाइन भुगतान",
+   "reasons": [
+    "words differ (17%): heard “ओनलाइन भुकतान”"
+   ]
+  }
+ ],
+ "d09": [
+  {
+   "where": [
+    "d09s1 line 4 (m)",
+    "d09s1 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपको क्या चाहिए?",
+   "reasons": [
+    "too fast (6.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d09s5 line 8 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "बहुत बढ़िया मैडम। मैं इसे अभी बिलिंग काउंटर पर भेज देता हूँ।",
+   "reasons": [
+    "too fast (6.7 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d09s7 line 4 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "मैं कार्ड से भुगतान करूँगा।",
+   "reasons": [
+    "words differ (10%): heard “मैं कार्ट से भुकतान करूंगा”"
+   ]
+  },
+  {
+   "where": [
+    "d09s13 line 5 (f)"
+   ],
+   "voice": "Ritvik",
+   "text": "नमस्ते मैडम! बताइए, मैं आपकी क्या मदद कर सकता हूँ?",
+   "reasons": [
+    "too fast (6.6 syllables/s)"
+   ]
+  }
+ ],
+ "d10": [
+  {
+   "where": [
+    "d10s1 line 2 (m)",
+    "d10s1 line 2 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपको क्या परेशानी है?",
+   "reasons": [
+    "too fast (6.6 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d10s3 line 5 (m)",
+    "d10s3 line 5 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "क्या आपको किसी दवा से एलर्जी है?",
+   "reasons": [
+    "too fast (6.5 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d10s3 line 10 (m)",
+    "d10s3 line 10 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "आपको वायरल संक्रमण लगता है। घबराने की आवश्यकता नहीं है।",
+   "reasons": [
+    "too fast (7.0 syllables/s)"
+   ]
+  }
+ ],
+ "d11": [
+  {
+   "where": [
+    "d11s1 line 4 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "जी मैडम, कृपया कुछ देर इंतज़ार कीजिए।",
+   "reasons": [
+    "words differ (11%): heard “जी मैडम, खृपिया कुछ दिर इंतजार कीजिये”"
+   ]
+  },
+  {
+   "where": [
+    "d11 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "पूछताछ",
+   "reasons": [
+    "words differ (67%): heard “पूच्टाच्ट”"
+   ]
+  }
+ ],
+ "d12": [
+  {
+   "where": [
+    "d12s19 line 1 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "नमस्ते! मुझे अपने वीज़ा की अवधि बढ़वाने के बारे में जानकारी चाहिए।",
+   "reasons": [
+    "too fast (6.8 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d12s19 line 5 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "क्या मैं इसके लिए ऑनलाइन आवेदन कर सकता हूँ?",
+   "reasons": [
+    "too fast (7.3 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d12s10 line 7 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "कृपया गलियारे के सीसीटीवी कैमरे की भी जाँच करवाइए।",
+   "reasons": [
+    "too fast (6.8 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d12s21 line 5 (m)"
+   ],
+   "voice": "Shaunak",
+   "text": "धन्यवाद सर। मैंने आपका कार्ड स्थायी रूप से बंद कर दिया है। क्या खाते से कोई अनजान लेन-देन हुआ है?",
+   "reasons": [
+    "“सथाी” has another ending (इ): heard “धन्यवाद सर मैंने आपका कार्ड स्थाई रूप से बंद कर दिया है क्या खाते से कोई अंजान लेन देन हुआ है”"
+   ]
+  },
+  {
+   "where": [
+    "d12s21 line 5 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "धन्यवाद मैडम। मैंने आपका कार्ड स्थायी रूप से बंद कर दिया है। क्या खाते से कोई अनजान लेन-देन हुआ है?",
+   "reasons": [
+    "“सथाी” has another ending (इ): heard “धन्यवाद मैडम मैंने आपका कार्ड स्थाई रूप से बंद कर दिया है क्या खाते से कोई अंजान लेन देन हुआ है”"
+   ]
+  },
+  {
+   "where": [
+    "d12 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "पुलिस को बुलाइए।",
+   "reasons": [
+    "too fast (7.2 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d12 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "एम्बुलेंस बुलाइए।",
+   "reasons": [
+    "too fast (7.3 syllables/s)"
+   ]
+  }
+ ],
+ "d13": [],
+ "d14": [
+  {
+   "where": [
+    "d14s5 line 3 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "क्या वहाँ बैठने की व्यवस्था है?",
+   "reasons": [
+    "words differ (9%): heard “क्या वहां बैठने की विवस्ता है”"
+   ]
+  },
+  {
+   "where": [
+    "d14 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "नृत्य",
+   "reasons": [
+    "words differ (100%): heard “मिर्ट्या”"
+   ]
+  }
+ ],
+ "d15": [
+  {
+   "where": [
+    "d15s5 line 2 (m)",
+    "d15s5 line 2 (f)"
+   ],
+   "voice": "Shaunak",
+   "text": "इसकी कोई आवश्यकता नहीं है। आपकी सहायता करके मुझे खुशी हुई।",
+   "reasons": [
+    "too fast (7.4 syllables/s)"
+   ]
+  }
+ ],
+ "d16": [],
+ "d17": [],
+ "d18": [
+  {
+   "where": [
+    "d18s1 line 15 (m)"
+   ],
+   "voice": "Akshat",
+   "text": "क्या वहाँ से मैं अपने दस्तावेजों की कुछ प्रतियाँ निकलवा सकता हूँ?",
+   "reasons": [
+    "too fast (6.8 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d18s1 line 20 (m)"
+   ],
+   "voice": "Ishwari",
+   "text": "आपका स्वागत है। यदि आपको किसी और सुविधा की आवश्यकता हो, तो आप बेझिझक पूछ सकते हैं।",
+   "reasons": [
+    "words differ (7%): heard “आपका स्वागत है, यदि आपको किसी और सुविधा की आवशक्ता हो, तो आप बेजिजग पूछ सकते हैं।”"
+   ]
+  },
+  {
+   "where": [
+    "d18 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "कपड़े धुलवाना",
+   "reasons": [
+    "too fast (6.9 syllables/s)"
+   ]
+  },
+  {
+   "where": [
+    "d18 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "बेझिझक पूछना",
+   "reasons": [
+    "words differ (18%): heard “बेजिजक पूछना”"
+   ]
+  }
+ ],
+ "d19": [
+  {
+   "where": [
+    "d19s1 line 25 (m)"
+   ],
+   "voice": "Shaunak",
+   "text": "हमें भी खुशी है कि आपको यहाँ अच्छा लगा। अगली बार फिर आइएगा।",
+   "reasons": [
+    "too fast (6.9 syllables/s)"
+   ]
+  }
+ ],
+ "d20": [
+  {
+   "where": [
+    "d20s1 line 18 (m)"
+   ],
+   "voice": "Tanushree",
+   "text": "आपका स्वागत है। आपको दीपावली की बहुत-बहुत शुभकामनाएँ!",
+   "reasons": [
+    "words differ (7%): heard “आपका स्वागत है आपको दीपावली की बहुत बहुत शुब कामना है”"
+   ]
+  },
+  {
+   "where": [
+    "d20s1 line 18 (f)"
+   ],
+   "voice": "Akshat",
+   "text": "आपका स्वागत है। आपको दीपावली की बहुत-बहुत शुभकामनाएँ!",
+   "reasons": [
+    "words differ (7%): heard “आपका स्वागत है आपको दिपावली की बहुत बहुत शुबकामना है।”"
+   ]
+  },
+  {
+   "where": [
+    "d20 vocabulary"
+   ],
+   "voice": "Tanushree",
+   "text": "त्योहार की शुभकामनाएँ",
+   "reasons": [
+    "words differ (17%): heard “तिवहार की शुबकामनाएं”"
+   ]
+  }
+ ]
+}
