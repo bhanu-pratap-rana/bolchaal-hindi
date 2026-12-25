@@ -5,6 +5,9 @@ export class ScenePlayer extends EventTarget {
   constructor() {
     super();
     this.audio = new Audio();
+    // Same-origin files, so this changes no permission. Without it Chromium stops the element when one part of a file comes
+    // from the network and the next from the service worker (a seek while the file is still arriving).
+    this.audio.crossOrigin = 'anonymous';
     this.audio.preload = 'auto';
     this.cues = [];
     this.index = -1;
@@ -13,7 +16,12 @@ export class ScenePlayer extends EventTarget {
     this.token = 0;          // guards against a stale play() promise after a source change
     this.ready = false;
     const a = this.audio;
-    a.addEventListener('canplay', () => { if (!this.ready) { this.ready = true; this.emit('ready'); } });
+    const ready = () => { if (!this.ready) { this.ready = true; this.emit('ready'); } };
+    a.addEventListener('canplay', ready);
+    a.addEventListener('loadedmetadata', () => {
+      if (this.at > 0) { a.currentTime = this.at; this.at = 0; this.tick(); }
+      if (a.preload === 'metadata') ready(); // Save-Data: canplay may not come before Play is pressed
+    });
     a.addEventListener('playing', () => { this.emit('state'); this.loop(); });
     a.addEventListener('pause', () => { cancelAnimationFrame(this.raf); this.tick(); this.emit('state'); });
     a.addEventListener('ended', () => { cancelAnimationFrame(this.raf); this.tick(); this.emit('ended'); this.emit('state'); });
@@ -34,12 +42,10 @@ export class ScenePlayer extends EventTarget {
     this.stopAt = null;
     const rate = this.audio.playbackRate;
     this.audio.defaultPlaybackRate = rate; // load() resets playbackRate to defaultPlaybackRate
+    this.audio.preload = navigator.connection?.saveData ? 'metadata' : 'auto';
     this.audio.src = src;
     this.audio.preservesPitch = true;
-    if (at > 0) {
-      const seekWhenReady = () => { this.audio.currentTime = at; this.tick(); };
-      this.audio.addEventListener('loadedmetadata', seekWhenReady, { once: true });
-    }
+    this.at = at; // seek here once the length is known
     this.audio.load();
     this.audio.playbackRate = rate;
     this.tick();

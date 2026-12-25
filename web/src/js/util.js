@@ -39,6 +39,10 @@ export const store = {
     mem.set(key, value);
     try { localStorage.setItem('bch:' + key, JSON.stringify(value)); } catch { /* memory only */ }
   },
+  remove(key) {
+    mem.delete(key);
+    try { localStorage.removeItem('bch:' + key); } catch { /* memory only */ }
+  },
 };
 
 let statusTimer;

@@ -52,6 +52,13 @@ def hero_entry(lesson: dict, scene_audio: dict, voices: dict) -> dict:
     return hero
 
 
+def pack_bytes(lesson: dict, media: Path) -> dict[str, int]:
+    """Audio bytes of an offline day pack per learner variant (web/src/js/offline.js shows it before the download)."""
+    words = {w["audio"] for w in lesson.get("vocab", []) if w.get("audio")}
+    return {v: sum((media / rel).stat().st_size for rel in words | {s["variants"][v]["audio"] for s in lesson["scenes"]})
+            for v in ("m", "f")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=LEVELS, default="published")
@@ -104,6 +111,7 @@ def main() -> int:
             v["audio"] = audio["vocab"].get(v["hi"])
             if v["audio"]:
                 used.add(v["audio"])
+        L["pack"] = pack_bytes(L, MEDIA)
         (out / "data/lessons" / f"{L['id']}.json").write_text(json.dumps(L, ensure_ascii=False, separators=(",", ":")))
         days.append({"id": L["id"], "day": L["day"], "status": L["status"], "title_hi": L["title_hi"],
                      "title_en": L["title_en"], "scenes": scenes_idx, "vocab": len(L.get("vocab", [])),

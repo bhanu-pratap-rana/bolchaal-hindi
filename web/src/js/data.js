@@ -26,10 +26,9 @@ export function lineText(line, v) {
   return { hi: line.hi, roman: line.roman, en: line.en, fem: false };
 }
 
-/** Every audio URL a lesson needs (both variants + vocabulary), for offline packs */
-export function lessonAssets(lesson) {
-  const urls = new Set([`data/lessons/${lesson.id}.json`]);
-  for (const s of lesson.scenes) for (const v of Object.values(s.variants)) urls.add('media/' + v.audio);
+/** Every audio URL a lesson needs for one learner variant (scenes + vocabulary), for offline packs */
+export function lessonAudio(lesson, v) {
+  const urls = new Set(lesson.scenes.map((s) => 'media/' + (s.variants[v] || s.variants.m).audio));
   for (const w of lesson.vocab || []) if (w.audio) urls.add('media/' + w.audio);
   return [...urls];
 }

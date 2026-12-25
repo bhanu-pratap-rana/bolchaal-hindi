@@ -1,8 +1,8 @@
 // Course map (home), day page and the Words page.
 import { lineText, loadLesson } from './data.js';
 import { dayProgress, lastPlace, onSettings, progress, setSetting, setWord, settings, words } from './state.js';
-import { aiVoice, announce, castColor, castMark, h, markEl, speakerName, store, toast } from './util.js';
-import { offlineSupported, removeDay, saveDay, savedDays } from './offline.js';
+import { aiVoice, castColor, castMark, h, markEl, speakerName, store, toast } from './util.js';
+import { saveControl } from './offline.js';
 import { exportCSV, reviewCounts, reviewOn } from './review.js';
 import { currentRoute, setLanding } from './route.js';
 
@@ -164,26 +164,6 @@ export async function renderDay(main, course, dayId) {
   if (my !== currentRoute()) return;
   const pr = dayProgress(day);
   const review = reviewOn();
-  const packs = savedDays();
-  const pack = packs[dayId];
-  const stale = pack && pack.version !== course.version;
-  const saveBtn = offlineSupported ? h('button.btn', { type: 'button', 'aria-describedby': 'save-hint' }, stale ? 'Update offline copy' : pack ? 'Remove offline copy' : 'Save for offline') : null;
-  const saveHint = h('span.hint#save-hint', {}, stale ? 'The lessons have changed since you saved this day.' : pack ? 'Saved on this device.' : '');
-  saveBtn?.addEventListener('click', async () => {
-    saveBtn.disabled = true;
-    try {
-      if (savedDays()[dayId] && savedDays()[dayId].version === course.version) {
-        await removeDay(dayId);
-        saveBtn.textContent = 'Save for offline'; saveHint.textContent = ''; toast('Offline copy removed');
-      } else {
-        await saveDay(lesson, course.version, (f) => { saveHint.textContent = `Saving… ${Math.round(f * 100)}%`; });
-        saveBtn.textContent = 'Remove offline copy'; saveHint.textContent = 'Saved on this device.';
-        toast(`Day ${day.day} saved for offline`); announce(`Day ${day.day} saved for offline use`);
-      }
-    } catch { saveHint.textContent = 'Couldn\'t save. Check your connection and try again.'; }
-    saveBtn.disabled = false;
-  });
-
   const known = (lesson.vocab || []).filter((w) => words[w.hi] === 'known').length;
   main.replaceChildren(
     h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Course'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, `Day ${day.day}`)),
@@ -198,7 +178,7 @@ export async function renderDay(main, course, dayId) {
       h('span.meter', { 'aria-hidden': 'true', style: { '--v': `${(pr.heard / pr.total) * 100}%` } }, h('i')),
       h('div.day-actions', {},
         h('a.btn', { href: `#/words/${dayId}` }, 'Words for this day'),
-        saveBtn, saveHint),
+        saveControl(lesson, course.version)),
       review ? reviewPanel(lesson) : null),
     h('div.day-scenes', {}, h('h2.section-title', {}, 'Scenes'),
     h('ol.scene-list', {}, lesson.scenes.map((s, i) => h('li', {},
