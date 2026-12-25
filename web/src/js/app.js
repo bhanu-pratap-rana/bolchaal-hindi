@@ -106,7 +106,7 @@ async function route() {
   const render = async () => {
     if (kind !== 'scene') leaveScene();
     leaveView();
-    syncPreview(!kind);
+    syncPreview(!kind || kind === 'start'); // these two carry the notice themselves
     // the frame: which page this is, its part colour, and how the masthead sits on it
     const { body } = document;
     body.dataset.route = !kind ? 'home' : r ? kind : 'none';
@@ -176,7 +176,7 @@ function initSettings() {
       const [{ talker, voiceOf }, { voice }] = await Promise.all([import('./cards.js'), import('./voice.js')]);
       if (!dlg.open) return;
       voice.stop();
-      const say = h('div.say'), ai = h('span.ai', {}, voiceOf(x)), keys = h('div.keys');
+      const say = h('div.say'), ai = h('span.ai', {}, voiceOf(x)), keys = h('div.line-keys');
       box.replaceChildren(say, keys);
       box.hidden = false;
       const t = talker(say, x, { max: 56, rows: 2 }, { cls: 'sm' });

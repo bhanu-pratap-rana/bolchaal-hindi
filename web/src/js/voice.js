@@ -129,7 +129,7 @@ export function holdKeys(driver, { onRate } = {}) {
   };
   let slow = null;
   const repeat = toggle('repeat', 'Repeat', 'Repeat this line', (x) => { if (x) { driver.play({ loop: true }); driver.rate(slow); } else driver.loop(false); });
-  const slower = toggle('slow', 'Slow', 'Slower', (x) => { slow = x ? 0.7 : null; driver.rate(slow); onRate?.(slow); });
+  const slower = toggle('slow', 'Slow', 'Slow down', (x) => { slow = x ? 0.7 : null; driver.rate(slow); onRate?.(slow); });
   return [repeat, slower];
 }
 

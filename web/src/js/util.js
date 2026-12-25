@@ -145,12 +145,16 @@ export function loadStyle(name) {
   }));
 }
 
-/** Run a DOM update inside a view transition when supported and motion is allowed. Resolves after the update; after() runs when the picture stands still. */
+/** Run a DOM update inside a view transition when supported and motion is allowed. Resolves after the update; after() runs when the picture stands still.
+ *  The browser takes no taps while pictures travel, so the first page comes without, and a touch ends the travelling. */
+let drawn = false;
 export async function transition(update, after) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduce) { await update(); after?.(); return; }
+  if (!document.startViewTransition || reduce || !drawn) { drawn = true; await update(); after?.(); return; }
   const t = document.startViewTransition(update);
   t.ready.catch(() => {}); // a newer navigation may skip this one
-  t.finished.catch(() => {}).then(() => after?.());
+  const cut = () => t.skipTransition();
+  addEventListener('pointerdown', cut, true);
+  t.finished.catch(() => {}).then(() => { removeEventListener('pointerdown', cut, true); after?.(); });
   try { await t.updateCallbackDone; } catch (e) { console.error(e); }
 }

@@ -10,28 +10,29 @@ async function openScene(page: Page, id: string) {
 const seekTo = (page: Page, v: number) => page.locator('.timeline input').evaluate((el: HTMLInputElement, x) => { el.value = String(x); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
 const position = (page: Page) => page.locator('.timeline input').evaluate((el: HTMLInputElement) => Number(el.value));
 const turnOf = (page: Page) => page.getByRole('group', { name: 'Your turn' });
+const cover = (page: Page) => page.locator('.cover').first();
 const player = (page: Page, name: string) => page.getByRole('region', { name: 'Player' }).getByRole('button', { name, exact: true });
 
-test.describe('hero line', () => {
+test.describe('a line on a cover', () => {
   test('plays on the home page, lights Hindi and Roman together, and can be stopped', async ({ page }) => {
     await page.goto('./');
-    const key = page.getByRole('button', { name: 'Play this line' });
+    const key = cover(page).getByRole('button', { name: /^Play: / });
     await key.click();
     await expect(key).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => key.evaluate((el) => Number(el.style.getPropertyValue('--prog') || 0)), { timeout: 10_000 }).toBeGreaterThan(0.1);
-    const lit = await page.locator('.hero').evaluate((el) => ({ hi: el.querySelectorAll('.hw.said').length, ro: el.querySelectorAll('.rw.said').length, now: el.querySelectorAll('.rw.now').length }));
+    const lit = await cover(page).evaluate((el) => ({ hi: el.querySelectorAll('.hw.said').length, ro: el.querySelectorAll('.rw.said').length, now: el.querySelectorAll('.rw.now').length }));
     expect(lit.hi).toBeGreaterThan(0);
     expect(lit.ro).toBeGreaterThan(0);
     expect(lit.now).toBe(1);
     await key.click();
     await expect(key).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('.hero .said')).toHaveCount(0);
+    await expect(cover(page).locator('.said')).toHaveCount(0);
   });
 
   test('a line that cannot load says so', async ({ page, context }) => {
     await context.route('**/media/**', (r) => r.abort());
     await page.goto('./');
-    await page.getByRole('button', { name: 'Play this line' }).click();
+    await cover(page).getByRole('button', { name: /^Play: / }).click();
     await expect(page.getByText(/Couldn.t play this line/).first()).toBeVisible({ timeout: 10_000 });
   });
 });
@@ -218,13 +219,13 @@ test.describe('finding the way', () => {
     });
   }
 
-  test('Continue goes to the next unheard scene once the last one is finished', async ({ page }) => {
+  test('home goes on with the next unheard scene once the last one is finished', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s1' }));
       localStorage.setItem('bch:progress', JSON.stringify({ d07s1: { heard: true }, d07s2: { heard: true } }));
     });
     await page.goto('./');
-    await expect(page.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '#/scene/d07s3');
+    await expect(page.getByRole('link', { name: 'Go on with day 7' })).toHaveAttribute('href', '#/scene/d07s3');
   });
 
   test('Back restores the scroll position on the course page', async ({ page }) => {
@@ -288,7 +289,7 @@ test.describe('large text and forced colours', () => {
   test('200% text at 390 px never scrolls sideways', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
-    for (const r of ['', '#/day/d01', '#/day/d17', '#/scene/d07s1', '#/scene/d07s1?mode=check', '#/words', '#/about']) {
+    for (const r of ['', '#/start', '#/course', '#/passport', '#/day/d01', '#/day/d17', '#/scene/d07s1', '#/scene/d07s1?mode=check', '#/words', '#/about']) {
       await page.goto('about:blank');
       await page.goto('./' + r);
       await page.locator('main h1').first().waitFor();

@@ -33,8 +33,8 @@ export async function renderCourse(main, course) {
     hear.set(d.id, line);
     return h('li.stop', { class: `t${i}`, 'data-state': pr.state, 'data-next': isNext },
       h('a.stop-link', { href: `#/day/${d.id}` },
-        h('span.shot', {}, photo(d.id, { sizes: '(min-width:900px) 50vw, (min-width:560px) 60vw, 100vw' }), h('b.big.stop-n', { 'aria-hidden': 'true' }, d.day),
-          isNext ? h('span.flag', {}, 'Next') : null, pr.state === 'done' ? badge('stamp') : null),
+        h('span.shot', {}, photo(d.id, { sizes: `(min-width:700px) 60vw, ${i % 3 ? 44 : 100}vw` }), h('b.big.stop-n', { 'aria-hidden': 'true' }, d.day),
+          isNext ? h('span.next-flag', {}, 'Next') : null, pr.state === 'done' ? badge('stamp') : null),
         h('span.big.stop-hi', { lang: 'hi', 'data-hi-only': '' }, d.title_hi),
         h('span.stop-en', {}, h('span.sr-only', {}, `Day ${d.day}. `), d.title_en),
         h('span.stop-meta', {}, pr.state === 'done' ? [svg('check'), 'All heard'] : pr.heard ? `${pr.heard} of ${pr.total} heard` : scenes(d.scenes.length))),
@@ -98,7 +98,7 @@ export function renderPassport(main, course) {
   const fresh = [];
   main.replaceChildren(
     h('header.top.on-stock.pass-top', { 'data-bleed': '', class: 'top on-stock move' }, h('h1.big', {}, 'Passport'),
-      h('p.pass-count', {}, h('b.big', {}, done.length), h('span', {}, `of ${course.days.length} places stamped. ${heard ? `${scenes(heard)} heard so far.` : 'Nothing heard yet.'}`)),
+      h('p.pass-count', {}, h('b.big', {}, done.length), ' ', h('span', {}, `of ${course.days.length} places stamped. ${heard ? `${scenes(heard)} heard so far.` : 'Nothing heard yet.'}`)),
       h('div.top-side', {}, h('p', {}, 'Hear every scene of a day and its place is stamped with the date.'), go)),
     ...PARTS.map((p) => {
       const here = state.filter((x) => partOf(x.d.day) === p);
@@ -107,7 +107,7 @@ export function renderPassport(main, course) {
           const stamp = s === 'done' ? badge('stamp') : null;
           if (stamp && !before.includes(d.id)) fresh.push(stamp);
           return h('li.place', { class: `p${d.day % 5}`, 'data-state': s }, h('a.place-link', { href: `#/day/${d.id}` },
-            h('span.shot', {}, photo(d.id, { sizes: '(min-width:900px) 300px, 46vw' }), h('b.big.place-n', { 'aria-hidden': 'true' }, d.day), stamp),
+            h('span.shot', {}, photo(d.id, { sizes: '(min-width:900px) 300px, 44vw' }), h('b.big.place-n', { 'aria-hidden': 'true' }, d.day), stamp),
             h('span.place-t', {}, h('b', {}, h('span.sr-only', {}, `Day ${d.day}. `), d.title_en),
               h('span.place-s', {}, s === 'done' ? [h('span.sr-only', {}, 'Stamped '), dateOf(d) || 'Stamped'] : n ? `${n} of ${total} scenes heard` : 'Not visited yet'))));
         }))) : null;

@@ -31,6 +31,8 @@ test.describe('dialogue rows', () => {
     await page.setViewportSize({ width: 375, height: 640 });
     await page.goto('./');
     await page.getByRole('link', { name: 'Start day 1' }).click();
+    await page.getByRole('button', { name: 'Hand it over' }).click();
+    await page.getByRole('link', { name: 'Go on with the conversation' }).click();
     await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
     await expect(page.locator('#preview-banner')).toBeHidden();
     expect(await page.evaluate(() => scrollY)).toBe(0);
@@ -127,8 +129,8 @@ test.describe('photographs', () => {
   test('a phone takes the small file where the picture is small', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('./#/course');
-    const img = page.locator('.stop .ph img').first();
-    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('d01-s.webp');
+    const img = page.locator('.stop .ph img').nth(1);
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('d02-s.webp');
   });
 
   test('the credit of a day\'s photo opens at that photo, with author, licence, source and changes', async ({ page }) => {

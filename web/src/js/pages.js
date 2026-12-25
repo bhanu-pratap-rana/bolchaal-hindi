@@ -181,7 +181,7 @@ export async function renderWords(main, course, dayId) {
     const hits = q ? best(loaded.flatMap((L) => L.scenes.flatMap((sc) => sc.lines.map((ln, i) => ({ L, sc, ln, i })))),
       ({ ln }) => match([ln.hi, ln.en, ln.f?.hi], [ln.roman, ln.f?.roman])).slice(0, 30) : [];
     const empty = !waiting && q && !hits.length && !items.length;
-    count.textContent = waiting && !loaded.length ? 'Loading…' : empty ? `No match for “${q}”`
+    count.textContent = waiting && !loaded.length ? 'Loading…' : waiting && q && !hits.length && !items.length ? 'Searching…' : empty ? `No match for “${q}”`
       : q ? `${hits.length >= 30 ? '30+' : hits.length} ${hits.length === 1 ? 'phrase' : 'phrases'} and ${items.length} ${items.length === 1 ? 'word' : 'words'} match “${q}”` : `${items.length} words`;
     count.classList.toggle('sr-only', !!empty); // the sentence is shown at heading size below, and still announced from here
     none.hidden = !empty;
@@ -217,7 +217,7 @@ export async function renderWords(main, course, dayId) {
     onclick: (e) => { if (query.trim()) e.currentTarget.href = `#/words${d ? `/${d.id}` : ''}?q=${encodeURIComponent(query.trim())}`; } }, d ? [h('b.big', {}, h('span.sr-only', {}, 'Day '), d.day), ' ', d.title_en] : h('b.big', {}, 'Every day'));
   const dayRail = h('div.rail', {}, h('div.track', {}, dayLink(null), course.days.map(dayLink)));
   main.replaceChildren(
-    h('header.words-top.on-stock.print', { 'data-bleed': 'photo', class: `words-top on-stock print ${partOf(dayId || 'd01').id}` }, photo(dayId || 'd09', { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'vt' }),
+    h('header.words-top.on-stock.print', { 'data-bleed': 'photo', 'data-search': query.trim() ? '' : null, class: `words-top on-stock print ${partOf(dayId || 'd01').id}` }, photo(dayId || 'd09', { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'vt' }),
       h('div', {}, h('h1.big', {}, dayId ? `Words for day ${days[0].day}` : 'Words and phrases'),
         h('p', {}, 'Search every conversation and the course glossary. Words have an AI-generated voice; mark the ones you know.'))),
     h('div.words-tools', {}, search, sel),

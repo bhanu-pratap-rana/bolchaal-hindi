@@ -39,7 +39,7 @@ test('every visible Hindi string renders in Anek Devanagari, on home, a scene, S
     expect(used.filter((x) => !x.fonts.some((f) => /^Anek Devanagari/.test(f)) || x.fonts.some((f) => f.endsWith('(system)'))), where).toEqual([]);
   };
   await page.goto('./');
-  await page.locator('.hero').waitFor();
+  await page.locator('.cover .hw').first().waitFor();
   await check('home');
   await page.goto('./#/scene/d07s3');
   await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
@@ -54,7 +54,7 @@ test('every visible Hindi string renders in Anek Devanagari, on home, a scene, S
 
 test('home asks for at most five font files, and the site ships no others', async ({ page }) => {
   await page.goto('./');
-  await page.locator('.hero').waitFor();
+  await page.locator('.cover .hw').first().waitFor();
   await page.evaluate(() => document.fonts.ready);
   const fonts = await page.evaluate(() => [...new Set(performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.endsWith('.woff2')))]);
   expect(fonts.length).toBeLessThanOrEqual(5);

@@ -98,7 +98,7 @@ export async function renderHome(main, course) {
   }
 
   function cover(x, eager) {
-    const say = h('div.say'), label = h('span.slot-ai'), row = h('div.keys');
+    const say = h('div.say'), label = h('span.slot-ai'), row = h('div.line-keys');
     const page = h('article.cover.on-stock.print', { class: partOf(x.day).id, 'data-sheet': '', 'data-shot': '', 'data-name': x.title_en, 'aria-label': x.title_en },
       photo(x.scene, { tag: 'a', eager, sizes: '(min-width:900px) 67vw, 100vw', cls: `shade${eager ? ' vt' : ''}`, attrs: { href: `#/scene/${x.scene}`, tabindex: '-1', 'aria-hidden': 'true' } }),
       say, h('p.from', {}, h('a.go', { href: `#/scene/${x.scene}` }, x.title_en), label), row);
@@ -146,7 +146,7 @@ export async function renderHome(main, course) {
   function situation(r, ri) {
     const d = course.days.find((x) => x.id === r.day);
     const sheets = r.items.map((x, i) => {
-      const say = h('div.say'), row = h('div.keys'), label = h('span.slot-ai');
+      const say = h('div.say'), row = h('div.line-keys'), label = h('span.slot-ai');
       const el = h('article.slip.print', { class: `s${i % 4} ${i % 4 === 1 ? 'on-page' : i % 4 === 3 ? 'on-ink' : 'on-stock'}`, 'data-sheet': '', 'aria-label': x.title_en }, say, row, label, h('a.go', { href: `#/scene/${x.scene}` }, x.title_en));
       starts.push(() => { const t = speak(say, x, { max: wide() ? 84 : 58, rows: 3 }, { cls: 'sm' }); row.append(...t.keys); label.replaceWith(t.label); });
       return el;
@@ -162,7 +162,7 @@ export async function renderHome(main, course) {
   }
 
   function slowly(x) {
-    const say = h('div.say'), row = h('div.keys'), label = h('span.slot-ai');
+    const say = h('div.say'), row = h('div.line-keys'), label = h('span.slot-ai');
     const out = h('span.rate', { 'aria-hidden': 'true' }, '1.0\u00d7');
     starts.push(() => {
       const t = speak(say, x, { max: wide() ? 170 : innerWidth >= 700 ? 120 : 84, rows: wide() ? 2 : 4 }, { onRate: (r) => { out.textContent = `${(r ?? settings.speed).toFixed(1)}\u00d7`; } });

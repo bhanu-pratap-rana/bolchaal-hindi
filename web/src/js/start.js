@@ -10,7 +10,7 @@ import { photo } from './photo.js';
 import { deck } from './touch.js';
 import { talker } from './cards.js';
 import { voice } from './voice.js';
-import { loadFailed, loading, notFound } from './views.js';
+import { loadFailed, loading, notFound, previewNotice } from './views.js';
 
 export async function renderStart(main, course) {
   const open = course.open;
@@ -30,7 +30,7 @@ export async function renderStart(main, course) {
   const officer = speakerName(lines[0].role).toLowerCase();
   const says = [], talks = [];
   const pages = lines.map((x) => {
-    const say = h('div.say'), keys = h('div.keys');
+    const say = h('div.say'), keys = h('div.line-keys');
     says.push([say, keys]);
     return h('article.desk-page.print', { class: x.role.learner ? 'on-stock' : 'on-page', 'data-sheet': '', 'data-nodrag': '' },
       h('p.who', {}, h('b.nm', {}, speakerName(x.role)), h('span.ai', {}, aiVoice(x.voice[v]))), say, keys);
@@ -44,7 +44,7 @@ export async function renderStart(main, course) {
   const root = h('section.desk.on-ink', { class: 'move', 'data-bleed': 'photo', 'aria-labelledby': 'desk-title' },
     photo('d02', { eager: true, sizes: '(min-width:900px) 50vw, 100vw', cls: 'shade vt' }),
     h('header', {}, h('h1#desk-title', {}, scene.title_en), h('a.go', { href: `#/scene/${course.days.find((d) => d.id === open.day).scenes[0].id}` }, 'Skip this')),
-    pile, act);
+    pile, act, course.preview ? h('p.preview-note', {}, previewNotice()) : null);
   main.replaceChildren(root);
 
   let gone = false, given = false;
