@@ -106,7 +106,7 @@ export class LineDeck {
   /** The largest type for which the phrase, its Roman and its English fit on the sheet */
   size(i) {
     const line = this.hangs.get(i), page = this.pages[i], { inner } = page, css = getComputedStyle(inner);
-    const over = (by = 4) => inner.scrollHeight > inner.clientHeight + by; // the last row's own box reaches a few px below its letters
+    const over = (by = 2) => inner.scrollHeight > inner.clientHeight + by; // the last row's own box reaches a few px below its letters
     const set = () => {
       const under = [...line.under, inner.querySelector('.tip')].reduce((n, e) => n + (e ? e.offsetHeight + 8 : 0), 0);
       line.o.maxH = Math.max(40, inner.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - under); line.fit();
@@ -139,7 +139,8 @@ export class LineDeck {
       const b = inner.getBoundingClientRect(), z = b.height / inner.offsetHeight || 1, H = inner.clientHeight, r = document.createRange(), rows = [];
       for (const e of inner.querySelectorAll('.hw, .rw, .hang-en')) { r.selectNodeContents(e); for (const c of e.matches('.hw') ? [e.getBoundingClientRect()] : r.getClientRects()) rows.push([(c.top - b.top) / z, (c.bottom - b.top) / z]); }
       const low = Math.min(H, ...rows.filter(([a, c]) => a < H && c > H + 1).map(([a]) => a)), top = Math.max(0, ...rows.filter(([a, c]) => a < -1 && c > 0).map(([, c]) => c));
-      inner.style.clipPath = `inset(${top.toFixed(1)}px 0 ${Math.max(0, H - low - 2).toFixed(1)}px)`; // rows' boxes overlap a little: the tail of a y is not cut
+      const last = Math.max(0, ...rows.filter(([a, c]) => a < low - 1 && c <= H + 1).map(([, c]) => c)), end = low < H ? Math.max(low + 2, last - 5) : H; // rows' boxes overlap: the tail of a y is not cut
+      inner.style.clipPath = `inset(${top.toFixed(1)}px 0 ${Math.max(0, H - end).toFixed(1)}px)`;
       rest = inner.scrollTop + H < inner.scrollHeight - 2;
       page.next = rest ? inner.scrollTop + low : 0;
     }

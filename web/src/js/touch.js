@@ -63,7 +63,9 @@ export function deck(el, pages, { loop = false, onChange, start = 0, peek = 12 }
     if (!held) { if (pos.value !== goal) pos.to(goal, { z: 1, r: 0.4, v: 0 }); return; }
     held = false;
     const v = e.type === 'pointerup' ? tr.get(e.timeStamp) : 0;
-    let g = clamp(Math.round(pos.value + project(v, 0.997)), lo, hi);
+    // a sheet pulled a third of the way turns, also when the finger rests before it lets go
+    const far = pos.value - p0, nudge = v * far >= 0 && Math.abs(far) > 0.33 ? Math.sign(far) * 0.2 : 0;
+    let g = clamp(Math.round(pos.value + nudge + project(v, 0.997)), lo, hi);
     if (!loop) g = clamp(g, 0, max);
     lift.to(0); settle(g, v, { z: Math.abs(v) > 0.6 ? 0.82 : 1, r: 0.42, by: 'hand' });
   });

@@ -66,7 +66,7 @@
 
 /* ---------- measures ---------- */
 :root{
-  --f:Anek,system-ui,-apple-system,"Segoe UI",sans-serif; --f-big:"Anek C",Anek,"Arial Narrow",sans-serif;
+  --f:Anek,Arial,system-ui,sans-serif; --f-big:"Anek C",Anek,"Arial Narrow",sans-serif;
   --pad:20px;                                       /* side margin of a page */
   --edge:max(var(--pad),env(safe-area-inset-left));
   --fs:1.0625rem; --fs-s:.9375rem; --fs-meta:.875rem; /* 14 px floor: nothing is smaller */
@@ -134,7 +134,7 @@ main>[data-bleed]{margin-inline:0}
 body:has(main>[data-bleed="photo"]) .bar{height:0;padding-block:0;flex-wrap:nowrap;pointer-events:none} /* no height, so an open notice above still pushes both down */
 body:has(main>[data-bleed="photo"]) .bar>:not(.preview-chip){margin-top:12px}
 body:has(main>[data-bleed="photo"]) .bar>*{pointer-events:auto}
-@media (max-width:419px){.badge{width:84px}.bar-nav .tab{padding-inline:8px;font-size:var(--fs-s)}}
+@media (max-width:419px){.bar{flex-wrap:nowrap}.badge{width:84px}.bar-nav .tab{padding-inline:8px;font-size:var(--fs-s)}}
 @media (max-width:374px){[data-nav="passport"]{display:none}}
 @media (max-width:339px){.badge{width:72px}.bar-nav,.bar{gap:3px}.tab{padding-inline:7px}}
 @media (min-width:700px){.badge{width:150px}.bar{padding-top:14px}.preview-chip{top:62px}.tab{padding-inline:16px}}

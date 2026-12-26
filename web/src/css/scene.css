@@ -290,7 +290,7 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   .stage[data-mode="check"] .quiz{margin-top:8px;gap:8px}.q-sheet{padding:8px 16px 10px}.q-head{margin:0 0 6px}.opt{min-height:48px}
   .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 0}.check-panel .msg{text-align:left;font-size:var(--fs-s)}.check-panel .msg:empty{display:block}
   .end-card p{display:none}.card-shot{min-height:0}.photo-card .hang-ro{font-size:1.125rem}.spaces{grid-auto-rows:minmax(42px,1fr)}.space .no{font-size:2.25rem}.passport-page .page-in{padding:10px 16px 6px}.pass-day{font-size:1.75rem}.ink{padding:5px 9px 2px}.ink b{-webkit-line-clamp:1}}
-@media (max-width:349px){.tip{display:none}.controls{margin-inline:-14px}.controls .tool{min-width:44px!important}.controls .key.xl{width:56px;height:56px}.cast .who{padding-inline:10px}
+@media (max-width:349px){.tile-w .face{padding-inline:7px}.check-panel .btn{padding-inline:12px;font-size:1rem}.modes button{flex-wrap:nowrap;align-items:center;gap:0 5px;padding-inline:2px;font-size:var(--fs-meta)}.tip{display:none}.controls{margin-inline:-14px}.controls .tool{min-width:44px!important}.controls .key.xl{width:56px;height:56px}.cast .who{padding-inline:10px}
   .check-panel:not(:has(.end-actions)){grid-template-columns:minmax(0,1fr) 128px;gap:12px}.check-panel .btn{padding-inline:8px;font-size:var(--fs-s)}.q-head h2{font-size:1.125rem}.where{display:none}}
 @media (min-width:700px) and (max-width:1099px){
   .stage>*{margin-inline:var(--pad)}body[data-route="scene"] :is(.bar,.preview-chip){padding-inline:var(--pad);right:0}.scene-head::before{inset-inline:calc(-1*var(--pad))}body[data-route="scene"] .bar .badge{width:84px;margin-top:4px}.scene-head{padding-right:150px}.dock{padding-inline:calc(50vw - 300px)}.scene-hi{font-size:2.5rem}.page-in{padding:32px 36px 24px}.more{left:36px}.q-sheet{padding:20px 36px 24px}
@@ -360,7 +360,8 @@ body[data-route="scene"] .foot{position:relative;padding-bottom:calc(var(--playe
   & .scene-head{padding-right:64px}
   & .scene-head h1{overflow-wrap:anywhere}
   & .cast{margin-top:14px}
-  & .cast .nm{font-size:.875em}& .cast .mk{display:none}
+  & .cast .who{padding-inline:10px}& .cast .id>*{overflow-wrap:anywhere}
+  & .cast .nm{font-size:.8em}& .cast .mk{display:none}
   & .pile>.page{height:auto;min-height:420px}
   & .page-in{position:relative;inset:auto;min-height:420px;padding-bottom:56px}
   & .more{white-space:normal}

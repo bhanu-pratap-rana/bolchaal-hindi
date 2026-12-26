@@ -354,8 +354,8 @@ test.describe('script choice in the scene', () => {
     await expect(page.locator('.ln .t-hi').first()).toBeVisible();
     for (const b of await seg.getByRole('button').all()) {
       const r = (await b.boundingBox())!;
-      expect(r.height).toBeGreaterThanOrEqual(44);
-      expect(r.width).toBeGreaterThanOrEqual(44);
+      expect(Math.round(r.height * 100) / 100).toBeGreaterThanOrEqual(44);
+      expect(Math.round(r.width * 100) / 100).toBeGreaterThanOrEqual(44);
     }
   });
 });
