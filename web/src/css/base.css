@@ -84,7 +84,7 @@
 /* ---------- reset ---------- */
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-html{overflow-x:clip;-webkit-text-size-adjust:100%;font-synthesis:none;background:var(--bg);scrollbar-gutter:stable;scroll-padding:8px 0 calc(var(--player-h) + 8px)}
+html{overflow:hidden scroll;-webkit-text-size-adjust:100%;font-synthesis:none;background:var(--bg);scroll-padding:8px 0 calc(var(--player-h) + 8px)}
 body{margin:0;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip;background:var(--bg);color:var(--text);
   font:500 var(--fs)/1.45 var(--f);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ol,ul,figure,fieldset{margin:0;padding:0;border:0;min-width:0}
