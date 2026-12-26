@@ -1,16 +1,26 @@
-// Word popover: meaning, Roman, AI-voiced audio, and "still learning / I know it".
+// Words: one player for every glossary word, and the sheet with meaning, Roman, audio and "still learning / I know it".
 import { setWord, words } from './state.js';
 import { toast } from './util.js';
 
 let current = null;
 let audio;
 
+/** Hear one word. 'bch:solo' lets a conversation that is playing pause first, so two voices never overlap. */
+export function playWord(src) {
+  document.dispatchEvent(new Event('bch:solo'));
+  audio ||= new Audio();
+  audio.src = 'media/' + src;
+  audio.play().catch((e) => { if (e.name !== 'AbortError') toast('Couldn\'t play this word. Check your connection.'); });
+}
+export function stopWord() { audio?.pause(); }
+
 export function openGloss(w) {
   const dlg = document.getElementById('gloss');
   current = w;
   dlg.querySelector('#gloss-word').textContent = w.hi;
   dlg.querySelector('#gloss-roman').textContent = w.roman;
-  dlg.querySelector('#gloss-en').textContent = w.en;
+  const en = dlg.querySelector('#gloss-en');
+  en.textContent = w.en; en.hidden = w.en.toLowerCase() === w.roman.toLowerCase(); // "train" is said once
   dlg.querySelector('#gloss-play').hidden = !w.audio;
   paint(dlg);
   if (!dlg.open) dlg.showModal();
@@ -22,12 +32,7 @@ function paint(dlg) {
 
 export function initGloss() {
   const dlg = document.getElementById('gloss');
-  dlg.querySelector('#gloss-play').addEventListener('click', () => {
-    if (!current?.audio) return;
-    audio ||= new Audio();
-    audio.src = 'media/' + current.audio;
-    audio.play().catch(() => toast('Couldn\'t play this word. Check your connection.'));
-  });
+  dlg.querySelector('#gloss-play').addEventListener('click', () => { if (current?.audio) playWord(current.audio); });
   for (const b of dlg.querySelectorAll('[data-know]')) {
     b.addEventListener('click', () => {
       setWord(current.hi, b.dataset.know);
@@ -36,11 +41,5 @@ export function initGloss() {
         if (chip.textContent.startsWith(current.hi)) chip.dataset.know = words[current.hi] || '';
       }
     });
-  }
-  // light dismiss where closedby isn't supported
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
-      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-    }
   }
 }

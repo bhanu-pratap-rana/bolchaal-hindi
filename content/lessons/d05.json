@@ -19,10 +19,10 @@
       "hi": "कर्मचारी",
       "en": "Metro staff",
       "learner": false,
-      "grammar": "neutral",
+      "grammar": "m",
       "voice": {
-        "m": "female_1",
-        "f": "male_1"
+        "m": "male_2",
+        "f": "male_2"
       }
     },
     "security_officer": {
@@ -256,6 +256,46 @@
       "hi": "स्वागत",
       "roman": "svaagat",
       "en": "welcome"
+    },
+    {
+      "hi": "विपरीत",
+      "roman": "vipreet",
+      "en": "opposite"
+    },
+    {
+      "hi": "गलती से",
+      "roman": "galtee se",
+      "en": "by mistake"
+    },
+    {
+      "hi": "पैदल",
+      "roman": "paidal",
+      "en": "on foot"
+    },
+    {
+      "hi": "बाईं ओर",
+      "roman": "baaeen or",
+      "en": "to the left"
+    },
+    {
+      "hi": "दाईं ओर",
+      "roman": "daaeen or",
+      "en": "to the right"
+    },
+    {
+      "hi": "सीढ़ियाँ",
+      "roman": "seedhiyaan",
+      "en": "stairs"
+    },
+    {
+      "hi": "राशि",
+      "roman": "raashi",
+      "en": "amount"
+    },
+    {
+      "hi": "नकद",
+      "roman": "naqad",
+      "en": "cash"
     }
   ],
   "scenes": [
@@ -336,7 +376,7 @@
         {
           "role": "passenger",
           "hi": "क्या इसमें पैसे भी जमा कराए जा सकते हैं?",
-          "roman": "Kyaa ismein paise bhee jamaa karaaye jaa sakte hain?",
+          "roman": "Kyaa ismein paise bhee jamaa karaae jaa sakte hain?",
           "en": "Can I also add money to it?"
         },
         {
@@ -403,59 +443,43 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मुझे नोएडा जाना है। किस प्लेटफ़ॉर्म पर जाना होगा?",
-          "roman": "Mujhe Noida jaanaa hai. Kis platform par jaanaa hogaa?",
-          "en": "I want to go to Noida. Which platform should I use?"
+          "hi": "माफ़ कीजिए, मुझे नोएडा (Noida) जाना है। किस प्लेटफ़ॉर्म पर जाना होगा?",
+          "roman": "Maaf keejiye, mujhe Noida jaanaa hai. Kis platform par jaanaa hogaa?",
+          "en": "Excuse me, I need to go to Noida. Which platform do I need to go to?",
+          "tts": "माफ़ कीजिए, मुझे नोएडा जाना है। किस प्लेटफ़ॉर्म पर जाना होगा?"
         },
         {
           "role": "staff",
-          "hi": "आपको ब्लू लाइन के प्लेटफ़ॉर्म पर जाना होगा।",
-          "roman": "Aapko Blue Line ke platform par jaanaa hogaa.",
-          "en": "You should go to the Blue Line platform."
+          "hi": "आपको ब्लू लाइन (Blue Line) के प्लेटफ़ॉर्म नंबर 2 पर जाना होगा। वहाँ से नोएडा इलेक्ट्रॉनिक सिटी की तरफ जाने वाली मेट्रो लीजिएगा।",
+          "roman": "Aapko Blue Line ke platform number do par jaanaa hogaa. Vahaan se Noida Electronic City kee taraf jaane vaalee metro leejiyegaa.",
+          "en": "You need to go to platform number 2 of the Blue Line. Take the metro going towards Noida Electronic City from there.",
+          "tts": "आपको ब्लू लाइन के प्लेटफ़ॉर्म नंबर दो पर जाना होगा। वहाँ से नोएडा इलेक्ट्रॉनिक सिटी की तरफ जाने वाली मेट्रो लीजिएगा।"
         },
         {
           "role": "passenger",
-          "hi": "क्या मुझे लाइन बदलनी पड़ेगी?",
-          "roman": "Kyaa mujhe line badalnee padegee?",
-          "en": "Do I have to change lines?"
+          "hi": "अच्छा, क्या मुझे बीच में लाइन (मेट्रो) बदलनी पड़ेगी?",
+          "roman": "Achchhaa, kyaa mujhe beech mein line (metro) badalnee padegee?",
+          "en": "Okay, will I have to change lines (metro) on the way?",
+          "tts": "अच्छा, क्या मुझे बीच में लाइन बदलनी पड़ेगी?"
         },
         {
           "role": "staff",
-          "hi": "नहीं, यह सीधी ट्रेन है।",
-          "roman": "Naheen, yeh seedhee train hai.",
-          "en": "No, it is a direct train."
-        }
-      ]
-    },
-    {
-      "id": "d05s5",
-      "title_hi": "ट्रेन आने में देर होना",
-      "title_en": "A delayed train",
-      "situation": "Your train is late and you ask a staff member why.",
-      "lines": [
-        {
-          "role": "passenger",
-          "hi": "ट्रेन अभी तक क्यों नहीं आई?",
-          "roman": "Train abhee tak kyon naheen aaee?",
-          "en": "Why hasn't the train arrived yet?"
-        },
-        {
-          "role": "staff",
-          "hi": "तकनीकी कारणों से थोड़ी देर हो गई है।",
-          "roman": "Takneekee kaaranon se thodee der ho gaee hai.",
-          "en": "It has been delayed due to a technical problem."
+          "hi": "नहीं, यह सीधी ट्रेन (मेट्रो) है, आपको कहीं उतरने या बदलने की ज़रूरत नहीं है।",
+          "roman": "Naheen, yeh seedhee train (metro) hai, aapko kaheen utarne yaa badalne kee zaroorat naheen hai.",
+          "en": "No, this is a direct train (metro); you don't need to get off or change anywhere.",
+          "tts": "नहीं, यह सीधी ट्रेन है, आपको कहीं उतरने या बदलने की ज़रूरत नहीं है।"
         },
         {
           "role": "passenger",
-          "hi": "कितनी देर लगेगी?",
-          "roman": "Kitnee der lagegee?",
-          "en": "How long will it take?"
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         },
         {
           "role": "staff",
-          "hi": "लगभग पाँच मिनट। असुविधा के लिए हमें खेद है।",
-          "roman": "Lagbhag paanch minute. Asuvidhaa ke liye hamein khed hai.",
-          "en": "About five minutes. We are sorry for the inconvenience."
+          "hi": "आपका स्वागत है!",
+          "roman": "Aapkaa svaagat hai!",
+          "en": "You're welcome!"
         }
       ]
     },
@@ -467,33 +491,56 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्षमा कीजिए, क्या यह ट्रेन द्वारका जाएगी?",
-          "roman": "Kshamaa keejiye, kyaa yeh train Dvaarkaa jaayegee?",
-          "en": "Excuse me, is this train going to Dwarka?"
+          "hi": "क्षमा कीजिए, क्या यह मेट्रो द्वारका (Dwarka) जाएगी?",
+          "roman": "Kshamaa keejiye, kyaa yeh metro Dvaarkaa (Dwarka) jaaegee?",
+          "en": "Excuse me, will this metro go to Dwarka?",
+          "tts": "क्षमा कीजिए, क्या यह मेट्रो द्वारका जाएगी?"
         },
         {
           "role": "co_passenger",
-          "hi": "नहीं, यह ट्रेन वैशाली जा रही है।",
-          "roman": "Naheen, yeh train Vaishaalee jaa rahee hai.",
-          "en": "No, this train is going to Vaishali."
+          "hi": "नहीं, यह ट्रेन वैशाली (Vaishali) जा रही है। द्वारका इसके बिल्कुल विपरीत दिशा में है।",
+          "roman": "Naheen, yeh train Vaishaalee (Vaishali) jaa rahee hai. Dvaarkaa iske bilkul vipreet dishaa mein hai.",
+          "en": "No, this train is going to Vaishali. Dwarka is in the exact opposite direction.",
+          "tts": "नहीं, यह ट्रेन वैशाली जा रही है। द्वारका इसके बिल्कुल विपरीत दिशा में है।"
         },
         {
           "role": "passenger",
-          "hi": "ओह! अब मुझे क्या करना चाहिए?",
-          "roman": "Oh! Ab mujhe kyaa karnaa chaahiye?",
-          "en": "Oh! What should I do now?"
+          "hi": "ओह! मैं गलती से गलत ट्रेन में चढ़ गया। अब मुझे क्या करना चाहिए?",
+          "roman": "Oh! Main galtee se galat train mein chadh gayaa. Ab mujhe kyaa karnaa chaahiye?",
+          "en": "Oh! I got on the wrong train by mistake. What should I do now?",
+          "f": {
+            "hi": "ओह! मैं गलती से गलत ट्रेन में चढ़ गई। अब मुझे क्या करना चाहिए?",
+            "roman": "Oh! Main galtee se galat train mein chadh gaee. Ab mujhe kyaa karnaa chaahiye?"
+          }
         },
         {
           "role": "co_passenger",
-          "hi": "अगले स्टेशन पर उतरकर दूसरी दिशा की ट्रेन पकड़ लीजिए।",
-          "roman": "Agle station par utarkar doosree dishaa kee train pakad leejiye.",
-          "en": "Get off at the next station and take the train going in the opposite direction."
+          "hi": "घबराइए मत, बस अगले ही स्टेशन पर उतर जाइए और पुल (फुटओवर ब्रिज) पार करके दूसरी तरफ़ के प्लेटफ़ॉर्म से द्वारका जाने वाली ट्रेन पकड़ लीजिए।",
+          "roman": "Ghabraaiye mat, bas agle hee station par utar jaaiye aur pul (foot over bridge) paar karke doosree taraf ke platform se Dvaarkaa jaane vaalee train pakad leejiye.",
+          "en": "Don't worry, just get off at the very next station, cross the footbridge, and catch the train going to Dwarka from the platform on the other side.",
+          "tts": "घबराइए मत, बस अगले ही स्टेशन पर उतर जाइए और पुल पार करके दूसरी तरफ़ के प्लेटफ़ॉर्म से द्वारका जाने वाली ट्रेन पकड़ लीजिए।"
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "क्या इसके लिए मुझे नया टिकट या टोकन लेना होगा?",
+          "roman": "Kyaa iske liye mujhe nayaa ticket yaa token lenaa hogaa?",
+          "en": "Will I have to buy a new ticket or token for this?"
+        },
+        {
+          "role": "co_passenger",
+          "hi": "नहीं, उसी टिकट से आप दूसरी तरफ़ जा सकते हैं।",
+          "roman": "Naheen, usee ticket se aap doosree taraf jaa sakte hain.",
+          "en": "No, you can go to the other side with the same ticket.",
+          "f": {
+            "hi": "नहीं, उसी टिकट से आप दूसरी तरफ़ जा सकती हैं।",
+            "roman": "Naheen, usee ticket se aap doosree taraf jaa saktee hain."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -501,67 +548,46 @@
       "id": "d05s7",
       "title_hi": "भीड़ होने पर",
       "title_en": "In the rush hour",
-      "situation": "The metro is crowded and you chat with a fellow passenger.",
+      "situation": "The metro is very crowded and a fellow passenger tells you when the next train comes.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "आज मेट्रो में बहुत भीड़ है।",
-          "roman": "Aaj metro mein bahut bheed hai.",
-          "en": "The metro is very crowded today."
+          "hi": "आज मेट्रो में बहुत ज़्यादा भीड़ है, अंदर जाने की जगह ही नहीं है।",
+          "roman": "Aaj metro mein bahut zyaadaa bheed hai, andar jaane kee jagah hee naheen hai.",
+          "en": "The metro is very crowded today; there is barely any space to get inside."
         },
         {
           "role": "co_passenger",
-          "hi": "जी, कार्यालय का समय है।",
-          "roman": "Jee, kaaryaalay kaa samay hai.",
-          "en": "Yes, it is office hours."
+          "hi": "जी, अभी ऑफिस (कार्यालय) जाने का समय है, इसलिए सुबह और शाम ऐसी ही भीड़ रहती है।",
+          "roman": "Jee, abhee office (kaaryaalay) jaane kaa samay hai, isliye subah aur shaam aisee hee bheed rahtee hai.",
+          "en": "Yes, it's office time right now, so it stays this crowded in the morning and evening.",
+          "tts": "जी, अभी ऑफिस जाने का समय है, इसलिए सुबह और शाम ऐसी ही भीड़ रहती है।"
         },
         {
           "role": "passenger",
-          "hi": "क्या अगली ट्रेन जल्दी आएगी?",
-          "roman": "Kyaa aglee train jaldee aayegee?",
-          "en": "Will the next train arrive soon?"
+          "hi": "अच्छा, क्या अगली ट्रेन जल्दी आएगी?",
+          "roman": "Achchhaa, kyaa aglee train jaldee aaegee?",
+          "en": "Okay, will the next train arrive soon?"
         },
         {
           "role": "co_passenger",
-          "hi": "जी, दो-तीन मिनट में अगली ट्रेन आ जाएगी।",
-          "roman": "Jee, do-teen minute mein aglee train aa jaayegee.",
-          "en": "Yes, the next train will arrive in two or three minutes."
-        }
-      ]
-    },
-    {
-      "id": "d05s8",
-      "title_hi": "सीट माँगना",
-      "title_en": "Asking for a seat",
-      "situation": "An elderly passenger asks you for your seat.",
-      "lines": [
-        {
-          "role": "senior_citizen",
-          "hi": "बेटा, क्या आप मुझे बैठने के लिए सीट दे सकते हैं?",
-          "roman": "Betaa, kyaa aap mujhe baithne ke liye seat de sakte hain?",
-          "en": "Excuse me, could you please offer me your seat?",
+          "hi": "जी हाँ, हर दो-तीन मिनट में अगली ट्रेन आ जाती है। आप चाहें तो एक-दो मेट्रो छोड़ सकते हैं, अगली वाली में थोड़ी कम भीड़ मिलेगी।",
+          "roman": "Jee haan, har do-teen minute mein aglee train aa jaatee hai. Aap chaahen to ek-do metro chhod sakte hain, aglee vaalee mein thodee kam bheed milegee.",
+          "en": "Yes, the next train comes every two to three minutes. If you want, you can skip one or two metros; the next one will be a bit less crowded.",
           "f": {
-            "hi": "बेटा, क्या आप मुझे बैठने के लिए सीट दे सकती हैं?",
-            "roman": "Betaa, kyaa aap mujhe baithne ke liye seat de saktee hain?"
+            "hi": "जी हाँ, हर दो-तीन मिनट में अगली ट्रेन आ जाती है। आप चाहें तो एक-दो मेट्रो छोड़ सकती हैं, अगली वाली में थोड़ी कम भीड़ मिलेगी।",
+            "roman": "Jee haan, har do-teen minute mein aglee train aa jaatee hai. Aap chaahen to ek-do metro chhod saktee hain, aglee vaalee mein thodee kam bheed milegee."
           }
         },
         {
           "role": "passenger",
-          "hi": "अवश्य। आप यहाँ बैठ जाइए।",
-          "roman": "Avashya. Aap yahaan baith jaaiye.",
-          "en": "Certainly. Please have a seat."
-        },
-        {
-          "role": "senior_citizen",
-          "hi": "आपका बहुत धन्यवाद।",
-          "roman": "Aapkaa bahut dhanyavaad.",
-          "en": "Thank you very much."
-        },
-        {
-          "role": "passenger",
-          "hi": "कोई बात नहीं।",
-          "roman": "Koee baat naheen.",
-          "en": "You're welcome."
+          "hi": "ठीक है, मैं अगली ट्रेन का इंतज़ार कर लेता हूँ। जानकारी के लिए धन्यवाद!",
+          "roman": "Theek hai, main aglee train kaa intazaar kar letaa hoon. Jaankaaree ke liye dhanyavaad!",
+          "en": "Okay, I will wait for the next train. Thank you for the information!",
+          "f": {
+            "hi": "ठीक है, मैं अगली ट्रेन का इंतज़ार कर लेती हूँ। जानकारी के लिए धन्यवाद!",
+            "roman": "Theek hai, main aglee train kaa intazaar kar letee hoon. Jaankaaree ke liye dhanyavaad!"
+          }
         }
       ]
     },
@@ -573,33 +599,33 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "अरे! मेरा स्टेशन निकल गया।",
-          "roman": "Are! Meraa station nikal gayaa.",
-          "en": "Oh! I have missed my station."
+          "hi": "अरे! बातों-बातों में मेरा स्टेशन निकल गया, मुझे राजीव चौक उतरना था।",
+          "roman": "Are! Baaton-baaton mein meraa station nikal gayaa, mujhe Raajeev Chauk utarnaa thaa.",
+          "en": "Oh no! I missed my station while talking; I had to get off at Rajiv Chowk."
         },
         {
           "role": "co_passenger",
-          "hi": "कोई बात नहीं। अगले स्टेशन पर उतर जाइए।",
-          "roman": "Koee baat naheen. Agle station par utar jaaiye.",
-          "en": "Don't worry. Get off at the next station."
+          "hi": "कोई बात नहीं, ऐसा हो जाता है। आप बस अगले स्टेशन पर उतर जाइए।",
+          "roman": "Koee baat naheen, aisaa ho jaataa hai. Aap bas agle station par utar jaaiye.",
+          "en": "No problem, it happens. Just get off at the next station."
         },
         {
           "role": "passenger",
-          "hi": "फिर क्या करूँ?",
-          "roman": "Phir kyaa karoon?",
-          "en": "What should I do after that?"
+          "hi": "ठीक है, लेकिन उसके बाद मुझे क्या करना होगा? क्या नया टिकट लेना पड़ेगा?",
+          "roman": "Theek hai, lekin uske baad mujhe kyaa karnaa hogaa? Kyaa nayaa ticket lenaa padegaa?",
+          "en": "Okay, but what will I have to do after that? Will I need to buy a new ticket?"
         },
         {
           "role": "co_passenger",
-          "hi": "दूसरी दिशा की ट्रेन पकड़कर वापस आ जाइए।",
-          "roman": "Doosree dishaa kee train pakadkar vaapas aa jaaiye.",
-          "en": "Take the train in the opposite direction and return to your station."
+          "hi": "नहीं, नया टिकट नहीं लेना होगा। आप अगले स्टेशन पर उतरकर दूसरी तरफ़ के प्लेटफ़ॉर्म से वापस राजीव चौक जाने वाली ट्रेन पकड़ लीजिए।",
+          "roman": "Naheen, nayaa ticket naheen lenaa hogaa. Aap agle station par utarkar doosree taraf ke platform se vaapas Raajeev Chauk jaane vaalee train pakad leejiye.",
+          "en": "No, you won't need a new ticket. Get off at the next station and catch the train going back towards Rajiv Chowk from the platform on the other side."
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -630,7 +656,7 @@
         {
           "role": "staff",
           "hi": "आपको आवश्यक शुल्क जमा करना होगा। उसके बाद हम आपको बाहर निकलने में सहायता करेंगे।",
-          "roman": "Aapko aavashyak shulk jamaa karnaa hogaa. Uske baad ham aapko baahar nikalne mein sahaayataa karenge.",
+          "roman": "Aapko aavashyak shulk jamaa karnaa hogaa. Uske baad hum aapko baahar nikalne mein sahaayataa karenge.",
           "en": "You will have to pay the required charge. Then we will help you exit the station.",
           "gender_ok": true
         },
@@ -681,7 +707,7 @@
         {
           "role": "staff",
           "hi": "हम तुरंत नियंत्रण कक्ष को सूचना देते हैं।",
-          "roman": "Ham turant niyantran kaksh ko soochnaa dete hain.",
+          "roman": "Hum turant niyantran kaksh ko soochnaa dete hain.",
           "en": "We will immediately inform the control room."
         }
       ]
@@ -694,31 +720,48 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मुझे स्टेशन से बाहर निकलकर संग्रहालय जाना है। किस निकास द्वार से जाऊँ?",
-          "roman": "Mujhe station se baahar nikalkar sangrahaalay jaanaa hai. Kis nikaas dvaar se jaaoon?",
-          "en": "I want to visit the museum after leaving the station. Which exit gate should I use?"
+          "hi": "माफ़ कीजिए, मुझे स्टेशन से बाहर निकलकर राष्ट्रीय संग्रहालय (National Museum) जाना है। किस निकास द्वार (एग्जिट गेट) से जाऊँ?",
+          "roman": "Maaf keejiye, mujhe station se baahar nikalkar Raashtreey Sangrahaalay (National Museum) jaanaa hai. Kis nikaas dvaar (exit gate) se jaaoon?",
+          "en": "Excuse me, I need to exit the station and go to the National Museum. Which exit gate should I take?",
+          "tts": "माफ़ कीजिए, मुझे स्टेशन से बाहर निकलकर राष्ट्रीय संग्रहालय जाना है। किस निकास द्वार से जाऊँ?"
         },
         {
           "role": "staff",
-          "hi": "आप गेट संख्या तीन से बाहर निकल जाइए।",
-          "roman": "Aap gate sankhyaa teen se baahar nikal jaaiye.",
-          "en": "Please use Exit Gate No. 3."
+          "hi": "आप गेट संख्या 3 से बाहर निकल जाइए। वह संग्रहालय के सबसे पास पड़ता है।",
+          "roman": "Aap gate sankhyaa teen se baahar nikal jaaiye. Voh sangrahaalay ke sabse paas padtaa hai.",
+          "en": "Please exit from Gate number 3. That is the closest one to the museum."
         },
         {
           "role": "passenger",
-          "hi": "क्या वहाँ से पैदल जा सकता हूँ?",
-          "roman": "Kyaa vahaan se paidal jaa saktaa hoon?",
-          "en": "Can I walk there?",
+          "hi": "अच्छा, क्या मैं वहाँ से पैदल जा सकता हूँ या ऑटो लेना पड़ेगा?",
+          "roman": "Achchhaa, kyaa main vahaan se paidal jaa saktaa hoon yaa auto lenaa padegaa?",
+          "en": "Okay, can I walk from there, or will I need to take an auto?",
           "f": {
-            "hi": "क्या वहाँ से पैदल जा सकती हूँ?",
-            "roman": "Kyaa vahaan se paidal jaa saktee hoon?"
+            "hi": "अच्छा, क्या मैं वहाँ से पैदल जा सकती हूँ या ऑटो लेना पड़ेगा?",
+            "roman": "Achchhaa, kyaa main vahaan se paidal jaa saktee hoon yaa auto lenaa padegaa?"
           }
         },
         {
           "role": "staff",
-          "hi": "जी हाँ। लगभग पाँच मिनट की दूरी है।",
-          "roman": "Jee haan. Lagbhag paanch minute kee dooree hai.",
-          "en": "Yes. It is about a five-minute walk."
+          "hi": "जी हाँ, आप आराम से पैदल जा सकते हैं। गेट से बाहर निकलकर बाईं ओर मुड़ जाइए, लगभग पाँच मिनट की ही दूरी है।",
+          "roman": "Jee haan, aap aaraam se paidal jaa sakte hain. Gate se baahar nikalkar baaeen or mud jaaiye, lagbhag paanch minute kee hee dooree hai.",
+          "en": "Yes, you can easily walk. After exiting the gate, turn left; it is only about a five-minute walk.",
+          "f": {
+            "hi": "जी हाँ, आप आराम से पैदल जा सकती हैं। गेट से बाहर निकलकर बाईं ओर मुड़ जाइए, लगभग पाँच मिनट की ही दूरी है।",
+            "roman": "Jee haan, aap aaraam se paidal jaa saktee hain. Gate se baahar nikalkar baaeen or mud jaaiye, lagbhag paanch minute kee hee dooree hai."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
+        },
+        {
+          "role": "staff",
+          "hi": "आपका स्वागत है!",
+          "roman": "Aapkaa svaagat hai!",
+          "en": "You're welcome!"
         }
       ]
     },
@@ -730,21 +773,33 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरे साथ एक बुज़ुर्ग व्यक्ति हैं। क्या यहाँ लिफ्ट है?",
-          "roman": "Mere saath ek buzurg vyakti hain. Kyaa yahaan lift hai?",
-          "en": "I am travelling with an elderly person. Is there a lift here?"
+          "hi": "माफ़ कीजिए, मेरे साथ एक बुज़ुर्ग व्यक्ति हैं और उन्हें सीढ़ियाँ चढ़ने में परेशानी होती है। क्या यहाँ प्लेटफ़ॉर्म पर जाने के लिए लिफ्ट है?",
+          "roman": "Maaf keejiye, mere saath ek buzurg vyakti hain aur unhen seedhiyaan chadhne mein pareshaanee hotee hai. Kyaa yahaan platform par jaane ke liye lift hai?",
+          "en": "Excuse me, I am with an elderly person and they have difficulty climbing stairs. Is there a lift (elevator) here to go to the platform?"
         },
         {
           "role": "staff",
-          "hi": "जी हाँ। सामने दाईं ओर लिफ्ट है।",
-          "roman": "Jee haan. Saamne daaeen or lift hai.",
-          "en": "Yes. The lift is on your right."
+          "hi": "जी हाँ, बिल्कुल। आप सीधे जाइए, सामने टिकट काउंटर के दाईं ओर लिफ्ट लगी है।",
+          "roman": "Jee haan, bilkul. Aap seedhe jaaiye, saamne ticket counter ke daaeen or lift lagee hai.",
+          "en": "Yes, of course. Go straight ahead; the lift is on the right side in front of the ticket counter."
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "क्या यह लिफ्ट सीधे प्लेटफ़ॉर्म नंबर 2 तक जाती है?",
+          "roman": "Kyaa yeh lift seedhe platform number do tak jaatee hai?",
+          "en": "Does this lift go directly to platform number 2?"
+        },
+        {
+          "role": "staff",
+          "hi": "जी हाँ, यह सीधे प्लेटफ़ॉर्म पर ही खुलती है।",
+          "roman": "Jee haan, yeh seedhe platform par hee khultee hai.",
+          "en": "Yes, it opens directly onto the platform."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         },
         {
           "role": "staff",
@@ -758,41 +813,72 @@
       "id": "d05s14",
       "title_hi": "मेट्रो कार्ड रिचार्ज कराना",
       "title_en": "Recharging a metro card",
-      "situation": "You top up your metro card at the counter.",
+      "situation": "You recharge your metro card at the counter and ask for the new balance.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "मुझे अपना मेट्रो कार्ड रिचार्ज कराना है।",
-          "roman": "Mujhe apnaa metro card recharge karaanaa hai.",
-          "en": "I would like to recharge my metro card."
+          "hi": "नमस्ते, मुझे अपना मेट्रो कार्ड रिचार्ज कराना है।",
+          "roman": "Namaste, mujhe apnaa metro card recharge karaanaa hai.",
+          "en": "Hello, I want to get my metro card recharged."
         },
         {
           "role": "staff",
-          "hi": "कितनी राशि का रिचार्ज कराना चाहते हैं?",
-          "roman": "Kitnee raashi kaa recharge karaanaa chaahte hain?",
-          "en": "How much would you like to add?",
+          "hi": "नमस्ते! कृपया अपना कार्ड दीजिए। कितनी राशि का रिचार्ज कराना चाहते हैं?",
+          "roman": "Namaste! Kripyaa apnaa card deejiye. Kitnee raashi kaa recharge karaanaa chaahte hain?",
+          "en": "Hello! Please give me your card. For what amount would you like to recharge?",
           "f": {
-            "hi": "कितनी राशि का रिचार्ज कराना चाहती हैं?",
-            "roman": "Kitnee raashi kaa recharge karaanaa chaahtee hain?"
+            "hi": "नमस्ते! कृपया अपना कार्ड दीजिए। कितनी राशि का रिचार्ज कराना चाहती हैं?",
+            "roman": "Namaste! Kripyaa apnaa card deejiye. Kitnee raashi kaa recharge karaanaa chaahtee hain?"
           }
         },
         {
           "role": "passenger",
-          "hi": "पाँच सौ रुपये का।",
-          "roman": "Paanch sau rupaye kaa.",
-          "en": "Five hundred rupees, please."
+          "hi": "पाँच सौ रुपये (₹500) का कर दीजिए। क्या मैं नकद (कैश) दे सकता हूँ?",
+          "roman": "Paanch sau rupaye (₹500) kaa kar deejiye. Kyaa main naqad (cash) de saktaa hoon?",
+          "en": "Please do it for five hundred rupees (₹500). Can I pay in cash?",
+          "f": {
+            "hi": "पाँच सौ रुपये (₹500) का कर दीजिए। क्या मैं नकद (कैश) दे सकती हूँ?",
+            "roman": "Paanch sau rupaye (₹500) kaa kar deejiye. Kyaa main naqad (cash) de saktee hoon?",
+            "tts": "पाँच सौ रुपये का कर दीजिए। क्या मैं नकद दे सकती हूँ?"
+          },
+          "tts": "पाँच सौ रुपये का कर दीजिए। क्या मैं नकद दे सकता हूँ?"
         },
         {
           "role": "staff",
-          "hi": "ठीक है। यह आपका रिचार्ज किया हुआ कार्ड है।",
-          "roman": "Theek hai. Yeh aapkaa recharge kiyaa huaa card hai.",
-          "en": "Certainly. Here is your recharged metro card."
+          "hi": "जी हाँ, आप कैश या कार्ड से पेमेंट कर सकते हैं। (पैसे लेने और रिचार्ज करने के बाद) यह लीजिए, आपका रिचार्ज हो गया है।",
+          "roman": "Jee haan, aap cash yaa card se payment kar sakte hain. (Paise lene aur recharge karne ke baad) Yeh leejiye, aapkaa recharge ho gayaa hai.",
+          "en": "Yes, you can pay by cash or card. (After taking the money and recharging) Here you go, your recharge is done.",
+          "f": {
+            "hi": "जी हाँ, आप कैश या कार्ड से पेमेंट कर सकती हैं। (पैसे लेने और रिचार्ज करने के बाद) यह लीजिए, आपका रिचार्ज हो गया है।",
+            "roman": "Jee haan, aap cash yaa card se payment kar saktee hain. (Paise lene aur recharge karne ke baad) Yeh leejiye, aapkaa recharge ho gayaa hai.",
+            "tts": "जी हाँ, आप कैश या कार्ड से पेमेंट कर सकती हैं। यह लीजिए, आपका रिचार्ज हो गया है।"
+          },
+          "tts": "जी हाँ, आप कैश या कार्ड से पेमेंट कर सकते हैं। यह लीजिए, आपका रिचार्ज हो गया है।"
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "धन्यवाद! क्या आप बता सकते हैं कि अब मेरे कार्ड में कुल कितनी राशि (बैलेंस) है?",
+          "roman": "Dhanyavaad! Kyaa aap bataa sakte hain ki ab mere card mein kul kitnee raashi (balance) hai?",
+          "en": "Thank you! Could you tell me what the total balance in my card is now?",
+          "tts": "धन्यवाद! क्या आप बता सकते हैं कि अब मेरे कार्ड में कुल कितनी राशि है?"
+        },
+        {
+          "role": "staff",
+          "hi": "जी, अब आपके कार्ड में कुल ₹540 हैं।",
+          "roman": "Jee, ab aapke card mein kul paanch sau chaalees rupaye hain.",
+          "en": "Yes, your card now has a total of ₹540."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
+        },
+        {
+          "role": "staff",
+          "hi": "आपका स्वागत है।",
+          "roman": "Aapkaa svaagat hai.",
+          "en": "You're welcome."
         }
       ]
     },
@@ -804,47 +890,51 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "निकास द्वार नहीं खुल रहा है।",
-          "roman": "Nikaas dvaar naheen khul rahaa hai.",
-          "en": "The exit gate is not opening."
+          "hi": "माफ़ कीजिए, यह ऑटोमेटिक बैरियर नहीं खुल रहा है।",
+          "roman": "Maaf keejiye, yeh automatic barrier naheen khul rahaa hai.",
+          "en": "Excuse me, this automatic barrier is not opening."
         },
         {
           "role": "staff",
-          "hi": "कृपया अपना टोकन मशीन में डालिए।",
-          "roman": "Kripyaa apnaa token machine mein daaliye.",
-          "en": "Please insert your token into the machine."
+          "hi": "ज़रा दिखाइए... ओह, आपके पास टोकन है। कृपया अपना टोकन मशीन के खांचे (स्लॉट) में डालिए।",
+          "roman": "Zaraa dikhaaiye... Oh, aapke paas token hai. Kripyaa apnaa token machine ke khaanche (slot) mein daaliye.",
+          "en": "Let me see... Oh, you have a token. Please insert your token into the machine's slot.",
+          "tts": "ज़रा दिखाइए... ओह, आपके पास टोकन है। कृपया अपना टोकन मशीन के खांचे में डालिए।"
         },
         {
           "role": "passenger",
-          "hi": "ओह! मैं केवल उसे स्पर्श कर रहा था।",
-          "roman": "Oh! Main keval use sparsh kar rahaa thaa.",
-          "en": "Oh! I was only tapping it.",
+          "hi": "ओह! मैं इसे केवल ऊपर से टच कर रहा था।",
+          "roman": "Oh! Main ise keval oopar se touch kar rahaa thaa.",
+          "en": "Oh! I was just touching (tapping) it on top.",
           "f": {
-            "hi": "ओह! मैं केवल उसे स्पर्श कर रही थी।",
-            "roman": "Oh! Main keval use sparsh kar rahee thee."
+            "hi": "ओह! मैं इसे केवल ऊपर से टच कर रही थी।",
+            "roman": "Oh! Main ise keval oopar se touch kar rahee thee."
           }
         },
         {
           "role": "staff",
-          "hi": "टोकन को मशीन में डालना होता है, जबकि मेट्रो कार्ड को केवल स्पर्श करना होता है।",
-          "roman": "Token ko machine mein daalnaa hotaa hai, jabki metro card ko keval sparsh karnaa hotaa hai.",
-          "en": "A token must be inserted into the machine, while a metro card only needs to be tapped."
+          "hi": "जी हाँ, टोकन को मशीन के अंदर डालना होता है, जबकि मेट्रो कार्ड या क्यूआर (QR) टिकट को ऊपर स्कैनर पर केवल टच करना होता है।",
+          "roman": "Jee haan, token ko machine ke andar daalnaa hotaa hai, jabki metro card yaa QR ticket ko oopar scanner par keval touch karnaa hotaa hai.",
+          "en": "Yes, a token has to be inserted into the machine, whereas a metro card or QR ticket only needs to be tapped on the scanner above.",
+          "tts": "जी हाँ, टोकन को मशीन के अंदर डालना होता है, जबकि मेट्रो कार्ड या क्यूआर टिकट को ऊपर स्कैनर पर केवल टच करना होता है।"
         },
         {
           "role": "passenger",
-          "hi": "अब समझ गया। धन्यवाद।",
-          "roman": "Ab samajh gayaa. Dhanyavaad.",
-          "en": "I understand now. Thank you.",
+          "hi": "(टोकन डालने के बाद बैरियर खुल जाता है) अच्छा, अब समझ गया! जानकारी के लिए बहुत-बहुत धन्यवाद।",
+          "roman": "(Token daalne ke baad barrier khul jaataa hai) Achchhaa, ab samajh gayaa! Jaankaaree ke liye bahut-bahut dhanyavaad.",
+          "en": "(The barrier opens after inserting the token) Okay, I understand now! Thank you very much for the information.",
           "f": {
-            "hi": "अब समझ गई। धन्यवाद।",
-            "roman": "Ab samajh gaee. Dhanyavaad."
-          }
+            "hi": "(टोकन डालने के बाद बैरियर खुल जाता है) अच्छा, अब समझ गई! जानकारी के लिए बहुत-बहुत धन्यवाद।",
+            "roman": "(Token daalne ke baad barrier khul jaataa hai) Achchhaa, ab samajh gaee! Jaankaaree ke liye bahut-bahut dhanyavaad.",
+            "tts": "अच्छा, अब समझ गई! जानकारी के लिए बहुत-बहुत धन्यवाद।"
+          },
+          "tts": "अच्छा, अब समझ गया! जानकारी के लिए बहुत-बहुत धन्यवाद।"
         },
         {
           "role": "staff",
-          "hi": "आपकी यात्रा मंगलमय हो।",
-          "roman": "Aapkee yaatraa mangalmay ho.",
-          "en": "Have a pleasant journey."
+          "hi": "कोई बात नहीं, आपका दिन शुभ हो!",
+          "roman": "Koee baat naheen, aapkaa din shubh ho!",
+          "en": "No problem, have a nice day!"
         }
       ]
     }

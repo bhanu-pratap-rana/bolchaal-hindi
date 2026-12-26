@@ -1,0 +1,72 @@
+[
+  {
+    "id": "d07s1",
+    "title_hi": "मेज़ लेना",
+    "title_en": "Getting a table",
+    "situation": "You arrive without a booking and need a table for two.",
+    "lines": [
+      {
+        "role": "customer",
+        "hi": "नमस्कार! दो लोगों के लिए एक मेज़ चाहिए।",
+        "roman": "Namaskaar! Do logon ke liye ek mez chaahiye.",
+        "en": "Hello! We need a table for two."
+      },
+      {
+        "role": "waiter",
+        "hi": "नमस्कार! क्या आपने पहले से बुकिंग की है?",
+        "roman": "Namaskaar! Kyaa aapne pehle se booking kee hai?",
+        "en": "Hello! Do you have a booking?"
+      },
+      {
+        "role": "customer",
+        "hi": "नहीं।",
+        "roman": "Naheen.",
+        "en": "No."
+      },
+      {
+        "role": "waiter",
+        "hi": "कोई बात नहीं। कृपया मेरे साथ आइए।",
+        "roman": "Koee baat naheen. Kripyaa mere saath aaiye.",
+        "en": "No problem. Please come with me."
+      },
+      {
+        "role": "customer",
+        "hi": "धन्यवाद।",
+        "roman": "Dhanyavaad.",
+        "en": "Thank you."
+      }
+    ]
+  },
+  {
+    "id": "d07s7",
+    "title_hi": "कुछ और मँगाना",
+    "title_en": "Asking for something extra",
+    "situation": "You ask the waiter for pickle, salad and more water.",
+    "lines": [
+      {
+        "role": "customer",
+        "hi": "थोड़ा अचार और सलाद भी ले आइए।",
+        "roman": "Thodaa achaar aur salad bhee le aaiye.",
+        "en": "Please bring some pickle and salad as well."
+      },
+      {
+        "role": "waiter",
+        "hi": "जी, अभी लाता हूँ।",
+        "roman": "Jee, abhee laataa hoon.",
+        "en": "Certainly."
+      },
+      {
+        "role": "customer",
+        "hi": "थोड़ा और पानी भी दे दीजिए।",
+        "roman": "Thodaa aur paanee bhee de deejiye.",
+        "en": "Could I have some more water, please?"
+      },
+      {
+        "role": "waiter",
+        "hi": "ज़रूर।",
+        "roman": "Zaroor.",
+        "en": "Of course."
+      }
+    ]
+  }
+]

@@ -71,6 +71,9 @@ def main() -> int:
                 if need in ("m", "f") and voices[slot]["gender"] != need:
                     errors.append(f"{L['id']}.{rid} ({var}): grammar {need} but voice {voices[slot]['label']} is {voices[slot]['gender']}")
 
+        todo = json.dumps(L, ensure_ascii=False).count('"TODO')
+        if todo:
+            errors.append(f"{L['id']}: {todo} part(s) still marked TODO by tools/docx_import.py")
         all_text = " ".join(ln["hi"] for s in L["scenes"] for ln in s["lines"])
         for v in L.get("vocab", []):
             if v["hi"] not in all_text:

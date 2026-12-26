@@ -156,6 +156,46 @@
       "hi": "शुभ यात्रा",
       "roman": "shubh yaatraa",
       "en": "have a pleasant journey"
+    },
+    {
+      "hi": "ओटीपी",
+      "roman": "OTP",
+      "en": "OTP (one-time password)"
+    },
+    {
+      "hi": "अतिरिक्त",
+      "roman": "atirikt",
+      "en": "extra, additional"
+    },
+    {
+      "hi": "निश्चिंत",
+      "roman": "nishchint",
+      "en": "free of worry"
+    },
+    {
+      "hi": "चौराहे",
+      "roman": "chauraahe",
+      "en": "crossroads, intersection (चौराहा)"
+    },
+    {
+      "hi": "बाएँ",
+      "roman": "baaen",
+      "en": "left, to the left"
+    },
+    {
+      "hi": "डिग्गी",
+      "roman": "diggee",
+      "en": "car boot, trunk"
+    },
+    {
+      "hi": "ईमानदारी",
+      "roman": "eemaandaaree",
+      "en": "honesty"
+    },
+    {
+      "hi": "चक्कर",
+      "roman": "chakkar",
+      "en": "dizziness"
     }
   ],
   "scenes": [
@@ -167,33 +207,138 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "नमस्कार! मुझे इंडिया गेट जाना है।",
-          "roman": "Namaskaar! Mujhe India Gate jaanaa hai.",
-          "en": "Hello! I want to go to India Gate."
+          "hi": "नमस्कार भैया! क्या आप इंडिया गेट चलेंगे?",
+          "roman": "Namaskaar bhaiyaa! Kyaa aap India Gate chalenge?",
+          "en": "Hello brother! Will you go to India Gate?"
         },
         {
           "role": "driver",
-          "hi": "आइए, बैठिए।",
-          "roman": "Aaiye, baithiye.",
-          "en": "Please get in."
+          "hi": "नमस्कार सर! जी हाँ, बिल्कुल चलूँगा। आइए, बैठिए।",
+          "roman": "Namaskaar sir! Jee haan, bilkul chaloongaa. Aaiye, baithiye.",
+          "en": "Hello sir! Yes, I will definitely go. Come, sit down.",
+          "f": {
+            "hi": "नमस्कार मैडम! जी हाँ, बिल्कुल चलूँगा। आइए, बैठिए।",
+            "roman": "Namaskaar madam! Jee haan, bilkul chaloongaa. Aaiye, baithiye.",
+            "en": "Hello ma'am! Yes, I will definitely go. Come, sit down."
+          }
         },
         {
           "role": "passenger",
-          "hi": "कितना किराया लगेगा?",
-          "roman": "Kitnaa kiraayaa lagegaa?",
-          "en": "How much will the fare be?"
+          "hi": "वहाँ तक जाने का कितना किराया लगेगा?",
+          "roman": "Vahaan tak jaane kaa kitnaa kiraayaa lagegaa?",
+          "en": "How much will the fare be to go there?"
         },
         {
           "role": "driver",
-          "hi": "मीटर के अनुसार किराया लगेगा।",
-          "roman": "Meter ke anusaar kiraayaa lagegaa.",
-          "en": "The fare will be by the meter."
+          "hi": "सर, मीटर के अनुसार ही किराया लगेगा। जो भी मीटर में आएगा, वही दीजिएगा।",
+          "roman": "Sir, meter ke anusaar hee kiraayaa lagegaa. Jo bhee meter mein aaegaa, vahee deejiyegaa.",
+          "en": "Sir, the fare will be as per the meter. Pay whatever shows on the meter.",
+          "f": {
+            "hi": "मैडम, मीटर के अनुसार ही किराया लगेगा। जो भी मीटर में आएगा, वही दीजिएगा।",
+            "roman": "Madam, meter ke anusaar hee kiraayaa lagegaa. Jo bhee meter mein aaegaa, vahee deejiyegaa.",
+            "en": "Ma'am, the fare will be as per the meter. Pay whatever shows on the meter."
+          }
         },
         {
           "role": "passenger",
-          "hi": "ठीक है।",
-          "roman": "Theek hai.",
-          "en": "All right."
+          "hi": "बहुत बढ़िया, कोई अतिरिक्त चार्ज तो नहीं लेंगे?",
+          "roman": "Bahut badhiyaa, koee atirikt charge to naheen lenge?",
+          "en": "Great, you won't take any extra charge, right?"
+        },
+        {
+          "role": "driver",
+          "hi": "नहीं सर, बिल्कुल नहीं। बस आगे थोड़ा ट्रैफिक मिल सकता है।",
+          "roman": "Naheen sir, bilkul naheen. Bas aage thodaa traffic mil saktaa hai.",
+          "en": "No sir, not at all. You might just find a little traffic ahead.",
+          "f": {
+            "hi": "नहीं मैडम, बिल्कुल नहीं। बस आगे थोड़ा ट्रैफिक मिल सकता है।",
+            "roman": "Naheen madam, bilkul naheen. Bas aage thodaa traffic mil saktaa hai.",
+            "en": "No ma'am, not at all. You might just find a little traffic ahead."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, कोई बात नहीं। चलिए",
+          "roman": "Theek hai, koee baat naheen. Chaliye",
+          "en": "Okay, no problem. Let's go."
+        }
+      ]
+    },
+    {
+      "id": "d08s6",
+      "title_hi": "ऑनलाइन कैब बुक करना",
+      "title_en": "Meeting your online cab",
+      "situation": "Your booked cab arrives, and you give the driver your name and the OTP.",
+      "lines": [
+        {
+          "role": "passenger",
+          "hi": "नमस्ते! क्या आपने ही अभी मेरी ऑनलाइन कैब की बुकिंग ली है?",
+          "roman": "Namaste! Kyaa aapne hee abhee meree online cab kee booking lee hai?",
+          "en": "Hello! Did you just accept my online cab booking?"
+        },
+        {
+          "role": "driver",
+          "hi": "नमस्ते सर! जी हाँ, बताइए आपका नाम क्या है?",
+          "roman": "Namaste sir! Jee haan, bataaiye aapkaa naam kyaa hai?",
+          "en": "Hello sir! Yes, tell me what is your name?",
+          "f": {
+            "hi": "नमस्ते मैडम! जी हाँ, बताइए आपका नाम क्या है?",
+            "roman": "Namaste madam! Jee haan, bataaiye aapkaa naam kyaa hai?",
+            "en": "Hello ma'am! Yes, tell me what is your name?"
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "मेरा नाम डेविड है। मुझे रेलवे स्टेशन जाना है।",
+          "roman": "Meraa naam David hai. Mujhe railway station jaanaa hai.",
+          "en": "My name is David. I have to go to the railway station."
+        },
+        {
+          "role": "driver",
+          "hi": "जी सर, आपकी ही बुकिंग है। कृपया बैठ जाइए।",
+          "roman": "Jee sir, aapkee hee booking hai. Kripyaa baith jaaiye.",
+          "en": "Yes sir, it is your booking. Please sit down.",
+          "f": {
+            "hi": "जी मैडम, आपकी ही बुकिंग है। कृपया बैठ जाइए।",
+            "roman": "Jee madam, aapkee hee booking hai. Kripyaa baith jaaiye.",
+            "en": "Yes ma'am, it is your booking. Please sit down."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "क्या आपको ओटीपी (OTP) चाहिए?",
+          "roman": "Kyaa aapko OTP chaahiye?",
+          "en": "Do you need the OTP?",
+          "tts": "क्या आपको ओटीपी चाहिए?"
+        },
+        {
+          "role": "driver",
+          "hi": "जी हाँ, ट्रिप शुरू करने के लिए चार अंकों का ओटीपी बता दीजिए।",
+          "roman": "Jee haan, trip shuroo karne ke liye chaar ankon kaa OTP bataa deejiye.",
+          "en": "Yes, please tell me the four-digit OTP to start the trip."
+        },
+        {
+          "role": "passenger",
+          "hi": "जी लिखिए, मेरा ओटीपी 4582 है।",
+          "roman": "Jee likhiye, meraa OTP 4582 hai.",
+          "en": "Sure, note it down, my OTP is 4582."
+        },
+        {
+          "role": "driver",
+          "hi": "धन्यवाद सर। आपका सामान हो तो डिग्गी में रख दूँ?",
+          "roman": "Dhanyavaad sir. Aapkaa saamaan ho to diggee mein rakh doon?",
+          "en": "Thank you, sir. If you have luggage, should I keep it in the trunk?",
+          "f": {
+            "hi": "धन्यवाद मैडम। आपका सामान हो तो डिग्गी में रख दूँ?",
+            "roman": "Dhanyavaad madam. Aapkaa saamaan ho to diggee mein rakh doon?",
+            "en": "Thank you, ma'am. If you have luggage, should I keep it in the trunk?"
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "नहीं, बस यही एक छोटा बैग है। बहुत-बहुत धन्यवाद।",
+          "roman": "Naheen, bas yahee ek chhotaa bag hai. Bahut-bahut dhanyavaad.",
+          "en": "No, just this one small bag. Thank you very much."
         }
       ]
     },
@@ -205,33 +350,71 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या आप रेलवे स्टेशन चलेंगे?",
-          "roman": "Kyaa aap railway station chalenge?",
-          "en": "Will you go to the railway station?"
+          "hi": "नमस्ते! क्या आप रेलवे स्टेशन चलेंगे?",
+          "roman": "Namaste! Kyaa aap railway station chalenge?",
+          "en": "Hello! Will you go to the railway station?"
         },
         {
           "role": "driver",
-          "hi": "जी हाँ, बैठ जाइए।",
-          "roman": "Jee haan, baith jaaiye.",
-          "en": "Yes, please get in."
+          "hi": "नमस्ते सर! जी हाँ, बिल्कुल चलूँगा। आइए, बैठ जाइए।",
+          "roman": "Namaste sir! Jee haan, bilkul chaloongaa. Aaiye, baith jaaiye.",
+          "en": "Hello sir! Yes, I will definitely go. Come, sit down.",
+          "f": {
+            "hi": "नमस्ते मैडम! जी हाँ, बिल्कुल चलूँगा। आइए, बैठ जाइए।",
+            "roman": "Namaste madam! Jee haan, bilkul chaloongaa. Aaiye, baith jaaiye.",
+            "en": "Hello ma'am! Yes, I will definitely go. Come, sit down."
+          }
         },
         {
           "role": "passenger",
-          "hi": "कितना किराया होगा?",
-          "roman": "Kitnaa kiraayaa hogaa?",
-          "en": "How much will the fare be?"
+          "hi": "वहाँ तक का कितना किराया होगा?",
+          "roman": "Vahaan tak kaa kitnaa kiraayaa hogaa?",
+          "en": "How much will the fare be to go there?"
         },
         {
           "role": "driver",
-          "hi": "दो सौ रुपये।",
-          "roman": "Do sau rupaye.",
-          "en": "Two hundred rupees."
+          "hi": "सर, दो सौ रुपये लगेंगे।",
+          "roman": "Sir, do sau rupaye lagenge.",
+          "en": "Sir, it will cost two hundred rupees.",
+          "f": {
+            "hi": "मैडम, दो सौ रुपये लगेंगे।",
+            "roman": "Madam, do sau rupaye lagenge.",
+            "en": "Ma'am, it will cost two hundred rupees."
+          }
         },
         {
           "role": "passenger",
-          "hi": "ठीक है।",
-          "roman": "Theek hai.",
-          "en": "All right."
+          "hi": "थोड़ा कम नहीं होगा? डेढ़ सौ रुपये ले लीजिए।",
+          "roman": "Thodaa kam naheen hogaa? Dedh sau rupaye le leejiye.",
+          "en": "Won't it be a little less? Please take one hundred fifty rupees."
+        },
+        {
+          "role": "driver",
+          "hi": "नहीं सर, रास्ता थोड़ा लंबा है और आगे ट्रैफिक भी रहता है। बिल्कुल सही दाम बता रहा हूँ।",
+          "roman": "Naheen sir, raastaa thodaa lambaa hai aur aage traffic bhee rahtaa hai. Bilkul sahee daam bataa rahaa hoon.",
+          "en": "No sir, the route is a bit long and there is traffic ahead too. I am telling you a very fair price.",
+          "f": {
+            "hi": "नहीं मैडम, रास्ता थोड़ा लंबा है और आगे ट्रैफिक भी रहता है। बिल्कुल सही दाम बता रहा हूँ।",
+            "roman": "Naheen madam, raastaa thodaa lambaa hai aur aage traffic bhee rahtaa hai. Bilkul sahee daam bataa rahaa hoon.",
+            "en": "No ma'am, the route is a bit long and there is traffic ahead too. I am telling you a very fair price."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, कोई बात नहीं। बस थोड़ा जल्दी पहुँचा दीजिएगा, मेरी ट्रेन है।",
+          "roman": "Theek hai, koee baat naheen. Bas thodaa jaldee pahunchaa deejiyegaa, meree train hai.",
+          "en": "Okay, no problem. Just get me there a little quickly, I have a train to catch."
+        },
+        {
+          "role": "driver",
+          "hi": "आप निश्चिंत रहें सर, मैं समय से पहुँचा दूँगा।",
+          "roman": "Aap nishchint rahen sir, main samay se pahunchaa doongaa.",
+          "en": "Please rest assured sir, I will get you there on time.",
+          "f": {
+            "hi": "आप निश्चिंत रहें मैडम, मैं समय से पहुँचा दूँगा।",
+            "roman": "Aap nishchint rahen madam, main samay se pahunchaa doongaa.",
+            "en": "Please rest assured ma'am, I will get you there on time."
+          }
         }
       ]
     },
@@ -243,143 +426,58 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "किराया थोड़ा कम कर दीजिए।",
-          "roman": "Kiraayaa thodaa kam kar deejiye.",
-          "en": "Could you reduce the fare a little?"
+          "hi": "सुनिए, यह किराया थोड़ा ज़्यादा लग रहा है। कृपया थोड़ा कम कर दीजिए।",
+          "roman": "Suniye, yeh kiraayaa thodaa zyaadaa lag rahaa hai. Kripyaa thodaa kam kar deejiye.",
+          "en": "Excuse me, this fare seems a bit high. Please reduce it a little."
         },
         {
           "role": "driver",
-          "hi": "ठीक है, एक सौ अस्सी रुपये दे दीजिए।",
-          "roman": "Theek hai, ek sau assee rupaye de deejiye.",
-          "en": "All right. Please pay one hundred and eighty rupees."
-        },
-        {
-          "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
-        }
-      ]
-    },
-    {
-      "id": "d08s4",
-      "title_hi": "यात्रा पूरी करना",
-      "title_en": "Arriving and paying",
-      "situation": "You reach your stop and pay online.",
-      "lines": [
-        {
-          "role": "driver",
-          "hi": "हम पहुँच गए हैं।",
-          "roman": "Hum pahunch gae hain.",
-          "en": "We have arrived."
-        },
-        {
-          "role": "passenger",
-          "hi": "कितना किराया हुआ?",
-          "roman": "Kitnaa kiraayaa huaa?",
-          "en": "How much is the fare?"
-        },
-        {
-          "role": "driver",
-          "hi": "एक सौ पचास रुपये।",
-          "roman": "Ek sau pachaas rupaye.",
-          "en": "One hundred and fifty rupees."
-        },
-        {
-          "role": "passenger",
-          "hi": "क्या मैं ऑनलाइन भुगतान कर सकता हूँ?",
-          "roman": "Kyaa main online bhugtaan kar saktaa hoon?",
-          "en": "Can I pay online?",
+          "hi": "सर, सीएनजी और ट्रैफिक को देखते हुए यह बिल्कुल सही किराया है।",
+          "roman": "Sir, CNG aur traffic ko dekhte hue yeh bilkul sahee kiraayaa hai.",
+          "en": "Sir, considering CNG and traffic, this is a very fair fare.",
           "f": {
-            "hi": "क्या मैं ऑनलाइन भुगतान कर सकती हूँ?",
-            "roman": "Kyaa main online bhugtaan kar saktee hoon?"
+            "hi": "मैडम, सीएनजी और ट्रैफिक को देखते हुए यह बिल्कुल सही किराया है।",
+            "roman": "Madam, CNG aur traffic ko dekhte hue yeh bilkul sahee kiraayaa hai.",
+            "en": "Ma'am, considering CNG and traffic, this is a very fair fare."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "फिर भी कुछ तो कम कीजिए। मैं यहाँ अक्सर आता-जाता रहता हूँ।",
+          "roman": "Phir bhee kuchh to kam keejiye. Main yahaan aksar aataa-jaataa rahtaa hoon.",
+          "en": "Still, please reduce it a bit. I commute here quite often.",
+          "f": {
+            "hi": "फिर भी कुछ तो कम कीजिए। मैं यहाँ अक्सर आती-जाती रहती हूँ।",
+            "roman": "Phir bhee kuchh to kam keejiye. Main yahaan aksar aatee-jaatee rahtee hoon."
           }
         },
         {
           "role": "driver",
-          "hi": "जी हाँ।",
-          "roman": "Jee haan.",
-          "en": "Yes, you can."
-        },
-        {
-          "role": "passenger",
-          "hi": "भुगतान हो गया।",
-          "roman": "Bhugtaan ho gayaa.",
-          "en": "The payment has gone through."
-        },
-        {
-          "role": "driver",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
-        }
-      ]
-    },
-    {
-      "id": "d08s5",
-      "title_hi": "चालक रास्ता नहीं जानता",
-      "title_en": "When the driver doesn't know the way",
-      "situation": "The driver isn't sure of the address, so you guide him.",
-      "lines": [
-        {
-          "role": "driver",
-          "hi": "मुझे यह पता ठीक से नहीं मालूम।",
-          "roman": "Mujhe yeh pataa theek se naheen maaloom.",
-          "en": "I don't know this address very well."
-        },
-        {
-          "role": "passenger",
-          "hi": "कोई बात नहीं। मैं आपको रास्ता बता देता हूँ।",
-          "roman": "Koee baat naheen. Main aapko raastaa bataa detaa hoon.",
-          "en": "That's all right. I'll show you the way.",
+          "hi": "चलिए ठीक है सर, आप एक सौ अस्सी रुपये दे दीजिए। इससे कम नहीं हो पाएगा।",
+          "roman": "Chaliye theek hai sir, aap ek sau assee rupaye de deejiye. Isse kam naheen ho paaegaa.",
+          "en": "Alright then sir, please pay one hundred and eighty rupees. It won't be possible to go lower than this.",
           "f": {
-            "hi": "कोई बात नहीं। मैं आपको रास्ता बता देती हूँ।",
-            "roman": "Koee baat naheen. Main aapko raastaa bataa detee hoon."
+            "hi": "चलिए ठीक है मैडम, आप एक सौ अस्सी रुपये दे दीजिए। इससे कम नहीं हो पाएगा।",
+            "roman": "Chaliye theek hai madam, aap ek sau assee rupaye de deejiye. Isse kam naheen ho paaegaa.",
+            "en": "Alright then ma'am, please pay one hundred and eighty rupees. It won't be possible to go lower than this."
           }
         },
         {
-          "role": "driver",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
-        }
-      ]
-    },
-    {
-      "id": "d08s6",
-      "title_hi": "ऑनलाइन कैब बुक करना",
-      "title_en": "Meeting your online cab",
-      "situation": "Your booked cab arrives and the driver checks the booking name.",
-      "lines": [
-        {
           "role": "passenger",
-          "hi": "मैंने ऑनलाइन कैब बुक की है।",
-          "roman": "Mainne online cab book kee hai.",
-          "en": "I have booked a cab online."
+          "hi": "बहुत-बहुत धन्यवाद! चलिए, अब चलते हैं।",
+          "roman": "Bahut-bahut dhanyavaad! Chaliye, ab chalte hain.",
+          "en": "Thank you very much! Let's go now."
         },
         {
           "role": "driver",
-          "hi": "आपका नाम क्या है?",
-          "roman": "Aapkaa naam kyaa hai?",
-          "en": "What is your name?"
-        },
-        {
-          "role": "passenger",
-          "hi": "मेरा नाम डेविड है।",
-          "roman": "Meraa naam David hai.",
-          "en": "My name is David."
-        },
-        {
-          "role": "driver",
-          "hi": "जी, आपकी ही बुकिंग है। बैठ जाइए।",
-          "roman": "Jee, aapkee hee booking hai. Baith jaaiye.",
-          "en": "Yes, this booking is for you. Please get in."
-        },
-        {
-          "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "जी सर, बैठ जाइए।",
+          "roman": "Jee sir, baith jaaiye.",
+          "en": "Yes sir, please have a seat.",
+          "f": {
+            "hi": "जी मैडम, बैठ जाइए।",
+            "roman": "Jee madam, baith jaaiye.",
+            "en": "Yes ma'am, please have a seat."
+          }
         }
       ]
     },
@@ -391,21 +489,60 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या आप मीटर से चलेंगे?",
-          "roman": "Kyaa aap meter se chalenge?",
-          "en": "Will you go by the meter?"
+          "hi": "नमस्ते! क्या आप मीटर से चलेंगे?",
+          "roman": "Namaste! Kyaa aap meter se chalenge?",
+          "en": "Hello! Will you go by the meter?"
         },
         {
           "role": "driver",
-          "hi": "जी हाँ, बिल्कुल।",
-          "roman": "Jee haan, bilkul.",
-          "en": "Yes, certainly."
+          "hi": "नमस्ते सर! जी हाँ, बिल्कुल मीटर से ही चलूँगा।",
+          "roman": "Namaste sir! Jee haan, bilkul meter se hee chaloongaa.",
+          "en": "Hello sir! Yes, I will definitely go by the meter.",
+          "f": {
+            "hi": "नमस्ते मैडम! जी हाँ, बिल्कुल मीटर से ही चलूँगा।",
+            "roman": "Namaste madam! Jee haan, bilkul meter se hee chaloongaa.",
+            "en": "Hello ma'am! Yes, I will definitely go by the meter."
+          }
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "बहुत बढ़िया। मुझे बाज़ार तक जाना है।",
+          "roman": "Bahut badhiyaa. Mujhe baazaar tak jaanaa hai.",
+          "en": "Very good. I have to go to the market."
+        },
+        {
+          "role": "driver",
+          "hi": "आइए बैठिए सर। मैं आपके सामने ही मीटर चालू कर देता हूँ।",
+          "roman": "Aaiye baithiye sir. Main aapke saamne hee meter chaaloo kar detaa hoon.",
+          "en": "Come, have a seat sir. I will turn on the meter right in front of you.",
+          "f": {
+            "hi": "आइए बैठिए मैडम। मैं आपके सामने ही मीटर चालू कर देता हूँ।",
+            "roman": "Aaiye baithiye madam. Main aapke saamne hee meter chaaloo kar detaa hoon.",
+            "en": "Come, have a seat ma'am. I will turn on the meter right in front of you."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "जी ठीक है। क्या मीटर सही काम कर रहा है?",
+          "roman": "Jee theek hai. Kyaa meter sahee kaam kar rahaa hai?",
+          "en": "Yes, okay. Is the meter working properly?"
+        },
+        {
+          "role": "driver",
+          "hi": "जी सर, बिल्कुल सही है। आप निश्चिंत रहिए।",
+          "roman": "Jee sir, bilkul sahee hai. Aap nishchint rahiye.",
+          "en": "Yes sir, it is completely fine. Please rest assured.",
+          "f": {
+            "hi": "जी मैडम, बिल्कुल सही है। आप निश्चिंत रहिए।",
+            "roman": "Jee madam, bilkul sahee hai. Aap nishchint rahiye.",
+            "en": "Yes ma'am, it is completely fine. Please rest assured."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद! चलिए।",
+          "roman": "Bahut-bahut dhanyavaad! Chaliye.",
+          "en": "Thank you very much! Let's go."
         }
       ]
     },
@@ -413,25 +550,212 @@
       "id": "d08s8",
       "title_hi": "रास्ते में रुकना",
       "title_en": "Stopping on the way",
-      "situation": "You ask the driver to wait for you for two minutes.",
+      "situation": "You ask the driver to stop for two minutes so you can use an ATM.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "कृपया यहाँ दो मिनट रुकिए।",
-          "roman": "Kripyaa yahaan do minute rukiye.",
-          "en": "Please stop here for two minutes."
+          "hi": "सुनिए, कृपया गाड़ी को थोड़ा किनारे लगा लीजिए। मुझे यहाँ दो मिनट के लिए रुकना है।",
+          "roman": "Suniye, kripyaa gaadee ko thodaa kinaare lagaa leejiye. Mujhe yahaan do minute ke liye ruknaa hai.",
+          "en": "Excuse me, please pull the vehicle over to the side a bit. I need to stop here for two minutes."
         },
         {
           "role": "driver",
-          "hi": "ठीक है, मैं यहीं इंतज़ार करता हूँ।",
-          "roman": "Theek hai, main yaheen intazaar kartaa hoon.",
-          "en": "All right. I'll wait here."
+          "hi": "जी सर, बिल्कुल। क्या आपको पास की दुकान से कुछ लेना है?",
+          "roman": "Jee sir, bilkul. Kyaa aapko paas kee dukaan se kuchh lenaa hai?",
+          "en": "Yes sir, certainly. Do you need to get something from the nearby shop?",
+          "f": {
+            "hi": "जी मैडम, बिल्कुल। क्या आपको पास की दुकान से कुछ लेना है?",
+            "roman": "Jee madam, bilkul. Kyaa aapko paas kee dukaan se kuchh lenaa hai?",
+            "en": "Yes ma'am, certainly. Do you need to get something from the nearby shop?"
+          }
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "जी हाँ, मुझे बस एटीएम (ATM) से थोड़े पैसे निकालने हैं।",
+          "roman": "Jee haan, mujhe bas ATM se thode paise nikaalne hain.",
+          "en": "Yes, I just need to withdraw some money from the ATM.",
+          "tts": "जी हाँ, मुझे बस एटीएम से थोड़े पैसे निकालने हैं।"
+        },
+        {
+          "role": "driver",
+          "hi": "ठीक है सर, आप आराम से जाइए। मैं यहीं गाड़ी में आपका इंतज़ार करता हूँ।",
+          "roman": "Theek hai sir, aap aaraam se jaaiye. Main yaheen gaadee mein aapkaa intazaar kartaa hoon.",
+          "en": "Okay sir, please take your time. I will wait for you right here in the vehicle.",
+          "f": {
+            "hi": "ठीक है मैडम, आप आराम से जाइए। मैं यहीं गाड़ी में आपका इंतज़ार करता हूँ।",
+            "roman": "Theek hai madam, aap aaraam se jaaiye. Main yaheen gaadee mein aapkaa intazaar kartaa hoon.",
+            "en": "Okay ma'am, please take your time. I will wait for you right here in the vehicle."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "क्या यहाँ गाड़ी खड़ी करने में कोई परेशानी तो नहीं होगी?",
+          "roman": "Kyaa yahaan gaadee khadee karne mein koee pareshaanee to naheen hogee?",
+          "en": "Won't there be any problem parking the vehicle here?"
+        },
+        {
+          "role": "driver",
+          "hi": "नहीं सर, यहाँ पार्किंग की जगह है। आप निश्चिंत होकर जाइए।",
+          "roman": "Naheen sir, yahaan parking kee jagah hai. Aap nishchint hokar jaaiye.",
+          "en": "No sir, there is parking space here. Please go without any worry.",
+          "f": {
+            "hi": "नहीं मैडम, यहाँ पार्किंग की जगह है। आप निश्चिंत होकर जाइए।",
+            "roman": "Naheen madam, yahaan parking kee jagah hai. Aap nishchint hokar jaaiye.",
+            "en": "No ma'am, there is parking space here. Please go without any worry."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद, मैं अभी वापस आता हूँ।",
+          "roman": "Bahut-bahut dhanyavaad, main abhee vaapas aataa hoon.",
+          "en": "Thank you very much, I will be right back.",
+          "f": {
+            "hi": "बहुत-बहुत धन्यवाद, मैं अभी वापस आती हूँ।",
+            "roman": "Bahut-bahut dhanyavaad, main abhee vaapas aatee hoon."
+          }
+        }
+      ]
+    },
+    {
+      "id": "d08s4",
+      "title_hi": "यात्रा पूरी करना",
+      "title_en": "Arriving and paying",
+      "situation": "You reach your destination and pay by UPI.",
+      "lines": [
+        {
+          "role": "driver",
+          "hi": "सर, हम आपके गंतव्य पर पहुँच गए हैं।",
+          "roman": "Sir, hum aapke gantavya par pahunch gae hain.",
+          "en": "Sir, we have reached your destination.",
+          "f": {
+            "hi": "मैडम, हम आपके गंतव्य पर पहुँच गए हैं।",
+            "roman": "Madam, hum aapke gantavya par pahunch gae hain.",
+            "en": "Ma'am, we have reached your destination."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत बढ़िया। बताइए, कुल कितना किराया हुआ?",
+          "roman": "Bahut badhiyaa. Bataaiye, kul kitnaa kiraayaa huaa?",
+          "en": "Very good. Tell me, how much is the total fare?"
+        },
+        {
+          "role": "driver",
+          "hi": "सर, मीटर के हिसाब से एक सौ पचास रुपये हुए हैं।",
+          "roman": "Sir, meter ke hisaab se ek sau pachaas rupaye hue hain.",
+          "en": "Sir, it is one hundred and fifty rupees as per the meter.",
+          "f": {
+            "hi": "मैडम, मीटर के हिसाब से एक सौ पचास रुपये हुए हैं।",
+            "roman": "Madam, meter ke hisaab se ek sau pachaas rupaye hue hain.",
+            "en": "Ma'am, it is one hundred and fifty rupees as per the meter."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है। क्या मैं यूपीआई (UPI) से ऑनलाइन भुगतान कर सकता हूँ?",
+          "roman": "Theek hai. Kyaa main UPI se online bhugtaan kar saktaa hoon?",
+          "en": "Okay. Can I pay online via UPI?",
+          "tts": "ठीक है। क्या मैं यूपीआई से ऑनलाइन भुगतान कर सकता हूँ?",
+          "f": {
+            "hi": "ठीक है। क्या मैं यूपीआई (UPI) से ऑनलाइन भुगतान कर सकती हूँ?",
+            "roman": "Theek hai. Kyaa main UPI se online bhugtaan kar saktee hoon?",
+            "tts": "ठीक है। क्या मैं यूपीआई से ऑनलाइन भुगतान कर सकती हूँ?"
+          }
+        },
+        {
+          "role": "driver",
+          "hi": "जी हाँ, बिल्कुल। यह लीजिए क्यूआर (QR) कोड, आप इस पर स्कैन कर दीजिए।",
+          "roman": "Jee haan, bilkul. Yeh leejiye QR code, aap is par scan kar deejiye.",
+          "en": "Yes, definitely. Here is the QR code, you can scan this.",
+          "tts": "जी हाँ, बिल्कुल। यह लीजिए क्यूआर कोड, आप इस पर स्कैन कर दीजिए।"
+        },
+        {
+          "role": "passenger",
+          "hi": "जी, मैंने भुगतान कर दिया है। कृपया एक बार चेक कर लीजिए।",
+          "roman": "Jee, mainne bhugtaan kar diyaa hai. Kripyaa ek baar check kar leejiye.",
+          "en": "Yes, I have made the payment. Please check it once."
+        },
+        {
+          "role": "driver",
+          "hi": "जी सर, पैसे आ गए हैं। बहुत-बहुत धन्यवाद! आपका दिन शुभ हो।",
+          "roman": "Jee sir, paise aa gae hain. Bahut-bahut dhanyavaad! Aapkaa din shubh ho.",
+          "en": "Yes sir, the money has been received. Thank you very much! Have a nice day.",
+          "f": {
+            "hi": "जी मैडम, पैसे आ गए हैं। बहुत-बहुत धन्यवाद! आपका दिन शुभ हो।",
+            "roman": "Jee madam, paise aa gae hain. Bahut-bahut dhanyavaad! Aapkaa din shubh ho.",
+            "en": "Yes ma'am, the money has been received. Thank you very much! Have a nice day."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "धन्यवाद, आपका भी दिन शुभ हो।",
+          "roman": "Dhanyavaad, aapkaa bhee din shubh ho.",
+          "en": "Thank you, have a nice day too."
+        }
+      ]
+    },
+    {
+      "id": "d08s5",
+      "title_hi": "चालक रास्ता नहीं जानता",
+      "title_en": "When the driver doesn't know the way",
+      "situation": "The driver isn't sure of the address, so you guide him with the map on your phone.",
+      "lines": [
+        {
+          "role": "driver",
+          "hi": "माफ़ कीजिए सर, मुझे यह पता ठीक से नहीं मालूम। यह होटल थोड़ा अंदर की तरफ़ लगता है।",
+          "roman": "Maaf keejiye sir, mujhe yeh pataa theek se naheen maaloom. Yeh hotel thodaa andar kee taraf lagtaa hai.",
+          "en": "Sorry sir, I don't know this address properly. This hotel seems to be a bit inside.",
+          "f": {
+            "hi": "माफ़ कीजिए मैडम, मुझे यह पता ठीक से नहीं मालूम। यह होटल थोड़ा अंदर की तरफ़ लगता है।",
+            "roman": "Maaf keejiye madam, mujhe yeh pataa theek se naheen maaloom. Yeh hotel thodaa andar kee taraf lagtaa hai.",
+            "en": "Sorry ma'am, I don't know this address properly. This hotel seems to be a bit inside."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "कोई बात नहीं। मेरे फ़ोन में मैप चालू है, मैं आपको रास्ता बता देता हूँ।",
+          "roman": "Koee baat naheen. Mere phone mein map chaaloo hai, main aapko raastaa bataa detaa hoon.",
+          "en": "No problem. The map is on in my phone, I will tell you the way.",
+          "f": {
+            "hi": "कोई बात नहीं। मेरे फ़ोन में मैप चालू है, मैं आपको रास्ता बता देती हूँ।",
+            "roman": "Koee baat naheen. Mere phone mein map chaaloo hai, main aapko raastaa bataa detee hoon."
+          }
+        },
+        {
+          "role": "driver",
+          "hi": "जी ठीक है। आगे चौराहे से किस तरफ़ मुड़ना है?",
+          "roman": "Jee theek hai. Aage chauraahe se kis taraf mudnaa hai?",
+          "en": "Yes, okay. Which way should I turn from the intersection ahead?"
+        },
+        {
+          "role": "passenger",
+          "hi": "चौराहे से बाएँ (Left) मुड़ जाइएगा। फिर सौ मीटर आगे एक बड़ा पार्क आएगा।",
+          "roman": "Chauraahe se baaen (left) mud jaaiyegaa. Phir sau meter aage ek badaa park aaegaa.",
+          "en": "Turn left from the intersection. Then a big park will come a hundred meters ahead.",
+          "tts": "चौराहे से बाएँ मुड़ जाइएगा। फिर सौ मीटर आगे एक बड़ा पार्क आएगा।"
+        },
+        {
+          "role": "driver",
+          "hi": "जी समझ गया। क्या पार्क के पास ही रुकना है?",
+          "roman": "Jee samajh gayaa. Kyaa park ke paas hee ruknaa hai?",
+          "en": "Yes, I understand. Do I have to stop near the park?"
+        },
+        {
+          "role": "passenger",
+          "hi": "जी हाँ, पार्क के ठीक सामने वाला होटल ही मेरा है। वहीं रोक दीजिएगा।",
+          "roman": "Jee haan, park ke theek saamne vaalaa hotel hee meraa hai. Vaheen rok deejiyegaa.",
+          "en": "Yes, my hotel is right in front of the park. Please stop right there."
+        },
+        {
+          "role": "driver",
+          "hi": "बहुत-बहुत धन्यवाद सर, अब मैं आसानी से पहुँचा दूँगा।",
+          "roman": "Bahut-bahut dhanyavaad sir, ab main aasaanee se pahunchaa doongaa.",
+          "en": "Thank you very much sir, now I will drop you off easily.",
+          "f": {
+            "hi": "बहुत-बहुत धन्यवाद मैडम, अब मैं आसानी से पहुँचा दूँगा।",
+            "roman": "Bahut-bahut dhanyavaad madam, ab main aasaanee se pahunchaa doongaa.",
+            "en": "Thank you very much ma'am, now I will drop you off easily."
+          }
         }
       ]
     },
@@ -443,27 +767,71 @@
       "lines": [
         {
           "role": "driver",
-          "hi": "गाड़ी अचानक बंद हो गई है।",
-          "roman": "Gaadee achaanak band ho gaee hai.",
-          "en": "The vehicle has suddenly broken down."
+          "hi": "माफ़ कीजिए सर, गाड़ी अचानक बंद हो गई है। लगता है इंजन में कोई खराबी आ गई है।",
+          "roman": "Maaf keejiye sir, gaadee achaanak band ho gaee hai. Lagtaa hai engine mein koee kharaabee aa gaee hai.",
+          "en": "Sorry sir, the vehicle has stopped suddenly. It seems there is some fault in the engine.",
+          "f": {
+            "hi": "माफ़ कीजिए मैडम, गाड़ी अचानक बंद हो गई है। लगता है इंजन में कोई खराबी आ गई है।",
+            "roman": "Maaf keejiye madam, gaadee achaanak band ho gaee hai. Lagtaa hai engine mein koee kharaabee aa gaee hai.",
+            "en": "Sorry ma'am, the vehicle has stopped suddenly. It seems there is some fault in the engine."
+          }
         },
         {
           "role": "passenger",
-          "hi": "अब क्या करेंगे?",
-          "roman": "Ab kyaa karenge?",
-          "en": "What shall we do now?"
+          "hi": "ओह! अब क्या करेंगे? मुझे समय पर अपने होटल पहुँचना है।",
+          "roman": "Oh! Ab kyaa karenge? Mujhe samay par apne hotel pahunchnaa hai.",
+          "en": "Oh! What will we do now? I need to reach my hotel on time."
         },
         {
           "role": "driver",
-          "hi": "मैं दूसरी गाड़ी बुला देता हूँ।",
-          "roman": "Main doosree gaadee bulaa detaa hoon.",
-          "en": "I'll arrange another vehicle."
+          "hi": "आप बिल्कुल चिंता न करें सर। मैं अपने एक साथी की दूसरी गाड़ी यहीं बुला देता हूँ।",
+          "roman": "Aap bilkul chintaa na karen sir. Main apne ek saathee kee doosree gaadee yaheen bulaa detaa hoon.",
+          "en": "Please don't worry at all, sir. I will call another vehicle of my colleague right here.",
+          "f": {
+            "hi": "आप बिल्कुल चिंता न करें मैडम। मैं अपने एक साथी की दूसरी गाड़ी यहीं बुला देता हूँ।",
+            "roman": "Aap bilkul chintaa na karen madam. Main apne ek saathee kee doosree gaadee yaheen bulaa detaa hoon.",
+            "en": "Please don't worry at all, ma'am. I will call another vehicle of my colleague right here."
+          }
         },
         {
           "role": "passenger",
-          "hi": "ठीक है।",
-          "roman": "Theek hai.",
-          "en": "All right."
+          "hi": "ठीक है। लेकिन दूसरी गाड़ी आने में कितना समय लगेगा?",
+          "roman": "Theek hai. Lekin doosree gaadee aane mein kitnaa samay lagegaa?",
+          "en": "Okay. But how long will it take for the other vehicle to arrive?"
+        },
+        {
+          "role": "driver",
+          "hi": "बस पाँच मिनट में आ जाएगी सर। वह आपको सीधे आपके होटल तक छोड़ देगी।",
+          "roman": "Bas paanch minute mein aa jaaegee sir. Voh aapko seedhe aapke hotel tak chhod degee.",
+          "en": "It will arrive in just five minutes, sir. It will drop you directly at your hotel.",
+          "f": {
+            "hi": "बस पाँच मिनट में आ जाएगी मैडम। वह आपको सीधे आपके होटल तक छोड़ देगी।",
+            "roman": "Bas paanch minute mein aa jaaegee madam. Voh aapko seedhe aapke hotel tak chhod degee.",
+            "en": "It will arrive in just five minutes, ma'am. It will drop you directly at your hotel."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "क्या मुझे इस गाड़ी का भी अलग से किराया देना होगा?",
+          "roman": "Kyaa mujhe is gaadee kaa bhee alag se kiraayaa denaa hogaa?",
+          "en": "Will I have to pay separate fare for this vehicle as well?"
+        },
+        {
+          "role": "driver",
+          "hi": "नहीं सर, बिल्कुल नहीं। आप पूरा किराया दूसरी गाड़ी में ही दे दीजिएगा।",
+          "roman": "Naheen sir, bilkul naheen. Aap pooraa kiraayaa doosree gaadee mein hee de deejiyegaa.",
+          "en": "No sir, not at all. You can pay the entire fare in the other vehicle itself.",
+          "f": {
+            "hi": "नहीं मैडम, बिल्कुल नहीं। आप पूरा किराया दूसरी गाड़ी में ही दे दीजिएगा।",
+            "roman": "Naheen madam, bilkul naheen. Aap pooraa kiraayaa doosree gaadee mein hee de deejiyegaa.",
+            "en": "No ma'am, not at all. You can pay the entire fare in the other vehicle itself."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, बहुत-बहुत धन्यवाद।",
+          "roman": "Theek hai, bahut-bahut dhanyavaad.",
+          "en": "Okay, thank you very much."
         }
       ]
     },
@@ -471,31 +839,79 @@
       "id": "d08s10",
       "title_hi": "ज़्यादा किराया माँगना",
       "title_en": "Being asked for too much",
-      "situation": "The driver asks for more than the fare shown in the app.",
+      "situation": "The driver asks for more than the fare shown in the app, and you settle on an amount.",
       "lines": [
         {
           "role": "driver",
-          "hi": "पाँच सौ रुपये दीजिए।",
-          "roman": "Paanch sau rupaye deejiye.",
-          "en": "Please pay five hundred rupees."
+          "hi": "सर, हम पहुँच गए हैं। आप पाँच सौ रुपये दीजिए।",
+          "roman": "Sir, hum pahunch gae hain. Aap paanch sau rupaye deejiye.",
+          "en": "Sir, we have arrived. Please pay five hundred rupees.",
+          "f": {
+            "hi": "मैडम, हम पहुँच गए हैं। आप पाँच सौ रुपये दीजिए।",
+            "roman": "Madam, hum pahunch gae hain. Aap paanch sau rupaye deejiye.",
+            "en": "Ma'am, we have arrived. Please pay five hundred rupees."
+          }
         },
         {
           "role": "passenger",
-          "hi": "लेकिन ऐप पर तो तीन सौ रुपये दिख रहे हैं।",
-          "roman": "Lekin app par to teen sau rupaye dikh rahe hain.",
-          "en": "But the app shows three hundred rupees."
+          "hi": "पाँच सौ रुपये? माफ़ कीजिए, लेकिन ऐप पर तो तीन सौ रुपये ही दिख रहे हैं।",
+          "roman": "Paanch sau rupaye? Maaf keejiye, lekin app par to teen sau rupaye hee dikh rahe hain.",
+          "en": "Five hundred rupees? Excuse me, but the app shows only three hundred rupees."
         },
         {
           "role": "driver",
-          "hi": "ठीक है, आप वही दे दीजिए।",
-          "roman": "Theek hai, aap vahee de deejiye.",
-          "en": "All right. You may pay that amount."
+          "hi": "सर, आगे बहुत ट्रैफिक था और रास्ता भी घूमकर आना पड़ा। इसलिए थोड़ा ज़्यादा लग गया।",
+          "roman": "Sir, aage bahut traffic thaa aur raastaa bhee ghoomkar aanaa padaa. Isliye thodaa zyaadaa lag gayaa.",
+          "en": "Sir, there was heavy traffic ahead and I had to take a longer route. That is why it cost a bit more.",
+          "f": {
+            "hi": "मैडम, आगे बहुत ट्रैफिक था और रास्ता भी घूमकर आना पड़ा। इसलिए थोड़ा ज़्यादा लग गया।",
+            "roman": "Madam, aage bahut traffic thaa aur raastaa bhee ghoomkar aanaa padaa. Isliye thodaa zyaadaa lag gayaa.",
+            "en": "Ma'am, there was heavy traffic ahead and I had to take a longer route. That is why it cost a bit more."
+          }
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "मैं आपकी बात समझता हूँ, पर पाँच सौ रुपये बहुत ज़्यादा हैं।",
+          "roman": "Main aapkee baat samajhtaa hoon, par paanch sau rupaye bahut zyaadaa hain.",
+          "en": "I understand your point, but five hundred rupees is too much.",
+          "f": {
+            "hi": "मैं आपकी बात समझती हूँ, पर पाँच सौ रुपये बहुत ज़्यादा हैं।",
+            "roman": "Main aapkee baat samajhtee hoon, par paanch sau rupaye bahut zyaadaa hain."
+          }
+        },
+        {
+          "role": "driver",
+          "hi": "चलिए सर, आप चार सौ रुपये दे दीजिए। इससे कम नहीं हो पाएगा।",
+          "roman": "Chaliye sir, aap chaar sau rupaye de deejiye. Isse kam naheen ho paaegaa.",
+          "en": "Alright sir, please pay four hundred rupees. It won't be possible to go lower than this.",
+          "f": {
+            "hi": "चलिए मैडम, आप चार सौ रुपये दे दीजिए। इससे कम नहीं हो पाएगा।",
+            "roman": "Chaliye madam, aap chaar sau rupaye de deejiye. Isse kam naheen ho paaegaa.",
+            "en": "Alright ma'am, please pay four hundred rupees. It won't be possible to go lower than this."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, आप तीन सौ पचास रुपये ले लीजिए। यह दोनों के लिए सही रहेगा।",
+          "roman": "Theek hai, aap teen sau pachaas rupaye le leejiye. Yeh donon ke liye sahee rahegaa.",
+          "en": "Okay, please take three hundred and fifty rupees. This will be fair for both of us."
+        },
+        {
+          "role": "driver",
+          "hi": "चलिए ठीक है सर, आप तीन सौ पचास रुपये ही दे दीजिए।",
+          "roman": "Chaliye theek hai sir, aap teen sau pachaas rupaye hee de deejiye.",
+          "en": "Alright then sir, please pay three hundred and fifty rupees.",
+          "f": {
+            "hi": "चलिए ठीक है मैडम, आप तीन सौ पचास रुपये ही दे दीजिए।",
+            "roman": "Chaliye theek hai madam, aap teen sau pachaas rupaye hee de deejiye.",
+            "en": "Alright then ma'am, please pay three hundred and fifty rupees."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद। यह लीजिए तीन सौ पचास रुपये।",
+          "roman": "Bahut-bahut dhanyavaad. Yeh leejiye teen sau pachaas rupaye.",
+          "en": "Thank you very much. Here are three hundred and fifty rupees."
         }
       ]
     },
@@ -503,25 +919,75 @@
       "id": "d08s11",
       "title_hi": "सामान गाड़ी में छूट जाना",
       "title_en": "Leaving your bag in the car",
-      "situation": "You realise you have left your bag in the car.",
+      "situation": "You realise you have left your bag in the car, and the driver finds it.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरा बैग गाड़ी में रह गया है।",
-          "roman": "Meraa bag gaadee mein rah gayaa hai.",
-          "en": "I left my bag in the vehicle."
+          "hi": "सुनिए, कृपया एक मिनट रुकिए! मेरा छोटा बैग गाड़ी में ही रह गया है।",
+          "roman": "Suniye, kripyaa ek minute rukiye! Meraa chhotaa bag gaadee mein hee rah gayaa hai.",
+          "en": "Excuse me, please stop for a minute! My small bag was left inside the vehicle."
         },
         {
           "role": "driver",
-          "hi": "चिंता मत कीजिए। देखिए, बैग पीछे की सीट पर रखा है।",
-          "roman": "Chintaa mat keejiye. Dekhiye, bag peechhe kee seat par rakhaa hai.",
-          "en": "Don't worry. Your bag is on the back seat."
+          "hi": "अरे, आप बिल्कुल चिंता मत कीजिए सर। मैं अभी देखता हूँ।",
+          "roman": "Are, aap bilkul chintaa mat keejiye sir. Main abhee dekhtaa hoon.",
+          "en": "Oh, please don't worry at all, sir. I will check right now.",
+          "f": {
+            "hi": "अरे, आप बिल्कुल चिंता मत कीजिए मैडम। मैं अभी देखता हूँ।",
+            "roman": "Are, aap bilkul chintaa mat keejiye madam. Main abhee dekhtaa hoon.",
+            "en": "Oh, please don't worry at all, ma'am. I will check right now."
+          }
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "उसमें मेरा पासपोर्ट और कुछ ज़रूरी कागज़ात हैं।",
+          "roman": "Usmein meraa passport aur kuchh zarooree kaagazaat hain.",
+          "en": "My passport and some important documents are inside it."
+        },
+        {
+          "role": "driver",
+          "hi": "आप निश्चिंत रहिए। यह देखिए सर, आपका बैग पीछे की सीट पर बिल्कुल सुरक्षित रखा है।",
+          "roman": "Aap nishchint rahiye. Yeh dekhiye sir, aapkaa bag peechhe kee seat par bilkul surakshit rakhaa hai.",
+          "en": "Please rest assured. Look here sir, your bag is kept completely safe on the back seat.",
+          "f": {
+            "hi": "आप निश्चिंत रहिए। यह देखिए मैडम, आपका बैग पीछे की सीट पर बिल्कुल सुरक्षित रखा है।",
+            "roman": "Aap nishchint rahiye. Yeh dekhiye madam, aapkaa bag peechhe kee seat par bilkul surakshit rakhaa hai.",
+            "en": "Please rest assured. Look here ma'am, your bag is kept completely safe on the back seat."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "ओह, शुक्र है! यह मिल गया।",
+          "roman": "Oh, shukr hai! Yeh mil gayaa.",
+          "en": "Oh, thank goodness! It is found."
+        },
+        {
+          "role": "driver",
+          "hi": "यह लीजिए सर, अपना बैग और सारा सामान एक बार अच्छी तरह जांच लीजिए।",
+          "roman": "Yeh leejiye sir, apnaa bag aur saaraa saamaan ek baar achchhee tarah jaanch leejiye.",
+          "en": "Here you go sir, please check your bag and all your belongings properly once.",
+          "f": {
+            "hi": "यह लीजिए मैडम, अपना बैग और सारा सामान एक बार अच्छी तरह जांच लीजिए।",
+            "roman": "Yeh leejiye madam, apnaa bag aur saaraa saamaan ek baar achchhee tarah jaanch leejiye.",
+            "en": "Here you go ma'am, please check your bag and all your belongings properly once."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "जी, सब कुछ ठीक है। आपकी ईमानदारी के लिए बहुत-बहुत धन्यवाद!",
+          "roman": "Jee, sab kuchh theek hai. Aapkee eemaandaaree ke liye bahut-bahut dhanyavaad!",
+          "en": "Yes, everything is fine. Thank you very much for your honesty!"
+        },
+        {
+          "role": "driver",
+          "hi": "यह तो मेरा फ़र्ज़ है सर। शुभ यात्रा!",
+          "roman": "Yeh to meraa farz hai sir. Shubh yaatraa!",
+          "en": "That is my duty, sir. Have a safe journey!",
+          "f": {
+            "hi": "यह तो मेरा फ़र्ज़ है मैडम। शुभ यात्रा!",
+            "roman": "Yeh to meraa farz hai madam. Shubh yaatraa!",
+            "en": "That is my duty, ma'am. Have a safe journey!"
+          }
         }
       ]
     },
@@ -533,53 +999,70 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरा मोबाइल नहीं मिल रहा है।",
-          "roman": "Meraa mobile naheen mil rahaa hai.",
-          "en": "I can't find my mobile phone."
+          "hi": "सुनिए, कृपया थोड़ा रुकिए! मेरा मोबाइल फ़ोन नहीं मिल रहा है।",
+          "roman": "Suniye, kripyaa thodaa rukiye! Meraa mobile phone naheen mil rahaa hai.",
+          "en": "Excuse me, please wait a moment! I cannot find my mobile phone."
         },
         {
           "role": "driver",
-          "hi": "क्या आपने सीट के नीचे देखा?",
-          "roman": "Kyaa aapne seat ke neeche dekhaa?",
-          "en": "Have you looked under the seat?"
+          "hi": "अरे, घबराइए मत सर। क्या आपने अपनी जेब और बैग में अच्छे से देख लिया?",
+          "roman": "Are, ghabraaiye mat sir. Kyaa aapne apnee jeb aur bag mein achchhe se dekh liyaa?",
+          "en": "Oh, don't panic sir. Have you checked properly in your pocket and bag?",
+          "f": {
+            "hi": "अरे, घबराइए मत मैडम। क्या आपने अपनी जेब और बैग में अच्छे से देख लिया?",
+            "roman": "Are, ghabraaiye mat madam. Kyaa aapne apnee jeb aur bag mein achchhe se dekh liyaa?",
+            "en": "Oh, don't panic ma'am. Have you checked properly in your pocket and bag?"
+          }
         },
         {
           "role": "passenger",
-          "hi": "जी, मिल गया। धन्यवाद।",
-          "roman": "Jee, mil gayaa. Dhanyavaad.",
-          "en": "Yes, I found it. Thank you."
+          "hi": "जी हाँ, दोनों जगह देख लिया, पर वहाँ नहीं है। शायद यहीं गिर गया है।",
+          "roman": "Jee haan, donon jagah dekh liyaa, par vahaan naheen hai. Shaayad yaheen gir gayaa hai.",
+          "en": "Yes, I checked both places, but it is not there. Maybe it fell right here."
         },
         {
           "role": "driver",
-          "hi": "कोई बात नहीं।",
-          "roman": "Koee baat naheen.",
-          "en": "You're welcome."
-        }
-      ]
-    },
-    {
-      "id": "d08s13",
-      "title_hi": "रास्ता बदलना",
-      "title_en": "Changing the route",
-      "situation": "The road is jammed, so you ask for another route.",
-      "lines": [
+          "hi": "आप चिंता मत कीजिए। क्या आपने सीट के नीचे देखा?",
+          "roman": "Aap chintaa mat keejiye. Kyaa aapne seat ke neeche dekhaa?",
+          "en": "Please don't worry. Did you check under the seat?"
+        },
         {
           "role": "passenger",
-          "hi": "इस रास्ते पर बहुत ट्रैफ़िक है। क्या कोई दूसरा रास्ता है?",
-          "roman": "Is raaste par bahut traffic hai. Kyaa koee doosraa raastaa hai?",
-          "en": "There is a lot of traffic on this road. Is there another route?"
+          "hi": "नहीं, वहाँ नहीं देखा। मैं अभी अपने फ़ोन की टॉर्च से देखता हूँ... ओह, जी हाँ, मिल गया! यह सीट के नीचे ही गिरा था।",
+          "roman": "Naheen, vahaan naheen dekhaa. Main abhee apne phone kee torch se dekhtaa hoon... Oh, jee haan, mil gayaa! Yeh seat ke neeche hee giraa thaa.",
+          "en": "No, I didn't check there. Let me check right now... Oh, yes, I found it! It had fallen right under the seat.",
+          "f": {
+            "hi": "नहीं, वहाँ नहीं देखा। मैं अभी अपने फ़ोन की टॉर्च से देखती हूँ... ओह, जी हाँ, मिल गया! यह सीट के नीचे ही गिरा था।",
+            "roman": "Naheen, vahaan naheen dekhaa. Main abhee apne phone kee torch se dekhtee hoon... Oh, jee haan, mil gayaa! Yeh seat ke neeche hee giraa thaa."
+          }
         },
         {
           "role": "driver",
-          "hi": "जी हाँ, एक दूसरा रास्ता है।",
-          "roman": "Jee haan, ek doosraa raastaa hai.",
-          "en": "Yes, there is another route."
+          "hi": "बहुत बढ़िया सर। उतरते समय सामान हमेशा एक बार जाँच लेना चाहिए।",
+          "roman": "Bahut badhiyaa sir. Utarte samay saamaan hameshaa ek baar jaanch lenaa chaahiye.",
+          "en": "Very good, sir. One should always check belongings once while getting off.",
+          "f": {
+            "hi": "बहुत बढ़िया मैडम। उतरते समय सामान हमेशा एक बार जाँच लेना चाहिए।",
+            "roman": "Bahut badhiyaa madam. Utarte samay saamaan hameshaa ek baar jaanch lenaa chaahiye.",
+            "en": "Very good, ma'am. One should always check belongings once while getting off."
+          }
         },
         {
           "role": "passenger",
-          "hi": "ठीक है, उसी रास्ते से चलिए।",
-          "roman": "Theek hai, usee raaste se chaliye.",
-          "en": "All right. Please take that route."
+          "hi": "जी बिल्कुल। आपकी मदद के लिए बहुत-बहुत धन्यवाद!",
+          "roman": "Jee bilkul. Aapkee madad ke liye bahut-bahut dhanyavaad!",
+          "en": "Yes, definitely. Thank you very much for your help!"
+        },
+        {
+          "role": "driver",
+          "hi": "कोई बात नहीं सर। आपका दिन शुभ हो!",
+          "roman": "Koee baat naheen sir. Aapkaa din shubh ho!",
+          "en": "No problem, sir. Have a nice day!",
+          "f": {
+            "hi": "कोई बात नहीं मैडम। आपका दिन शुभ हो!",
+            "roman": "Koee baat naheen madam. Aapkaa din shubh ho!",
+            "en": "No problem, ma'am. Have a nice day!"
+          }
         }
       ]
     },
@@ -591,27 +1074,55 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरी तबीयत ठीक नहीं लग रही है।",
-          "roman": "Meree tabeeyat theek naheen lag rahee hai.",
-          "en": "I'm not feeling well."
+          "hi": "सुनिए, कृपया थोड़ा रुकिए। मुझे बहुत चक्कर आ रहे हैं और मेरी तबीयत ठीक नहीं लग रही है।",
+          "roman": "Suniye, kripyaa thodaa rukiye. Mujhe bahut chakkar aa rahe hain aur meree tabeeyat theek naheen lag rahee hai.",
+          "en": "Excuse me, please stop for a moment. I am feeling very dizzy and I am not feeling well."
         },
         {
           "role": "driver",
-          "hi": "क्या मैं आपको अस्पताल ले चलूँ?",
-          "roman": "Kyaa main aapko aspataal le chaloon?",
-          "en": "Shall I take you to a hospital?"
+          "hi": "अरे सर, क्या हुआ? क्या आपको पानी चाहिए?",
+          "roman": "Are sir, kyaa huaa? Kyaa aapko paanee chaahiye?",
+          "en": "Oh sir, what happened? Do you need water?",
+          "f": {
+            "hi": "अरे मैडम, क्या हुआ? क्या आपको पानी चाहिए?",
+            "roman": "Are madam, kyaa huaa? Kyaa aapko paanee chaahiye?",
+            "en": "Oh ma'am, what happened? Do you need water?"
+          }
         },
         {
           "role": "passenger",
-          "hi": "जी, कृपया जल्दी चलिए।",
-          "roman": "Jee, kripyaa jaldee chaliye.",
-          "en": "Yes, please. Hurry."
+          "hi": "हाँ, थोड़ा पानी दीजिए। मुझे लगता है गर्मी की वजह से घबराहट हो रही है।",
+          "roman": "Haan, thodaa paanee deejiye. Mujhe lagtaa hai garmee kee vajah se ghabraahat ho rahee hai.",
+          "en": "Yes, please give me some water. I think I am feeling uneasy because of the heat."
         },
         {
           "role": "driver",
-          "hi": "घबराइए नहीं, हम अभी पहुँच जाते हैं।",
-          "roman": "Ghabraaiye naheen, hum abhee pahunch jaate hain.",
-          "en": "Don't worry. We'll be there soon."
+          "hi": "यह लीजिए पानी पीजिए। क्या मैं आपको पास के किसी अच्छे अस्पताल ले चलूँ?",
+          "roman": "Yeh leejiye paanee peejiye. Kyaa main aapko paas ke kisee achchhe aspataal le chaloon?",
+          "en": "Here, please drink this water. Should I take you to a good nearby hospital?"
+        },
+        {
+          "role": "passenger",
+          "hi": "जी हाँ, कृपया जल्दी चलिए। मुझे डॉक्टर को दिखाना होगा।",
+          "roman": "Jee haan, kripyaa jaldee chaliye. Mujhe doctor ko dikhaanaa hogaa.",
+          "en": "Yes please, go quickly. I will need to see a doctor."
+        },
+        {
+          "role": "driver",
+          "hi": "आप बिल्कुल घबराइए नहीं सर, बस पाँच मिनट की दूरी पर ही एक बड़ा अस्पताल है। हम अभी पहुँच जाते हैं।",
+          "roman": "Aap bilkul ghabraaiye naheen sir, bas paanch minute kee dooree par hee ek badaa aspataal hai. Hum abhee pahunch jaate hain.",
+          "en": "Please don't panic at all sir, there is a big hospital just five minutes away. We will reach right away.",
+          "f": {
+            "hi": "आप बिल्कुल घबराइए नहीं मैडम, बस पाँच मिनट की दूरी पर ही एक बड़ा अस्पताल है। हम अभी पहुँच जाते हैं।",
+            "roman": "Aap bilkul ghabraaiye naheen madam, bas paanch minute kee dooree par hee ek badaa aspataal hai. Hum abhee pahunch jaate hain.",
+            "en": "Please don't panic at all ma'am, there is a big hospital just five minutes away. We will reach right away."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "आपका बहुत-बहुत धन्यवाद।",
+          "roman": "Aapkaa bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
         }
       ]
     },
@@ -623,21 +1134,56 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरी ट्रेन छूटने वाली है। कृपया जल्दी चलिए।",
-          "roman": "Meree train chhootne vaalee hai. Kripyaa jaldee chaliye.",
-          "en": "My train is about to leave. Please drive quickly."
+          "hi": "सुनिए, मेरी ट्रेन बीस मिनट में छूटने वाली है। कृपया थोड़ा जल्दी चलिए।",
+          "roman": "Suniye, meree train bees minute mein chhootne vaalee hai. Kripyaa thodaa jaldee chaliye.",
+          "en": "Excuse me, my train is going to leave in twenty minutes. Please go a little faster."
         },
         {
           "role": "driver",
-          "hi": "मैं पूरी कोशिश करूँगा, लेकिन सुरक्षित तरीके से चलाऊँगा।",
-          "roman": "Main pooree koshish karoongaa, lekin surakshit tareeke se chalaaoongaa.",
-          "en": "I'll do my best, but I'll drive safely."
+          "hi": "जी सर, मैं समझ रहा हूँ। इस समय रास्ते में थोड़ा ट्रैफिक है।",
+          "roman": "Jee sir, main samajh rahaa hoon. Is samay raaste mein thodaa traffic hai.",
+          "en": "Yes sir, I understand. There is a bit of traffic on the way right now.",
+          "f": {
+            "hi": "जी मैडम, मैं समझ रहा हूँ। इस समय रास्ते में थोड़ा ट्रैफिक है।",
+            "roman": "Jee madam, main samajh rahaa hoon. Is samay raaste mein thodaa traffic hai.",
+            "en": "Yes ma'am, I understand. There is a bit of traffic on the way right now."
+          }
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "क्या हम समय पर स्टेशन पहुँच पाएँगे?",
+          "roman": "Kyaa hum samay par station pahunch paaenge?",
+          "en": "Will we be able to reach the station on time?"
+        },
+        {
+          "role": "driver",
+          "hi": "मैं एक छोटा रास्ता (शॉर्टकट) लेता हूँ। पूरी कोशिश करूँगा, लेकिन सुरक्षित तरीके से ही चलाऊँगा।",
+          "roman": "Main ek chhotaa raastaa (shortcut) letaa hoon. Pooree koshish karoongaa, lekin surakshit tareeke se hee chalaaoongaa.",
+          "en": "I will take a shorter route. I will try my best, but I will drive safely.",
+          "tts": "मैं एक छोटा रास्ता लेता हूँ। पूरी कोशिश करूँगा, लेकिन सुरक्षित तरीके से ही चलाऊँगा।"
+        },
+        {
+          "role": "passenger",
+          "hi": "जी बिल्कुल, सुरक्षा सबसे ज़रूरी है। बस मुख्य गेट पर ही उतार दीजिएगा।",
+          "roman": "Jee bilkul, surakshaa sabse zarooree hai. Bas mukhya gate par hee utaar deejiyegaa.",
+          "en": "Yes, definitely, safety is most important. Just drop me right at the main gate."
+        },
+        {
+          "role": "driver",
+          "hi": "आप निश्चिंत रहिए सर, हम दस मिनट में स्टेशन पहुँच जाएँगे।",
+          "roman": "Aap nishchint rahiye sir, hum das minute mein station pahunch jaaenge.",
+          "en": "Please rest assured sir, we will reach the station in ten minutes.",
+          "f": {
+            "hi": "आप निश्चिंत रहिए मैडम, हम दस मिनट में स्टेशन पहुँच जाएँगे।",
+            "roman": "Aap nishchint rahiye madam, hum das minute mein station pahunch jaaenge.",
+            "en": "Please rest assured ma'am, we will reach the station in ten minutes."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "आपका बहुत-बहुत धन्यवाद।",
+          "roman": "Aapkaa bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
         }
       ]
     }

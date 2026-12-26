@@ -126,6 +126,46 @@
       "hi": "टिकट",
       "roman": "ticket",
       "en": "ticket"
+    },
+    {
+      "hi": "खिड़की वाली सीट",
+      "roman": "khidkee vaalee seat",
+      "en": "window seat"
+    },
+    {
+      "hi": "पहचान पत्र",
+      "roman": "pehchaan patra",
+      "en": "ID card"
+    },
+    {
+      "hi": "शुल्क",
+      "roman": "shulk",
+      "en": "fee, charge"
+    },
+    {
+      "hi": "निःशुल्क",
+      "roman": "nihshulk",
+      "en": "free of charge"
+    },
+    {
+      "hi": "भुगतान",
+      "roman": "bhugtaan",
+      "en": "payment"
+    },
+    {
+      "hi": "प्रतीक्षालय",
+      "roman": "prateekshaalay",
+      "en": "waiting lounge"
+    },
+    {
+      "hi": "चिकित्सा दल",
+      "roman": "chikitsaa dal",
+      "en": "medical team"
+    },
+    {
+      "hi": "चक्कर",
+      "roman": "chakkar",
+      "en": "dizziness"
     }
   ],
   "scenes": [
@@ -143,8 +183,8 @@
         },
         {
           "role": "staff",
-          "hi": "आपका गंतव्य कौन-सा है?",
-          "roman": "Aapkaa gantavya kaun-saa hai?",
+          "hi": "आपको कहाँ जाना है?",
+          "roman": "Aapko kahaan jaanaa hai?",
           "en": "What is your destination?"
         },
         {
@@ -215,9 +255,9 @@
         },
         {
           "role": "staff",
-          "hi": "आपका बोर्डिंग पास तैयार है।",
-          "roman": "Aapkaa boarding pass taiyaar hai.",
-          "en": "Your boarding pass is ready."
+          "hi": "यह लीजिए। आपका बोर्डिंग पास तैयार है।",
+          "roman": "Yeh leejiye. Aapkaa boarding pass taiyaar hai.",
+          "en": "Here you go. Your boarding pass is ready."
         }
       ]
     },
@@ -229,33 +269,46 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या मुझे खिड़की वाली सीट मिल सकती है?",
-          "roman": "Kyaa mujhe khidkee vaalee seat mil saktee hai?",
-          "en": "Could I have a window seat, please?"
+          "hi": "नमस्ते, क्या मुझे खिड़की वाली सीट मिल सकती है?",
+          "roman": "Namaste, kyaa mujhe khidkee vaalee seat mil saktee hai?",
+          "en": "Hello, could I please get a window seat?"
         },
         {
           "role": "staff",
-          "hi": "मैं देखता हूँ।",
-          "roman": "Main dekhtaa hoon.",
-          "en": "Let me check."
+          "hi": "नमस्ते! कृपया अपना टिकट और पहचान पत्र दिखाएँ, मैं अभी देखता हूँ।",
+          "roman": "Namaste! Kripyaa apnaa ticket aur pehchaan patra dikhaaen, main abhee dekhtaa hoon.",
+          "en": "Hello! Please show me your ticket and ID, I will check right away."
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "जी ज़रूर, यह लीजिए। धन्यवाद।",
+          "roman": "Jee zaroor, yeh leejiye. Dhanyavaad.",
+          "en": "Yes sure, here you go. Thank you."
         },
         {
           "role": "staff",
-          "hi": "जी, एक सीट उपलब्ध है।",
-          "roman": "Jee, ek seat uplabdh hai.",
-          "en": "Yes, one is available."
+          "hi": "जी, आगे की कतार में एक खिड़की वाली सीट उपलब्ध है। क्या मैं उसे आपके लिए बुक कर दूँ?",
+          "roman": "Jee, aage kee kataar mein ek khidkee vaalee seat upalabdh hai. Kyaa main use aapke liye book kar doon?",
+          "en": "Yes, there is a window seat available in the front row. Should I book it for you?"
         },
         {
           "role": "passenger",
-          "hi": "बहुत धन्यवाद।",
-          "roman": "Bahut dhanyavaad.",
-          "en": "Thank you very much."
+          "hi": "जी हाँ, बिल्कुल। इसके लिए कोई अतिरिक्त शुल्क तो नहीं लगेगा?",
+          "roman": "Jee haan, bilkul. Iske liye koee atirikt shulk to naheen lagegaa?",
+          "en": "Yes, please. Will there be any extra charge for this?"
+        },
+        {
+          "role": "staff",
+          "hi": "नहीं, यह निःशुल्क है। यह लीजिए, आपका नया बोर्डिंग पास तैयार है। आपकी सीट नंबर 12A है।",
+          "roman": "Naheen, yeh nihshulk hai. Yeh leejiye, aapkaa nayaa boarding pass taiyaar hai. Aapkee seat number 12A hai.",
+          "en": "No, it is free of charge. Here you go, your new boarding pass is ready. Your seat number is 12A.",
+          "tts": "नहीं, यह निःशुल्क है। यह लीजिए, आपका नया बोर्डिंग पास तैयार है। आपकी सीट नंबर बारह ए है।"
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -263,37 +316,63 @@
       "id": "d02s4",
       "title_hi": "अतिरिक्त सामान का शुल्क",
       "title_en": "Paying for excess baggage",
-      "situation": "Your baggage is over the weight limit and you ask how much to pay.",
+      "situation": "Your bag is over the weight limit and you ask how much to pay and where.",
       "lines": [
         {
           "role": "staff",
-          "hi": "आपका सामान निर्धारित सीमा से अधिक है।",
-          "roman": "Aapkaa saamaan nirdhaarit seemaa se adhik hai.",
-          "en": "Your baggage exceeds the allowed weight limit."
+          "hi": "नमस्ते, आपका सामान निर्धारित सीमा से अधिक है।",
+          "roman": "Namaste, aapkaa saamaan nirdhaarit seemaa se adhik hai.",
+          "en": "Hello, your luggage exceeds the allowed limit."
         },
         {
           "role": "passenger",
-          "hi": "कितना अतिरिक्त वजन है?",
-          "roman": "Kitnaa atirikt vajan hai?",
-          "en": "How much extra weight do I have?"
+          "hi": "ओह, कितना अतिरिक्त वजन है?",
+          "roman": "Oh, kitnaa atirikt vajan hai?",
+          "en": "Oh, how much is the extra weight?"
         },
         {
           "role": "staff",
-          "hi": "चार किलोग्राम।",
-          "roman": "Chaar kilogram.",
-          "en": "You have four kilograms of excess baggage."
+          "hi": "आपके बैग में चार किलोग्राम अतिरिक्त वजन है।",
+          "roman": "Aapke bag mein chaar kilogram atirikt vajan hai.",
+          "en": "There is four kilograms of extra weight in your bag."
         },
         {
           "role": "passenger",
-          "hi": "मुझे कितना शुल्क देना होगा?",
-          "roman": "Mujhe kitnaa shulk denaa hogaa?",
-          "en": "How much do I need to pay?"
+          "hi": "ठीक है, मुझे इसके लिए कितना शुल्क देना होगा?",
+          "roman": "Theek hai, mujhe iske liye kitnaa shulk denaa hogaa?",
+          "en": "Okay, how much fee will I have to pay for this?"
         },
         {
           "role": "staff",
-          "hi": "कृपया भुगतान काउंटर पर शुल्क जमा कर दीजिए।",
-          "roman": "Kripyaa bhugtaan counter par shulk jamaa kar deejiye.",
-          "en": "Please pay the excess baggage fee at the payment counter."
+          "hi": "प्रति किलोग्राम ₹500 के हिसाब से कुल ₹2,000 का शुल्क लगेगा। क्या आप भुगतान करना चाहेंगे या कुछ सामान निकालना चाहेंगे?",
+          "roman": "Prati kilogram paanch sau rupaye ke hisaab se kul do hazaar rupaye kaa shulk lagegaa. Kyaa aap bhugtaan karnaa chaahenge yaa kuchh saamaan nikaalnaa chaahenge?",
+          "en": "At ₹500 per kilogram, the total fee will be ₹2,000. Would you like to pay or remove some items?",
+          "f": {
+            "hi": "प्रति किलोग्राम ₹500 के हिसाब से कुल ₹2,000 का शुल्क लगेगा। क्या आप भुगतान करना चाहेंगी या कुछ सामान निकालना चाहेंगी?",
+            "roman": "Prati kilogram paanch sau rupaye ke hisaab se kul do hazaar rupaye kaa shulk lagegaa. Kyaa aap bhugtaan karnaa chaahengee yaa kuchh saamaan nikaalnaa chaahengee?"
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "मैं शुल्क जमा कर दूँगा। मुझे कहाँ भुगतान करना होगा?",
+          "roman": "Main shulk jamaa kar doongaa. Mujhe kahaan bhugtaan karnaa hogaa?",
+          "en": "I will pay the fee. Where do I need to make the payment?",
+          "f": {
+            "hi": "मैं शुल्क जमा कर दूँगी। मुझे कहाँ भुगतान करना होगा?",
+            "roman": "Main shulk jamaa kar doongee. Mujhe kahaan bhugtaan karnaa hogaa?"
+          }
+        },
+        {
+          "role": "staff",
+          "hi": "कृपया पास वाले भुगतान काउंटर पर शुल्क जमा कर दीजिए और रसीद यहाँ दिखा दीजिए।",
+          "roman": "Kripyaa paas vaale bhugtaan counter par shulk jamaa kar deejiye aur raseed yahaan dikhaa deejiye.",
+          "en": "Please pay the fee at the nearby payment counter and show the receipt here."
+        },
+        {
+          "role": "passenger",
+          "hi": "जी ठीक है, धन्यवाद।",
+          "roman": "Jee theek hai, dhanyavaad.",
+          "en": "Alright, thank you."
         }
       ]
     },
@@ -375,31 +454,61 @@
       "id": "d02s7",
       "title_hi": "उड़ान में देरी",
       "title_en": "Flight delay",
-      "situation": "You ask when your flight will leave and learn it is delayed.",
+      "situation": "You ask when your flight will leave, learn it is delayed and look for a place to wait.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरी उड़ान कब रवाना होगी?",
-          "roman": "Meree udaan kab ravaanaa hogee?",
-          "en": "When will my flight depart?"
+          "hi": "नमस्ते, मेरी उड़ान कब रवाना होगी?",
+          "roman": "Namaste, meree udaan kab ravaanaa hogee?",
+          "en": "Hello, when will my flight depart?"
         },
         {
           "role": "staff",
-          "hi": "उड़ान लगभग एक घंटे विलंब से चलेगी।",
-          "roman": "Udaan lagbhag ek ghante vilamb se chalegee.",
-          "en": "Your flight has been delayed by about one hour."
+          "hi": "नमस्ते! कृपया अपना बोर्डिंग पास दिखाएँ। आपकी उड़ान खराब मौसम के कारण लगभग एक घंटे विलंब (देरी) से चलेगी।",
+          "roman": "Namaste! Kripyaa apnaa boarding pass dikhaaen. Aapkee udaan kharaab mausam ke kaaran lagbhag ek ghante vilamb (deree) se chalegee.",
+          "en": "Hello! Please show your boarding pass. Your flight is delayed by about an hour due to bad weather.",
+          "tts": "नमस्ते! कृपया अपना बोर्डिंग पास दिखाएँ। आपकी उड़ान खराब मौसम के कारण लगभग एक घंटे विलंब से चलेगी।"
         },
         {
           "role": "passenger",
-          "hi": "क्या कोई नई सूचना मिलेगी?",
-          "roman": "Kyaa koee naee soochnaa milegee?",
-          "en": "Will there be any further updates?"
+          "hi": "ओह, ठीक है। क्या समय बदलने पर कोई नई सूचना मिलेगी?",
+          "roman": "Oh, theek hai. Kyaa samay badalne par koee naee soochnaa milegee?",
+          "en": "Oh, okay. Will there be any new updates if the time changes?"
         },
         {
           "role": "staff",
-          "hi": "जी, घोषणा कर दी जाएगी।",
-          "roman": "Jee, ghoshnaa kar dee jaaegee.",
-          "en": "Yes, an announcement will be made."
+          "hi": "जी हाँ, जैसे ही बोर्डिंग शुरू होगी, घोषणा कर दी जाएगी और आपके फोन पर संदेश (SMS) भी आ जाएगा।",
+          "roman": "Jee haan, jaise hee boarding shuroo hogee, ghoshnaa kar dee jaaegee aur aapke phone par sandesh (SMS) bhee aa jaaegaa.",
+          "en": "Yes, as soon as boarding begins, an announcement will be made and you will also receive an SMS on your phone.",
+          "tts": "जी हाँ, जैसे ही बोर्डिंग शुरू होगी, घोषणा कर दी जाएगी और आपके फोन पर संदेश भी आ जाएगा।"
+        },
+        {
+          "role": "passenger",
+          "hi": "क्या तब तक मैं प्रतीक्षालय (Lounge) में बैठ सकता हूँ?",
+          "roman": "Kyaa tab tak main prateekshaalay (Lounge) mein baith saktaa hoon?",
+          "en": "Can I sit in the waiting lounge until then?",
+          "f": {
+            "hi": "क्या तब तक मैं प्रतीक्षालय (Lounge) में बैठ सकती हूँ?",
+            "roman": "Kyaa tab tak main prateekshaalay (Lounge) mein baith saktee hoon?",
+            "tts": "क्या तब तक मैं प्रतीक्षालय में बैठ सकती हूँ?"
+          },
+          "tts": "क्या तब तक मैं प्रतीक्षालय में बैठ सकता हूँ?"
+        },
+        {
+          "role": "staff",
+          "hi": "जी बिल्कुल, आप प्रतीक्षालय में आराम से इंतज़ार कर सकते हैं। असुविधा के लिए हमें खेद है।",
+          "roman": "Jee bilkul, aap prateekshaalay mein aaraam se intazaar kar sakte hain. Asuvidhaa ke liye hamen khed hai.",
+          "en": "Yes, of course, you can wait comfortably in the lounge. We apologize for the inconvenience.",
+          "f": {
+            "hi": "जी बिल्कुल, आप प्रतीक्षालय में आराम से इंतज़ार कर सकती हैं। असुविधा के लिए हमें खेद है।",
+            "roman": "Jee bilkul, aap prateekshaalay mein aaraam se intazaar kar saktee hain. Asuvidhaa ke liye hamen khed hai."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "कोई बात नहीं, जानकारी के लिए धन्यवाद।",
+          "roman": "Koee baat naheen, jaankaaree ke liye dhanyavaad.",
+          "en": "No problem, thank you for the information."
         }
       ]
     },
@@ -432,6 +541,12 @@
           "hi": "सीधे जाइए और दाईं ओर मुड़ जाइए।",
           "roman": "Seedhe jaaiye aur daaeen or mud jaaiye.",
           "en": "Go straight ahead and then turn right."
+        },
+        {
+          "role": "passenger",
+          "hi": "धन्यवाद",
+          "roman": "Dhanyavaad",
+          "en": "Thank you."
         }
       ]
     },
@@ -464,6 +579,12 @@
           "hi": "हमारा कर्मचारी आपको बोर्डिंग गेट तक ले जाएगा।",
           "roman": "Hamaaraa karmchaaree aapko boarding gate tak le jaaegaa.",
           "en": "One of our staff members will assist you to the boarding gate."
+        },
+        {
+          "role": "passenger",
+          "hi": "धन्यवाद",
+          "roman": "Dhanyavaad",
+          "en": "Thank you."
         }
       ]
     },
@@ -475,27 +596,56 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरी तबीयत ठीक नहीं लग रही है।",
-          "roman": "Meree tabeeyat theek naheen lag rahee hai.",
-          "en": "I am not feeling well."
+          "hi": "माफ़ कीजिए, मेरी तबीयत ठीक नहीं लग रही है।",
+          "roman": "Maaf keejiye, meree tabeeyat theek naheen lag rahee hai.",
+          "en": "Excuse me, I am not feeling well."
         },
         {
           "role": "staff",
-          "hi": "आपको क्या परेशानी है?",
-          "roman": "Aapko kyaa pareshaanee hai?",
-          "en": "What seems to be the problem?"
+          "hi": "क्या हुआ? आपको क्या परेशानी हो रही है?",
+          "roman": "Kyaa huaa? Aapko kyaa pareshaanee ho rahee hai?",
+          "en": "What happened? What discomfort are you having?"
         },
         {
           "role": "passenger",
-          "hi": "मुझे चक्कर आ रहे हैं।",
-          "roman": "Mujhe chakkar aa rahe hain.",
-          "en": "I feel dizzy."
+          "hi": "मुझे बहुत कमज़ोरी महसूस हो रही है और चक्कर आ रहे हैं।",
+          "roman": "Mujhe bahut kamzoree mahsoos ho rahee hai aur chakkar aa rahe hain.",
+          "en": "I am feeling very weak and dizzy."
         },
         {
           "role": "staff",
-          "hi": "कृपया बैठिए। मैं चिकित्सा दल को बुलाता हूँ।",
-          "roman": "Kripyaa baithiye. Main chikitsaa dal ko bulaataa hoon.",
-          "en": "Please have a seat. I will call the medical team."
+          "hi": "आप घबराइए मत, कृपया यहाँ आराम से बैठिए। मैं आपके लिए पानी लाता हूँ और तुरंत चिकित्सा दल (मेडिकल टीम) को बुलाता हूँ।",
+          "roman": "Aap ghabraaiye mat, kripyaa yahaan aaraam se baithiye. Main aapke liye paanee laataa hoon aur turant chikitsaa dal (medical team) ko bulaataa hoon.",
+          "en": "Don't worry, please sit down comfortably here. I will get you some water and call the medical team right away.",
+          "tts": "आप घबराइए मत, कृपया यहाँ आराम से बैठिए। मैं आपके लिए पानी लाता हूँ और तुरंत चिकित्सा दल को बुलाता हूँ।"
+        },
+        {
+          "role": "passenger",
+          "hi": "जी, बहुत धन्यवाद।",
+          "roman": "Jee, bahut dhanyavaad.",
+          "en": "Yes, thank you very much."
+        },
+        {
+          "role": "staff",
+          "hi": "क्या मैं आपके किसी साथी या परिवार के सदस्य को सूचित कर दूँ?",
+          "roman": "Kyaa main aapke kisee saathee yaa parivaar ke sadasya ko soochit kar doon?",
+          "en": "Should I inform any of your companions or family members?"
+        },
+        {
+          "role": "passenger",
+          "hi": "नहीं, मैं अकेला यात्रा कर रहा हूँ। बस डॉक्टर को जल्दी बुला दीजिए।",
+          "roman": "Naheen, main akelaa yaatraa kar rahaa hoon. Bas doctor ko jaldee bulaa deejiye.",
+          "en": "No, I am traveling alone. Just please call the doctor quickly.",
+          "f": {
+            "hi": "नहीं, मैं अकेली यात्रा कर रही हूँ। बस डॉक्टर को जल्दी बुला दीजिए।",
+            "roman": "Naheen, main akelee yaatraa kar rahee hoon. Bas doctor ko jaldee bulaa deejiye."
+          }
+        },
+        {
+          "role": "staff",
+          "hi": "डॉक्टर बस अभी पहुँचते ही होंगे। आप गहरी साँस लीजिए और आराम कीजिए।",
+          "roman": "Doctor bas abhee pahunchte hee honge. Aap gahree saans leejiye aur aaraam keejiye.",
+          "en": "The doctor will be here any moment. Take deep breaths and rest."
         }
       ]
     },
@@ -507,27 +657,41 @@
       "lines": [
         {
           "role": "announcer",
-          "hi": "यात्रियों से अनुरोध है कि वे तुरंत बोर्डिंग गेट संख्या 12 पर पहुँचें।",
-          "roman": "Yaatriyon se anurodh hai ki ve turant boarding gate sankhyaa baarah par pahunchen.",
-          "en": "Passengers are requested to proceed immediately to Boarding Gate 12."
+          "hi": "यात्रीगण कृपया ध्यान दें, दिल्ली जाने वाली उड़ान संख्या AI-402 के यात्रियों से अनुरोध है कि वे तुरंत बोर्डिंग गेट संख्या 12 पर पहुँचें।",
+          "roman": "Yaatreegan kripyaa dhyaan den, Dillee jaane vaalee udaan sankhyaa AI-402 ke yaatriyon se anurodh hai ki ve turant boarding gate sankhyaa baarah par pahunchen.",
+          "en": "Attention please, passengers of flight number AI-402 bound for Delhi are requested to proceed immediately to boarding gate number 12.",
+          "tts": "यात्रीगण कृपया ध्यान दें, दिल्ली जाने वाली उड़ान संख्या ए आई चार सौ दो के यात्रियों से अनुरोध है कि वे तुरंत बोर्डिंग गेट संख्या बारह पर पहुँचें।"
         },
         {
           "role": "passenger",
-          "hi": "क्या बोर्डिंग शुरू हो गई है?",
-          "roman": "Kyaa boarding shuroo ho gaee hai?",
-          "en": "Has boarding started?"
+          "hi": "माफ़ कीजिए, क्या इस उड़ान की बोर्डिंग शुरू हो गई है?",
+          "roman": "Maaf keejiye, kyaa is udaan kee boarding shuroo ho gaee hai?",
+          "en": "Excuse me, has boarding started for this flight?"
         },
         {
           "role": "staff",
-          "hi": "जी हाँ, कृपया शीघ्र आइए।",
-          "roman": "Jee haan, kripyaa sheeghra aaiye.",
-          "en": "Yes, it has. Please proceed quickly."
+          "hi": "जी हाँ, बोर्डिंग शुरू हो चुकी है और गेट कुछ ही देर में बंद होने वाला है। कृपया अपना बोर्डिंग पास और पहचान पत्र तैयार रखें और शीघ्र अंदर आइए।",
+          "roman": "Jee haan, boarding shuroo ho chukee hai aur gate kuchh hee der mein band hone vaalaa hai. Kripyaa apnaa boarding pass aur pehchaan patra taiyaar rakhen aur sheeghra andar aaiye.",
+          "en": "Yes, boarding has already started and the gate will be closing shortly. Please keep your boarding pass and ID ready and come inside quickly."
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "जी ज़रूर, यह लीजिए मेरा बोर्डिंग पास।",
+          "roman": "Jee zaroor, yeh leejiye meraa boarding pass.",
+          "en": "Yes sure, here is my boarding pass."
+        },
+        {
+          "role": "staff",
+          "hi": "धन्यवाद। आपकी सीट नंबर 15C है। आपकी यात्रा मंगलमय हो!",
+          "roman": "Dhanyavaad. Aapkee seat number 15C hai. Aapkee yaatraa mangalmay ho!",
+          "en": "Thank you. Your seat number is 15C. Have a pleasant journey!",
+          "tts": "धन्यवाद। आपकी सीट नंबर पंद्रह सी है। आपकी यात्रा मंगलमय हो!"
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद।",
+          "roman": "Bahut-bahut dhanyavaad.",
+          "en": "Thank you very much."
         }
       ]
     }

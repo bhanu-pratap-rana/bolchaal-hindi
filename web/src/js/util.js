@@ -9,7 +9,8 @@ export function h(tag, attrs = {}, ...kids) {
   }
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v == null || v === false) continue;
-    if (k === 'text') el.textContent = v;
+    if (k === 'class') { for (const c of String(v).split(/\s+/)) if (c) el.classList.add(c); } // joins the classes in the tag, never replaces them
+    else if (k === 'text') el.textContent = v;
     else if (k === 'html') el.innerHTML = v;
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'style' && typeof v === 'object') for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; }
@@ -35,11 +36,24 @@ export const store = {
       return raw == null ? (mem.has(key) ? mem.get(key) : fallback) : JSON.parse(raw);
     } catch { return mem.has(key) ? mem.get(key) : fallback; }
   },
+  /** An object, or an empty one: saved data of the wrong type must not empty a page */
+  map(key) { const v = this.get(key, null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
   set(key, value) {
     mem.set(key, value);
     try { localStorage.setItem('bch:' + key, JSON.stringify(value)); } catch { /* memory only */ }
   },
+  clear() {
+    mem.clear();
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('bch:')) localStorage.removeItem(k); } catch { /* memory only */ }
+  },
+  remove(key) {
+    mem.delete(key);
+    try { localStorage.removeItem('bch:' + key); } catch { /* memory only */ }
+  },
 };
+
+/** Tab title: "<page>: Bolchaal Hindi" */
+export const setTitle = (page) => { document.title = `${page}: Bolchaal Hindi`; };
 
 let statusTimer;
 /** Announce through the role="status" region (screen readers) */
@@ -107,7 +121,7 @@ const MARK_PATHS = {
   circle: '<circle cx="8" cy="8" r="6"/>', square: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>',
   diamond: '<path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/>', triangle: '<path d="M8 2 14.5 13.5H1.5z" stroke-linejoin="round"/>',
 };
-/** Speaker mark: filled in the speaker colour; the learner's mark is Hartal with a Syahi outline */
+/** Speaker mark: filled in the speaker colour; the learner's mark is the part colour with an ink outline */
 export function markEl(shape, you) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
@@ -116,19 +130,35 @@ export function markEl(shape, you) {
   return s;
 }
 
-const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('hi', { granularity: 'grapheme' }) : null;
-/** First visible character, safe for Devanagari conjuncts */
-export function initial(text) {
-  if (!text) return '?';
-  if (segmenter) for (const s of segmenter.segment(text)) return s.segment;
-  return text[0];
+const styles = {};
+/** Load css/<name>.css once and wait for it (the scene's stylesheet comes with the scene) */
+export function loadStyle(name) {
+  return (styles[name] ||= new Promise((ok, no) => {
+    const href = `css/${name}.css`;
+    let l = document.querySelector(`link[rel="stylesheet"][href="${href}"]`);
+    if (l?.sheet) { ok(); return; }
+    if (!l) { l = h('link', { rel: 'stylesheet', href }); document.head.append(l); }
+    l.addEventListener('load', ok);
+    l.addEventListener('error', () => { l.remove(); delete styles[name]; no(new Error(href)); });
+  }));
 }
 
-/** Run a DOM update inside a view transition when supported and motion is allowed. Resolves after the update. */
-export async function transition(update) {
+/** The scene's stylesheet stays loaded after a visit but only applies on scenes, so its rules never reach a page */
+export function useStyle(name, on) { const l = document.querySelector(`link[rel="stylesheet"][href="css/${name}.css"]`); if (l?.sheet) l.sheet.disabled = !on; }
+
+/** Run a DOM update inside a view transition when supported and motion is allowed. Resolves after the update; after() runs when the picture stands still.
+ *  The browser takes no taps while pictures travel, so the first page comes without, and a touch ends the travelling. */
+let drawn = false;
+export async function transition(update, after) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduce) { await update(); return; }
+  if (!document.startViewTransition || reduce || !drawn) { drawn = true; await update(); after?.(); return; }
   const t = document.startViewTransition(update);
-  t.ready.catch(() => {}); t.finished.catch(() => {}); // a newer navigation may skip this one
+  t.ready.catch(() => {}); // a newer navigation may skip this one
+  const cut = () => t.skipTransition();
+  addEventListener('pointerdown', cut, true);
+  t.finished.catch(() => {}).then(() => { removeEventListener('pointerdown', cut, true); after?.(); });
   try { await t.updateCallbackDone; } catch (e) { console.error(e); }
 }
+
+/** The learner has enlarged the text so far that this window holds less than a small phone does: rows wrap and nothing stays fixed */
+export const largeText = () => { const k = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; return k > 1.1 && (innerWidth / k < 375 || innerHeight / k < 580); };

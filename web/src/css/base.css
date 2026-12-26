@@ -1,0 +1,341 @@
+/* Bolchaal Hindi, base: fonts, tokens, the frame, and every shared part. Pages are in pages.css, the scene in scene.css (lazy).
+   The look: a printed travel magazine. Very large condensed Devanagari hangs from a headline string, photographs run to the
+   edge, flat stock colours, one per part of the course. Orange with ink on it is the only colour that means "press". */
+
+/* Anek by Ek Type, SIL Open Font License 1.1 (fonts/OFL-Anek-Devanagari.txt). "Anek C" is the condensed extra-bold cut for
+   anything that hangs or shouts; "Anek" is for reading. One Devanagari reading weight serves
+   400 to 800; it is declared once per Latin range, because a browser only joins faces whose weight ranges are the same. */
+@font-face{font-family:"Anek C";font-weight:800;font-display:swap;src:url(../fonts/anek-deva-c800.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"Anek C";font-weight:800;font-display:swap;src:url(../fonts/anek-lat-c800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2122}
+@font-face{font-family:Anek;font-weight:400 500;font-display:swap;src:url(../fonts/anek-deva-600.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Anek;font-weight:600 800;font-display:swap;src:url(../fonts/anek-deva-600.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Anek;font-weight:400 500;font-display:swap;src:url(../fonts/anek-lat-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2122}
+@font-face{font-family:Anek;font-weight:600 800;font-display:swap;src:url(../fonts/anek-lat-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2122}
+
+/* ---------- colour ----------
+   Constants, then the four stocks, then surfaces. A surface sets what may be printed on it:
+     --bg, --raise (a control or a sheet on it), --tint (hover, chosen row)
+     --text, --text-2 (secondary), --text-wait (words not spoken yet; still 4.5:1)
+     --line (3:1, edges of controls), --hair (decorative rule), --mark (3:1 graphic accent, never text), --ok, --no, --focus
+     --s1 to --s4 (speakers)
+   tools/check_contrast.py reads these blocks and checks every pair on every surface, on all four stocks, in both themes. */
+:root{
+  --ink:#0A1033; --white:#FFFFFF; --hot:#FF5B2E; --hot-lip:#B8330F; --on-hot:#0A1033;
+  --move:#FFC233; --city:#FF9DB4; --help:#8FD8BE; --folk:#A6D2FA; --page:#FFFFFF;
+  --bg:#F3F5FA; --raise:#FFFFFF; --tint:#E3E8F4;
+  --text:#0A1033; --text-2:#3B4468; --text-wait:#59628A;
+  --line:#6F79A0; --hair:#CBD2E4; --mark:#C93A12; --ok:#0B6B56; --no:#B3261E; --focus:#0A1033; --halo:#FFFFFF;
+  --s1:#0B6A69; --s2:#1F5F99; --s3:#9A2C55; --s4:#7A4A21;
+  color-scheme:light;
+}
+/* Dark theme: the page becomes ink, the stocks and the white sheets are dimmed. These two blocks must stay identical. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --move:#E8AC22; --city:#F2A0B4; --help:#7DC4AB; --folk:#92BDE4; --page:#D8DEEE;
+  --bg:#0A1033; --raise:#161D48; --tint:#202A5C;
+  --text:#F3F5FA; --text-2:#C2CAE6; --text-wait:#9AA4CE;
+  --line:#7C87B8; --hair:#2B3568; --mark:#FF7A52; --ok:#7ED6B4; --no:#FF9C88; --focus:#FFD37A; --halo:#0A1033;
+  --s1:#58CBC6; --s2:#8CC8F5; --s3:#FFA3BD; --s4:#E8B587;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --move:#E8AC22; --city:#F2A0B4; --help:#7DC4AB; --folk:#92BDE4; --page:#D8DEEE;
+  --bg:#0A1033; --raise:#161D48; --tint:#202A5C;
+  --text:#F3F5FA; --text-2:#C2CAE6; --text-wait:#9AA4CE;
+  --line:#7C87B8; --hair:#2B3568; --mark:#FF7A52; --ok:#7ED6B4; --no:#FF9C88; --focus:#FFD37A; --halo:#0A1033;
+  --s1:#58CBC6; --s2:#8CC8F5; --s3:#FFA3BD; --s4:#E8B587;
+  color-scheme:dark}
+/* the scene, the footer and any dark band: ink in both themes */
+.on-ink{
+  --bg:#0A1033; --raise:#161D48; --tint:#202A5C;
+  --text:#F3F5FA; --text-2:#C2CAE6; --text-wait:#9AA4CE;
+  --line:#7C87B8; --hair:#2B3568; --mark:#FF7A52; --ok:#7ED6B4; --no:#FF9C88; --focus:#FFD37A; --halo:#0A1033;
+  --s1:#58CBC6; --s2:#8CC8F5; --s3:#FFA3BD; --s4:#E8B587;
+  color-scheme:dark}
+/* printed on a stock colour or on a white sheet: ink in both themes */
+.on-stock,.on-page{
+  --raise:#FFFFFF; --tint:#FFFFFF;
+  --text:#0A1033; --text-2:#262E55; --text-wait:#343C63;
+  --line:#3B4468; --hair:#3B4468; --mark:#A32A08; --ok:#0A4A3B; --no:#7A140E; --focus:#0A1033; --halo:#FFFFFF;
+  --s1:#0A4A4A; --s2:#163F70; --s3:#6E1B3A; --s4:#553213;
+  color-scheme:light}
+.on-stock{--bg:var(--stock)} .on-page{--bg:var(--page)}
+.on-ink,.on-stock,.on-page{background-color:var(--bg);color:var(--text)}
+/* one colour per part of the course (js/parts.js) */
+:root{--stock:var(--move)}
+.move,body[data-part="move"]{--stock:var(--move)} .city,body[data-part="city"]{--stock:var(--city)}
+.help,body[data-part="help"]{--stock:var(--help)} .folk,body[data-part="folk"]{--stock:var(--folk)}
+
+/* ---------- measures ---------- */
+:root{
+  --f:Anek,Arial,system-ui,sans-serif; --f-big:"Anek C",Anek,"Arial Narrow",sans-serif;
+  --pad:20px;                                       /* side margin of a page */
+  --edge:max(var(--pad),env(safe-area-inset-left));
+  --fs:1.0625rem; --fs-s:.9375rem; --fs-meta:.875rem; /* 14 px floor: nothing is smaller */
+  --fs-ro:1.375rem; --fs-en:1.125rem;               /* Roman and English under a hanging phrase */
+  --fs-h2:clamp(3.5rem,16vw,9rem); --fs-h3:2.25rem; /* display headings, set in --f-big */
+  --rest:0 1px 1px rgb(4 7 26/.12),0 2px 5px rgb(4 7 26/.1);
+  --raised:0 1px 1px rgb(4 7 26/.12),0 5px 9px rgb(4 7 26/.12),0 18px 34px rgb(4 7 26/.18);
+  --held:0 2px 2px rgb(4 7 26/.1),0 16px 22px rgb(4 7 26/.16),0 44px 64px rgb(4 7 26/.3);
+  --player-h:0px;                                   /* height of a bar fixed to the bottom, measured by the scene */
+  --z-bar:60;
+}
+@media (min-width:700px){:root{--pad:36px;--fs-ro:1.625rem;--fs-en:1.25rem}}
+@media (min-width:1200px){:root{--pad:56px;--fs-ro:1.75rem;--fs-en:1.375rem;--fs-h3:3rem}}
+
+/* ---------- reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overflow:hidden scroll;-webkit-text-size-adjust:100%;font-synthesis:none;background:var(--bg);scroll-padding:8px 0 calc(var(--player-h) + 8px)}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip;background:var(--bg);color:var(--text);
+  font:500 var(--fs)/1.45 var(--f);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol,ul,figure,fieldset{margin:0;padding:0;border:0;min-width:0}
+ol,ul{list-style:none}
+h1,h2,h3{font-weight:700;line-height:1.2;text-wrap:balance}
+b,strong{font-weight:700}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+[lang="hi"]{line-height:1.4}
+/* display type: page and section headings, day numbers. Room above for the signs that stand on the headline */
+.big{font-family:var(--f-big);font-weight:800;line-height:1.12;text-wrap:balance}
+.big[lang="hi"]{line-height:1.3}
+.big:not([lang="hi"]){line-height:.98}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hint{color:var(--text-2);font-size:var(--fs-s);line-height:1.4}
+.ai{color:var(--text-2);font-size:var(--fs-s);line-height:1.4} /* "<voice>, AI voice": beside every play key */
+:focus{outline:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 3px var(--halo)!important;border-radius:6px}
+main:focus,h1[tabindex="-1"]:focus{outline:0;box-shadow:none!important}
+.skip{position:fixed;left:12px;top:12px;z-index:99;padding:12px 18px;background:var(--white);color:var(--ink);transform:translateY(-200%)}
+.skip:focus{transform:none}
+
+/* ---------- the page ----------
+   main has no padding of its own: its children sit on the side margin, and a child with data-bleed runs to both edges. */
+main{flex:1 0 auto;display:block;padding-bottom:56px}
+main:has(>[data-bleed]:last-child){padding-bottom:0}
+main>*{margin-inline:var(--edge)}
+main>[data-bleed]{margin-inline:0}
+
+/* ---------- masthead: the owner's badge, never redrawn; tabs of white card ----------
+   In the flow on the part colour; over the picture when a page opens with one (main > [data-bleed="photo"]). */
+.bar{position:relative;z-index:var(--z-bar);display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;padding:10px var(--edge) 12px}
+.badge{display:block;flex:none;width:104px;margin:-4px auto 0 -8px;border-radius:50%}
+.badge img{width:100%}
+.badge,.badge img{height:auto;aspect-ratio:1} /* the artwork is never stretched */
+.bar-nav{display:flex;gap:4px}
+.tab{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:5px 14px 0;border:0;border-radius:4px;background:var(--white);color:var(--ink);
+  font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--rest);touch-action:manipulation}
+.tab[aria-current]{background:var(--ink);color:var(--white)}
+.on-ink .tab[aria-current]{background:var(--tint)}
+.tab.icon{padding:0;width:44px}
+.tab .i{width:24px;height:24px}
+/* the persistent notice that this is a preview: 44 px to press */
+.preview-chip{position:absolute;right:var(--edge);top:58px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+.preview-chip>span{display:block;padding:4px 10px 1px;border-radius:4px;background:var(--ink);color:var(--white);font-size:var(--fs-meta);font-weight:700;line-height:1.4}
+body:has(main>[data-bleed="photo"]) .bar{height:0;padding-block:0;flex-wrap:nowrap;pointer-events:none} /* no height, so an open notice above still pushes both down */
+body:has(main>[data-bleed="photo"]) .bar>:not(.preview-chip){margin-top:12px}
+body:has(main>[data-bleed="photo"]) .bar>*{pointer-events:auto}
+@media (max-width:419px){.bar{flex-wrap:nowrap}.badge{width:84px}.bar-nav .tab{padding-inline:8px;font-size:var(--fs-s)}}
+@media (max-width:374px){[data-nav="passport"]{display:none}}
+@media (max-width:339px){.badge{width:72px}.bar-nav,.bar{gap:3px}.tab{padding-inline:7px}}
+@media (min-width:700px){.badge{width:150px}.bar{padding-top:14px}.preview-chip{top:62px}.tab{padding-inline:16px}}
+@media (min-width:1200px){.badge{width:190px}}
+/* enlarged text: the masthead takes the rows it needs, and pushes a picture down instead of lying on it */
+:root[data-large] body:not([data-route="scene"]) .bar{height:auto;flex-wrap:wrap;padding-block:10px 12px;&>*{margin-top:0}& .bar-nav{flex-wrap:wrap}& .preview-chip{position:static}}
+/* a compact masthead: the badge gives up its size, not its place */
+body[data-bar="small"] .badge{width:72px}
+/* a slow network: a line of the string waits at the top edge */
+.wait{position:fixed;left:0;right:0;top:0;z-index:70;height:5px;background:var(--hot)}
+
+.banner{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px var(--edge);background:var(--ink);color:var(--white);font-size:var(--fs-s)}
+.banner p{flex:1 1 200px}
+.review-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.review-tools input{max-width:180px}
+
+.foot{display:grid;gap:28px;padding:44px var(--edge) calc(56px + env(safe-area-inset-bottom));font-size:var(--fs-s)}
+.foot>.badge{width:150px;margin:0}
+.foot>div{display:grid;gap:8px;align-content:start;max-width:36em}
+.foot h2{font-size:var(--fs)}
+.foot :is(a,button){display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;font-weight:700;text-align:left;
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+@media (min-width:900px){.foot{grid-template-columns:170px 1.2fr 1fr auto;gap:48px}}
+
+/* ---------- things to press ---------- */
+.i{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.i.solid{fill:currentColor;stroke:none}
+/* .btn a white key; .btn.hot the one main action. --p (0..1) is how far it is pressed (js/physics.js) */
+.btn{--p:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:7px 22px 3px;border:0;border-radius:8px;
+  background:var(--white);color:var(--ink);font-weight:700;font-size:var(--fs);line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:inset 0 0 0 1px rgb(10 16 51/.14),0 calc(4px - var(--p)*4px) 0 #8E97BA,0 calc(9px - var(--p)*6px) 14px rgb(4 7 26/.2)}
+.btn.hot{background:var(--hot);color:var(--on-hot);box-shadow:inset 0 1.5px 0 rgb(255 255 255/.5),0 calc(4px - var(--p)*4px) 0 var(--hot-lip),0 calc(9px - var(--p)*6px) 14px rgb(4 7 26/.26)}
+.btn.large{min-height:58px;padding-inline:28px;font-size:1.1875rem}
+.btn .i{width:20px;height:20px;margin-top:-4px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+/* .key the round play key (js/voice.js playKey): always orange with ink, everywhere. .sm 52, .key 64, .xl 76 px */
+.key{--p:0;position:relative;flex:none;display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;color:var(--on-hot);cursor:pointer;
+  background:radial-gradient(circle at 36% 22%,#FF8A5F,var(--hot) 58%);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  box-shadow:0 calc(5px - var(--p)*5px) 0 var(--hot-lip),0 calc(12px - var(--p)*8px) calc(16px - var(--p)*8px) rgb(4 7 26/.34),inset 0 1.5px 0 rgb(255 255 255/.6)}
+.key.sm{width:52px;height:52px}.key.xl{width:76px;height:76px}
+.key .i{grid-area:1/1;width:44%;height:44%}
+.key .i-stop,.key.on .i-play{opacity:0}.key.on .i-stop{opacity:1}
+.key .ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(var(--ink) calc(var(--prog,0)*1turn),transparent 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.key.on .ring{opacity:1}
+.key[disabled]{opacity:.55;cursor:progress}
+/* .tool a quiet key: an icon, or an icon over a word. Pressed: white card */
+.tool{display:inline-grid;place-items:center;align-content:center;gap:2px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;touch-action:manipulation;flex:none}
+.tool .i{width:26px;height:26px}
+.tool span{font-size:var(--fs-meta);font-weight:700;line-height:1.1}
+.tool:has(span){min-width:62px;min-height:56px;padding:4px 8px 0}
+.tool[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.tool[disabled]{opacity:.45;cursor:default}
+@media (hover:hover){.tool:not([aria-pressed="true"]):hover{background:var(--tint)}}
+/* .go a link that moves on; .link-btn a plain text button */
+.go,.link-btn{display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;font-weight:700;line-height:1.2;cursor:pointer;
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+/* .seg one choice of a few: buttons with aria-pressed, or radio labels */
+.seg{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+.seg button,.seg label>span{display:grid;place-items:center;min-width:44px;min-height:44px;padding:6px 14px 2px;border:0;border-radius:6px;background:var(--raise);color:var(--text);
+  font-weight:700;line-height:1.25;text-align:center;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line);touch-action:manipulation}
+.seg :is(button[aria-pressed="true"],input:checked+span){background:var(--text);color:var(--bg);box-shadow:none}
+.seg.on-stock-choice :is(button[aria-pressed="true"],input:checked+span){background:var(--ink);color:var(--white)}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 3px var(--halo)}
+/* fields */
+:is(input[type="search"],input[type="text"],select,textarea){width:100%;min-width:0;min-height:50px;padding:5px 14px 1px;border:2px solid var(--line);border-radius:6px;background:var(--raise);color:var(--text)}
+textarea{padding-top:10px}
+::placeholder{color:var(--text-wait);opacity:1}
+.switch{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;margin:0;cursor:pointer;border:2px solid var(--line);background:var(--raise)}
+.switch input[type="checkbox"]{width:50px;height:30px;border-radius:15px;background:radial-gradient(circle,var(--line) 9px,transparent 9.5px) -10px center/100% 100% no-repeat var(--raise)}
+.switch input[type="checkbox"]:checked{border-color:var(--text);background:radial-gradient(circle,var(--bg) 9px,transparent 9.5px) 10px center/100% 100% no-repeat var(--text)}
+.switch input[type="radio"]{width:24px;height:24px;border-radius:50%}
+.switch input[type="radio"]:checked{border:7px solid var(--text)}
+details>summary{display:flex;align-items:center;min-height:44px;font-weight:700;cursor:pointer}
+
+/* ---------- photographs (js/photo.js) ---------- */
+.ph{position:relative;display:block;overflow:hidden;background-color:var(--stock)}
+.ph>img{width:100%;height:100%;object-fit:cover}
+.ph.shade::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(4 7 26/.12),transparent 34%,rgb(4 7 26/.12) 50%,rgb(4 7 26/.78))} /* white text at the foot of a photo */
+.credit{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-meta);text-underline-offset:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ph>img{filter:brightness(.86)}}
+:root[data-theme="dark"] .ph>img{filter:brightness(.86)}
+
+/* ---------- printed stock: grain, a lit edge, the soft roll into the spine. Give it a surface (.on-stock, .on-page, .on-ink) ---------- */
+.print{background-image:url(../img/grain.png),linear-gradient(90deg,rgb(4 7 26/.17),rgb(4 7 26/.05) 1.6%,rgb(255 255 255/.34) 4.5%,rgb(255 255 255/0) 12%),linear-gradient(170deg,rgb(255 255 255/.2),rgb(255 255 255/0) 42%,rgb(4 7 26/.05))}
+.on-ink.print{background-image:url(../img/grain.png)}
+
+/* ---------- the hanging phrase (js/line.js) ---------- */
+.hang{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hang-line{position:relative;padding-bottom:calc(var(--pull,0px)*.25)}
+.holdable .hang-line{padding-bottom:var(--pull,0px)} /* the room a pulled phrase uses: it never covers the Roman or English */
+.hang-line p{font-family:var(--f-big);font-weight:800;line-height:1.3;word-spacing:-.02em;text-wrap:balance}
+.is-long .hang-line p{font-family:var(--f);font-weight:700;line-height:1.42}
+.is-roman .hang-line p{line-height:1.16}
+.hw{display:inline-block;position:relative;white-space:nowrap;padding:0;border:0;background:none;font:inherit;line-height:inherit;color:inherit;text-align:inherit}
+button.hw{cursor:pointer}
+.hang.holdable .hang-line{cursor:grab;touch-action:pan-y}.hang.held .hang-line{cursor:grabbing}
+.wire{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wire path{fill:none;stroke:currentColor;stroke-linecap:round}
+.wire line{stroke:currentColor;stroke-linecap:round}
+.wire .now{stroke:var(--mark)}
+.hang-ro{font-size:var(--fs-ro);font-weight:700;line-height:1.35;text-wrap:balance}
+.hang-en{margin-top:4px;font-size:var(--fs-en);line-height:1.4;text-wrap:pretty}
+.is-long .hang-ro{font-size:max(1.25rem,var(--fs-ro)*.8)}
+.is-long .hang-en{font-size:var(--fs)}
+body[data-english="false"] .hang-en{display:none}
+/* while the voice speaks: words to come are lighter (4.5:1), the spoken word is heavy and underlined, so it never rests on colour alone */
+.talking :is(.hw,.rw):not(.said){color:var(--text-wait)}
+.rw{text-decoration:underline transparent;text-decoration-thickness:.12em;text-underline-offset:.2em}
+.rw.now{text-decoration-color:var(--mark)}
+.hw.ghost{color:transparent!important}
+.hw.ghost::after{content:"";position:absolute;inset:.62em .06em auto;height:.6em;border-radius:.08em;background:var(--hair);opacity:.5}
+.hw.ghost.slot::after{background:var(--stock);opacity:1}
+
+/* ---------- lines in a list (words, search results, the script of a scene) ---------- */
+.t-hi,.wh,.ph-hi{font-size:1.5rem;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.t-ro,.wr,.ph-ro{font-size:1.25rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.t-en,.we,.ph-en{line-height:1.4;color:var(--text-2);overflow-wrap:anywhere}
+.situation{max-width:36em;color:var(--text-2);text-wrap:pretty}
+/* who speaks: mark (shape), name, "<voice>, AI voice". Colour only repeats what the mark and the name say */
+.cast{display:flex;flex-wrap:wrap;gap:4px 24px}
+.cast .who{display:flex;align-items:center;gap:8px;min-height:32px}
+.nm{font-weight:700}
+.cast .vn{color:var(--text-2);font-size:var(--fs-s)}
+.mk{flex:none;width:16px;height:16px;fill:var(--c);stroke:none}
+.mk.you{fill:var(--stock);stroke:var(--text);stroke-width:1.75}
+
+/* ---------- deck and rail (js/touch.js) ---------- */
+.deck,.rail{user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}
+.deck.dragging,.rail.dragging{cursor:grabbing}
+.deck{position:relative;isolation:isolate;display:grid}
+.deck>*{--lift:0;--under:0;grid-area:1/1;position:relative;overflow:hidden;transform-origin:50% 100%;backface-visibility:hidden}
+.deck>[data-under]>*{visibility:hidden}
+.deck>*::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.38),rgb(255 255 255/0) 34%,rgb(4 7 26/.22));opacity:var(--lift)}
+.deck>*::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:var(--ink);opacity:calc(var(--under)*.34)}
+.rail{overflow:clip;overflow-clip-margin:30px}
+.rail>.track{display:flex;align-items:flex-start;width:max-content;gap:12px;padding-inline:var(--edge);will-change:transform}
+.rail>.track>*{flex:none;transform:rotate(var(--lean,0deg));transform-origin:50% 0}
+
+/* ---------- sheets (js/sheet.js) ---------- */
+dialog{border:0;padding:0;background:var(--raise);color:var(--text)}
+dialog::backdrop{background:rgb(4 7 26/.62)}
+.sheet{width:min(600px,100vw);max-width:none;max-height:92dvh;margin:auto;border-radius:10px;overscroll-behavior:contain;box-shadow:var(--held)}
+.sheet-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 14px 8px 24px;background:var(--raise);touch-action:none}
+.sheet-head h2{font-size:1.5rem}
+.sheet-body{display:grid;gap:22px;padding:6px 24px calc(26px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:var(--fs);margin-bottom:6px}
+@media (max-width:699px){.sheet{width:100vw;margin:auto 0 0;border-radius:14px 14px 0 0}
+  .sheet-head{padding-top:22px}.sheet-head::before{content:"";position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}}
+@media (min-width:900px){.sheet.side{height:100dvh;max-height:none;width:min(480px,100vw);margin:0 0 0 auto;border-radius:0}}
+fieldset{display:grid;gap:8px}
+legend{padding:0;margin-bottom:6px;font-weight:700}
+.sheet li{padding:3px 0;color:var(--text-2);font-size:var(--fs-s)}
+.gloss-word{font:800 3.5rem/1.3 var(--f-big);overflow-wrap:anywhere}
+.gloss-roman{font-size:1.5rem;font-weight:700}
+.gloss-en{font-size:var(--fs-en)}
+.gloss-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.rep-line [lang="hi"]{font-size:1.5rem;font-weight:700}
+
+/* ---------- states ---------- */
+.state{display:grid;gap:14px;justify-items:start;align-content:start;max-width:42rem;padding:28px 0}
+.state[aria-busy]{min-height:80dvh}
+.state h1{font:800 clamp(2.75rem,10vw,5rem)/1 var(--f-big)}
+.acts{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.crumbs{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;font-weight:700;font-size:var(--fs-s)}
+.crumbs a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;text-underline-offset:5px}
+.toast{position:fixed;left:50%;bottom:calc(var(--player-h) + 24px);transform:translateX(-50%);z-index:80;width:max-content;max-width:calc(100vw - 32px);padding:13px 20px 9px;border-radius:8px;background:var(--ink);color:var(--white);font-weight:700;box-shadow:0 0 0 2px var(--white),var(--raised)}
+.noscript{padding:24px}
+
+/* ---------- script choice ---------- */
+body[data-script="roman"] [data-hi-only],body[data-script="hindi"] [data-ro-only]{display:none!important}
+
+/* ---------- motion: opt-in only. Gestures are springs in js/; CSS moves transform and opacity, nothing else ---------- */
+@keyframes pulse{50%{opacity:.3}}
+@keyframes vt-up{from{transform:translateY(90px);opacity:0}30%{opacity:1}}
+@keyframes vt-in{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .wait{animation:pulse 1s infinite}
+  .key :is(.i,.ring){transition:opacity 120ms}
+  .sheet[open]{animation:vt-up 340ms cubic-bezier(.2,.9,.25,1)}
+  /* the photograph travels from a link to the page it opens (js/app.js names it "photo") */
+  ::view-transition-group(photo){animation-duration:460ms;animation-timing-function:cubic-bezier(.2,.9,.25,1);overflow:clip;z-index:1}
+  ::view-transition-old(photo),::view-transition-new(photo){height:100%;width:100%;object-fit:cover;animation-duration:220ms}
+  ::view-transition-old(root){animation:none}
+  ::view-transition-new(root){animation:vt-in 260ms both}
+  ::view-transition-group(bar){animation-duration:300ms;z-index:2}
+}
+.bar{view-transition-name:bar}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  .rail>.track>*{transform:none}}
+
+/* Forced colours (Windows High Contrast): state that rests on a fill is drawn with system colours */
+@media (forced-colors:active){
+  .btn,.key,.tab,.tool{border:2px solid ButtonText}.btn.hot,.key{border-color:Highlight}
+  :is(.tab[aria-current],.tool[aria-pressed="true"],.seg button[aria-pressed="true"],.seg input:checked+span){forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .badge{forced-color-adjust:none}
+  .rw.now{text-decoration-color:Highlight}
+  .wait{forced-color-adjust:none;background:Highlight}
+}

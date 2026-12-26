@@ -1,9 +1,12 @@
 // Course data: a small index (course.json) plus one file per lesson, loaded on demand.
+// index.html starts the first requests before any module has loaded (window.bchBoot); they are used once, here.
+const boot = window.bchBoot || {};
+const early = (key, id) => { const b = boot[key]; if (!b || (id && b.id !== id)) return null; boot[key] = null; return b.res; };
 let coursePromise;
 const lessons = new Map();
 
 export function loadCourse() {
-  coursePromise ||= fetch('data/course.json', { cache: 'no-cache' }).then((r) => {
+  coursePromise ||= (early('course') || fetch('data/course.json', { cache: 'no-cache' })).then((r) => {
     if (!r.ok) throw new Error(`course.json ${r.status}`);
     return r.json();
   });
@@ -12,7 +15,7 @@ export function loadCourse() {
 
 export function loadLesson(id) {
   if (!lessons.has(id)) {
-    lessons.set(id, fetch(`data/lessons/${id}.json`).then((r) => {
+    lessons.set(id, (early('lesson', id) || fetch(`data/lessons/${id}.json`)).then((r) => {
       if (!r.ok) throw new Error(`${id}.json ${r.status}`);
       return r.json();
     }).catch((e) => { lessons.delete(id); throw e; }));
@@ -22,14 +25,13 @@ export function loadLesson(id) {
 
 /** Text of a line for the chosen learner variant ('m' | 'f') */
 export function lineText(line, v) {
-  if (v === 'f' && line.f) return { hi: line.f.hi, roman: line.f.roman, en: line.en, fem: true };
+  if (v === 'f' && line.f) return { hi: line.f.hi, roman: line.f.roman, en: line.f.en || line.en, fem: true };
   return { hi: line.hi, roman: line.roman, en: line.en, fem: false };
 }
 
-/** Every audio URL a lesson needs (both variants + vocabulary), for offline packs */
-export function lessonAssets(lesson) {
-  const urls = new Set([`data/lessons/${lesson.id}.json`]);
-  for (const s of lesson.scenes) for (const v of Object.values(s.variants)) urls.add('media/' + v.audio);
+/** Every file a lesson needs for one learner variant (scenes, word clips, photos), for offline packs */
+export function lessonFiles(lesson, v) {
+  const urls = new Set(lesson.scenes.map((s) => 'media/' + (s.variants[v] || s.variants.m).audio));
   for (const w of lesson.vocab || []) if (w.audio) urls.add('media/' + w.audio);
-  return [...urls];
+  return [...urls, ...(lesson.photos || [])];
 }

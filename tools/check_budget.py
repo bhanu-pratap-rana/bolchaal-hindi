@@ -7,14 +7,17 @@ Reads dist/ and compares what a first visit costs with the ceilings in tools/bud
 (level 9), fonts and audio raw, as the host serves them. Exits 1 if any figure is over its ceiling.
 
 What is counted:
-- home_text_gzip: index.html, the stylesheet, every JS module statically imported from js/app.js (import() is lazy
-  and not counted), data/course.json, plus sw.js, the manifest and the icon that the page also requests.
+- home_text_gzip: index.html, css/base.css and css/pages.css, every JS module statically imported from js/app.js and from
+  js/home.js (home's own script; other import()s are lazy and not counted), data/course.json, plus sw.js, the manifest
+  and the icon that the page also requests.
+- home_images: the badge and the first cover's photo, at the larger size of each.
 - home_js_raw: the same JS modules, raw: the script a browser parses and runs on home.
-- fonts_count / fonts_raw: the woff2 files app.css declares in @font-face (all are used on first-run home).
+- fonts_count / fonts_raw: the woff2 files base.css declares in @font-face (all are used on first-run home).
 - first_load: home_text_gzip + fonts_raw.
 - sw_install_extra: the service-worker shell minus what home already loaded. Fonts are not counted again because the
   worker precaches them with the default cache mode (seen as one request per font in Chromium; not checked elsewhere).
-- first_run_prefetch: day 1's lesson JSON (gzip) and the man variant's first scene audio, which home idle-prefetches.
+- first_run_prefetch: day 1's lesson JSON (gzip) and the man variant's audio that "Start day 1" plays first (course.open, the
+  passport desk; without one the first scene), which home idle-prefetches.
 - lesson_json_max / scene_audio_max: the largest single lesson file (raw) and scene MP3.
 """
 from __future__ import annotations
@@ -64,20 +67,22 @@ def shell_files(dist: Path) -> list[str]:
 
 
 def measure(dist: Path = DIST) -> dict[str, int]:
-    js = module_graph(dist / "js" / "app.js")
-    css = dist / "css" / "app.css"
+    course = json.loads((dist / "data" / "course.json").read_text(encoding="utf-8"))
+    js = sorted({*module_graph(dist / "js" / "app.js"), *module_graph(dist / "js" / "home.js")})
+    css = dist / "css" / "base.css"
     fonts = [(css.parent / u).resolve() for u in dict.fromkeys(FONT_URL.findall(css.read_text(encoding="utf-8")))]
-    home = [dist / "index.html", css, *js, dist / "data" / "course.json", dist / "sw.js",
-            dist / "manifest.webmanifest", dist / "icon.svg"]
+    home = [dist / "index.html", css, dist / "css" / "pages.css", *js, dist / "data" / "course.json", dist / "sw.js",
+            dist / "manifest.webmanifest", dist / "favicon.svg"]
     home = [p.resolve() for p in home if p.exists()]
     home_text = sum(wire(p) for p in home)
     fonts_raw = sum(p.stat().st_size for p in fonts if p.exists())
-    loaded = set(home) | set(fonts)
+    first = ((course.get("covers") or [None])[0] or course.get("hero") or {}).get("day") or (course["days"][0]["id"] if course["days"] else "")
+    images = [p for p in (dist / "img" / "badge.webp", dist / "photos" / f"{first}.webp") if p.exists()]
+    loaded = set(home) | set(fonts) | {p.resolve() for p in images}
     extra = [dist / f for f in shell_files(dist)]
     sw_extra = sum(wire(p) for p in extra if p.exists() and p.resolve() not in loaded)
-    course = json.loads((dist / "data" / "course.json").read_text(encoding="utf-8"))
     prefetch = 0
-    hero = course.get("hero")
+    hero = course.get("open") or course.get("hero")
     if hero:
         prefetch = gz((dist / "data" / "lessons" / f"{hero['day']}.json").read_bytes())
         audio = dist / "media" / hero["audio"]["m"]
@@ -89,6 +94,7 @@ def measure(dist: Path = DIST) -> dict[str, int]:
         "home_js_raw": sum(p.stat().st_size for p in js),
         "fonts_count": len(fonts),
         "fonts_raw": fonts_raw,
+        "home_images": sum(p.stat().st_size for p in images),
         "first_load": home_text + fonts_raw,
         "sw_install_extra": sw_extra,
         "first_run_prefetch": prefetch,

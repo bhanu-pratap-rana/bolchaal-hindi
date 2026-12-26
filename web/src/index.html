@@ -5,14 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bolchaal Hindi: spoken Hindi for travellers</title>
 <meta name="description" content="Listen to everyday Hindi conversations in distinct AI voices, follow along in Hindi, Roman and English, then practise your side.">
-<meta name="theme-color" content="#F4F5F9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10162F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1033" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/mukta-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/mukta-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/anek-deva-c800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek-lat-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek-lat-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pages.css">
+<script>
+// Start the data and the route's own files now, instead of after all modules have loaded (js/data.js uses these responses).
+// The scene's stylesheet and scripts are only for scenes; js/app.js loads them for a scene opened later.
+(function (w, d) {
+  var m = /^#\/([a-z]+)(?:\/(d\d+))?/.exec(location.hash) || [], boot = w.bchBoot = {};
+  var get = function (u, o) { var p = fetch(u, o); p.catch(function () {}); return p; };
+  var link = function (rel, href) { var l = d.createElement('link'); l.rel = rel; l.href = href; d.head.append(l); };
+  boot.course = { res: get('data/course.json', { cache: 'no-cache' }) };
+  if (m[2] && m[1] !== 'credits') boot.lesson = { id: m[2], res: get('data/lessons/' + m[2] + '.json') };
+  if (m[1] === 'scene') link('stylesheet', 'css/scene.css');
+  (m[1] === 'scene' ? ['scene', 'scene-lines', 'scene-deck', 'scene-player-ui', 'scene-speak', 'scene-check', 'scene-finish', 'scene-hand', 'player', 'check', 'record', 'report', 'photo', 'voice', 'line', 'bars', 'touch', 'world'] : m[1] ? ['photo', 'cards', 'voice', 'line', 'bars', 'touch'].concat(/course|passport/.test(m[1]) ? 'course' : m[1] === 'start' ? ['start', 'scene-hand'] : 'pages') : ['home', 'photo', 'cards', 'voice', 'line', 'bars', 'touch']).forEach(function (f) { link('modulepreload', 'js/' + f + '.js'); });
+})(window, document);
+</script>
 <script type="module" src="js/app.js"></script>
 <link rel="modulepreload" href="js/views.js">
 <link rel="modulepreload" href="js/state.js">
@@ -22,45 +37,68 @@
 <link rel="modulepreload" href="js/offline.js">
 <link rel="modulepreload" href="js/gloss.js">
 <link rel="modulepreload" href="js/route.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/physics.js">
+<link rel="modulepreload" href="js/parts.js">
+<link rel="modulepreload" href="js/sheet.js">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar" id="top">
-  <a class="brand" href="#/">
-    <span class="brand-mark" aria-hidden="true">बो</span>
-    <span class="brand-text" aria-hidden="true"><span lang="hi" class="hi-ui">बोलचाल की हिंदी</span><span class="brand-en">Spoken Hindi</span></span><span class="sr-only">Bolchaal Hindi, home</span>
-  </a>
-  <nav class="bar-nav" aria-label="Main">
-    <a href="#/" data-nav="home">Course</a>
-    <a href="#/words" data-nav="words">Words</a>
-  </nav>
-  <button class="icon-btn settings-btn" id="open-settings" type="button" aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-    <span class="settings-label">Settings</span>
-  </button>
-</header>
 <div id="preview-banner" class="banner" hidden></div>
 <div id="review-banner" class="banner review" hidden></div>
+<header class="bar" id="top">
+  <a class="badge" href="#/"><img src="img/badge.webp" srcset="img/badge-s.webp 240w, img/badge.webp 480w" sizes="(min-width:1200px) 190px, (min-width:700px) 150px, 104px" width="480" height="480" alt="बोलचाल की हिन्दी. Bolchaal Hindi, home"></a>
+  <nav class="bar-nav" aria-label="Main">
+    <a class="tab" href="#/course" data-nav="course">Course</a>
+    <a class="tab" href="#/words" data-nav="words">Words</a>
+    <a class="tab" href="#/passport" data-nav="passport">Passport</a>
+  </nav>
+  <button class="tab icon" id="open-settings" type="button" aria-haspopup="dialog" aria-label="Settings">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+  </button>
+</header>
 <main id="main" tabindex="-1"></main>
+<footer class="foot on-ink" id="foot" hidden>
+  <img class="badge" src="img/badge.webp" srcset="img/badge-s.webp 240w, img/badge.webp 480w" sizes="150px" width="480" height="480" alt="बोलचाल की हिन्दी" loading="lazy">
+  <div>
+    <h2>Every voice here is AI-generated</h2>
+    <p>Nobody was recorded, so a word may sound slightly off. Each role has its own voice, so you can tell speakers apart.</p>
+  </div>
+  <div>
+    <h2>How the lessons are checked</h2>
+    <p>Lessons are drafted with AI help. Students and a Hindi teacher review them before they are published.</p>
+  </div>
+  <nav aria-label="Footer">
+    <ul>
+      <li><a href="#/about">About this course</a></li>
+      <li><a href="#/passport">Your passport</a></li>
+      <li><a href="#/credits">Photo credits</a></li>
+      <li><button type="button" id="foot-voices">Voice names and licences</button></li>
+      <li id="foot-report"><a href="#/about">Report a problem on GitHub</a></li>
+    </ul>
+  </nav>
+</footer>
 <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 
-<dialog id="settings" class="sheet" aria-labelledby="settings-title" closedby="any">
-  <form method="dialog" class="sheet-body" id="settings-form">
+<dialog id="settings" class="sheet side" aria-labelledby="settings-title" closedby="any">
+  <form method="dialog" id="settings-form">
     <div class="sheet-head">
       <h2 id="settings-title">Settings</h2>
-      <button class="icon-btn" value="close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="tool" value="close" aria-label="Close settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
+    <div class="sheet-body">
+    <section id="settings-try" class="try on-stock print move" aria-label="How a line looks and sounds with these settings" hidden></section>
     <fieldset>
       <legend>I am learning as</legend>
       <p class="hint">Hindi verbs change with the speaker's gender. This changes your lines, what people say to you, and your voice.</p>
-      <div class="seg" role="radiogroup">
-        <label><input type="radio" name="variant" value="m"><span>A man <span lang="hi" class="hi-ui">(आया हूँ)</span></span></label>
-        <label><input type="radio" name="variant" value="f"><span>A woman <span lang="hi" class="hi-ui">(आई हूँ)</span></span></label>
+      <div class="seg">
+        <label><input type="radio" name="variant" value="m"><span>A man <span lang="hi">(आया हूँ)</span></span></label>
+        <label><input type="radio" name="variant" value="f"><span>A woman <span lang="hi">(आई हूँ)</span></span></label>
       </div>
     </fieldset>
     <fieldset>
       <legend>Script</legend>
-      <div class="seg" role="radiogroup">
+      <div class="seg">
         <label><input type="radio" name="script" value="both"><span>Hindi + Roman</span></label>
         <label><input type="radio" name="script" value="roman"><span>Roman only</span></label>
         <label><input type="radio" name="script" value="hindi"><span>Hindi only</span></label>
@@ -77,7 +115,7 @@
     </fieldset>
     <fieldset>
       <legend>Theme</legend>
-      <div class="seg" role="radiogroup">
+      <div class="seg">
         <label><input type="radio" name="theme" value="system"><span>System</span></label>
         <label><input type="radio" name="theme" value="light"><span>Light</span></label>
         <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
@@ -93,22 +131,31 @@
       <p id="storage-info" class="hint">Nothing saved yet. Open a day and choose "Save for offline".</p>
     </section>
     <p class="hint">Your progress and settings stay in this browser. Nothing is sent anywhere.</p>
+    </div>
   </form>
 </dialog>
 
-<dialog id="gloss" class="pop" aria-labelledby="gloss-word" closedby="any">
-  <div class="pop-body">
-    <p class="gloss-word" id="gloss-word"></p>
-    <p class="gloss-roman" id="gloss-roman"></p>
-    <p class="gloss-en" id="gloss-en"></p>
-    <div class="gloss-actions">
-      <button type="button" class="btn small" id="gloss-play">Hear it</button>
-      <div class="seg" role="group" aria-label="How well do you know this word?">
-        <button type="button" data-know="learning" aria-pressed="false">Still learning</button>
-        <button type="button" data-know="known" aria-pressed="false">I know it</button>
+<dialog id="gloss" class="sheet" aria-labelledby="gloss-word" closedby="any">
+  <form method="dialog">
+    <div class="sheet-head">
+      <h2 class="hint">Word meaning</h2>
+      <button class="tool" value="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+  </form>
+  <div class="sheet-body">
+    <div>
+      <p class="gloss-word" id="gloss-word" lang="hi" data-hi-only></p>
+      <p class="gloss-roman" id="gloss-roman"></p>
+      <p class="gloss-en" id="gloss-en"></p>
+      <div class="gloss-actions">
+        <button type="button" class="btn hot" id="gloss-play"><svg class="i solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l11 7.1c.8.5.8 1.6 0 2.1l-11 7.1c-.9.5-1.9-.1-1.9-1.1z"/></svg>Hear it</button>
+        <span class="ai">AI voice</span>
       </div>
     </div>
-    <form method="dialog"><button class="link-btn">Close</button></form>
+    <div class="seg" role="group" aria-label="How well do you know this word?">
+      <button type="button" data-know="learning" aria-pressed="false">Still learning</button>
+      <button type="button" data-know="known" aria-pressed="false">I know it</button>
+    </div>
   </div>
 </dialog>
 <noscript><p class="noscript">This course needs JavaScript to play the conversations.</p></noscript>

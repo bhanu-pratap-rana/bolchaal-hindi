@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-"""WCAG 2.x contrast check for the colour tokens in web/src/css/app.css.
+"""WCAG 2.x contrast check for the colour tokens in web/src/css/base.css.
 
-Parses the three token blocks (light :root, prefers-color-scheme dark, and
-:root[data-theme="dark"]), computes contrast for text pairs (4.5:1) and
-non-text pairs (3:1: borders, controls, focus ring, active-line tint), prints a
-table and exits non-zero on any unexpected result. It also fails if the two dark
-blocks differ.
-
-KNOWN_FAILURES lists pairs that fail today. They are tolerated so the check is
-green now, but a NEW failure is reported, and a listed pair that starts passing
-is reported too ("remove from KNOWN_FAILURES") so the list cannot go stale.
-The list is empty since docs/redesign-plan.md step 14 (new tokens, --rekha-ui borders).
+base.css has page tokens (light :root, and two identical dark blocks) and surfaces that replace some of them:
+.on-ink (the scene, the footer, dark bands), .on-stock (one of the four part colours) and .on-page (a white sheet).
+A surface inherits what it does not set, so every surface is built here as the page tokens of the theme plus its own.
+Checked on each surface: text 4.5:1 (also words not spoken yet, --text-wait, and the four speaker colours) and
+non-text 3:1 (control edges, the graphic accent, the focus ring). Also the constant pairs: ink on orange, tabs, buttons.
+Exits non-zero on any failure, or when the two dark blocks differ. There is no list of tolerated failures.
 """
 from __future__ import annotations
 
@@ -18,41 +14,15 @@ import re
 import sys
 from pathlib import Path
 
-CSS = Path(__file__).resolve().parents[1] / "web" / "src" / "css" / "app.css"
+CSS = Path(__file__).resolve().parents[1] / "web" / "src" / "css" / "base.css"
 
 TEXT, NONTEXT = 4.5, 3.0
-
-# (label, foreground token, background token, minimum ratio)
-# Token names are the plan 3.1 names: kaagaz (page), panna (surface), panna-active (active line),
-# syahi / syahi-2 / syahi-3 (text), neel (action), hingul, hartal, hartal-soft, rekha-ui, focus, s1-s4.
-_TEXT_FG = ["syahi", "syahi-2", "syahi-3", "neel", "hingul", "ok", "warn", "s1", "s2", "s3", "s4"]
-_SURFACES = ("kaagaz", "panna", "panna-active")
-PAIRS: list[tuple[str, str, str, float]] = []
-for _bg in _SURFACES:
-    for _fg in _TEXT_FG:
-        PAIRS.append((f"text {_fg} on {_bg}", _fg, _bg, TEXT))
-for _fg in ("syahi", "syahi-2", "syahi-3", "neel", "hingul", "s2", "s4"):
-    PAIRS.append((f"text {_fg} on hartal-soft", _fg, "hartal-soft", TEXT))
-PAIRS += [
-    ("text on-action on neel", "on-action", "neel", TEXT),
-    ("text on-action on ok", "on-action", "ok", TEXT),
-    # non-text (WCAG 1.4.11): control borders, track, your-turn band edge, focus ring
-    *[(f"ui rekha-ui on {_bg}", "rekha-ui", _bg, NONTEXT) for _bg in (*_SURFACES, "hartal-soft")],
-    *[(f"ui focus on {_bg}", "focus", _bg, NONTEXT) for _bg in _SURFACES],
-    *[(f"ui neel on {_bg}", "neel", _bg, NONTEXT) for _bg in _SURFACES],
-]
-# Pairs that only make sense in one theme: (theme, label, fg, bg, min).
-# Light: the learner marker (hartal) needs a syahi outline because hartal on the page is 1.27:1.
-# Dark: hartal on the page is a plain 3:1 non-text pair and needs no outline.
-THEME_PAIRS: list[tuple[str, str, str, str, float]] = [
-    ("light", "ui marker outline syahi on hartal", "syahi", "hartal", NONTEXT),
-    ("light", "ui marker outline syahi on kaagaz", "syahi", "kaagaz", NONTEXT),
-    ("dark", "ui marker hartal on kaagaz", "hartal", "kaagaz", NONTEXT),
-]
-
-# (theme, label) pairs that fail today. Empty since plan step 14: every text pair is 4.5:1 and every
-# non-text pair 3:1 in both themes. A new entry here needs a written reason.
-KNOWN_FAILURES: set[tuple[str, str]] = set()
+STOCKS = ("move", "city", "help", "folk")
+TEXT_FG = ("text", "text-2", "text-wait", "ok", "no", "s1", "s2", "s3", "s4")
+UI_FG = ("line", "mark", "focus")
+# the same in both themes and on every surface
+CONSTANT = [("text ink on orange", "ink", "hot", TEXT), ("text on-hot on orange", "on-hot", "hot", TEXT),
+            ("text ink on white (tab, button)", "ink", "white", TEXT), ("text white on ink (current tab)", "white", "ink", TEXT)]
 
 
 def parse_tokens(body: str) -> dict[str, str]:
@@ -82,7 +52,19 @@ def load_blocks(css: str) -> dict[str, dict[str, str]]:
         "light": parse_tokens(_block(css, ":root{")),
         "dark-media": parse_tokens(media),
         "dark-attr": parse_tokens(_block(css, ':root[data-theme="dark"]{')),
+        "ink": parse_tokens(_block(css, "\n.on-ink{")),
+        "print": parse_tokens(_block(css, "\n.on-stock,.on-page{")),
     }
+
+
+def surfaces(blocks: dict[str, dict[str, str]], theme: str) -> dict[str, dict[str, str]]:
+    """Every surface of a theme with its complete tokens, --bg included."""
+    page = blocks["light"] if theme == "light" else {**blocks["light"], **blocks["dark-attr"]}
+    out = {"paper": page, "ink": {**page, **blocks["ink"]}}
+    for stock in STOCKS:
+        out[f"stock {stock}"] = {**page, **blocks["print"], "bg": page[stock]}
+    out["sheet"] = {**page, **blocks["print"], "bg": page["page"]}
+    return out
 
 
 def luminance(hex_: str) -> float:
@@ -105,28 +87,26 @@ def evaluate(blocks: dict[str, dict[str, str]]):
     problems: list[str] = []
     if blocks["dark-media"] != blocks["dark-attr"]:
         keys = sorted(set(blocks["dark-media"]) | set(blocks["dark-attr"]))
-        diff = [k for k in keys if blocks["dark-media"].get(k) != blocks["dark-attr"].get(k)]
-        problems.append("dark blocks differ: " + ", ".join(diff))
+        problems.append("dark blocks differ: " + ", ".join(k for k in keys if blocks["dark-media"].get(k) != blocks["dark-attr"].get(k)))
     rows = []
-    for theme, toks in (("light", blocks["light"]), ("dark", blocks["dark-attr"])):
-        for label, fg, bg, need in PAIRS + [(l, f, b, n) for t, l, f, b, n in THEME_PAIRS if t == theme]:
-            if fg not in toks or bg not in toks:
-                problems.append(f"{theme}: missing token for '{label}' ({fg}/{bg})")
-                continue
-            r = ratio(toks[fg], toks[bg])
-            ok = r >= need
-            known = (theme, label) in KNOWN_FAILURES
-            if ok and known:
-                status = "FIXED"
-                problems.append(f"{theme}: '{label}' now passes ({r:.2f}); remove from KNOWN_FAILURES")
-            elif ok:
-                status = "pass"
-            elif known:
-                status = "known"
-            else:
-                status = "FAIL"
-                problems.append(f"{theme}: '{label}' {r:.2f}:1 < {need}:1")
-            rows.append((theme, label, r, need, status))
+
+    def add(theme: str, label: str, fg: str, bg: str, need: float) -> None:
+        r = ratio(fg, bg)
+        rows.append((theme, label, r, need, "pass" if r >= need else "FAIL"))
+        if r < need:
+            problems.append(f"{theme}: '{label}' {r:.2f}:1 < {need}:1")
+
+    for theme in ("light", "dark"):
+        for name, t in surfaces(blocks, theme).items():
+            for ground in ("bg", "raise", "tint"):
+                for fg in TEXT_FG:
+                    add(theme, f"text {fg} on {name} {ground}", t[fg], t[ground], TEXT)
+                for fg in UI_FG:
+                    add(theme, f"ui {fg} on {name} {ground}", t[fg], t[ground], NONTEXT)
+            add(theme, f"text bg on text, {name} (pressed)", t["bg"], t["text"], TEXT)
+        t = surfaces(blocks, theme)["paper"]
+        for label, fg, bg, need in CONSTANT:
+            add(theme, label, t[fg], t[bg], need)
     return rows, problems
 
 
@@ -136,8 +116,7 @@ def main(argv: list[str]) -> int:
     print(f"{'theme':6} {'pair':42} {'ratio':>7} {'min':>5}  status")
     for theme, label, r, need, status in rows:
         print(f"{theme:6} {label:42} {r:7.2f} {need:5.1f}  {status}")
-    known = sum(1 for r in rows if r[4] == "known")
-    print(f"\n{len(rows)} pairs, {known} known failures, {len(problems)} problems")
+    print(f"\n{len(rows)} pairs, {len(problems)} problems")
     for p in problems:
         print("PROBLEM:", p)
     return 1 if problems else 0

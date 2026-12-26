@@ -1,165 +1,172 @@
 import { test, expect, Page } from '@playwright/test';
+import { allLines, atLine, openScene, sheet, still, topSheet } from './scene';
 
-// Slice 2: ruled dialogue rows, speaker row, cast strip and the decorative scene backdrop.
+// The sheets of a scene and the list of all its lines, and the photograph behind them.
 
-async function openScene(page: Page, id: string) {
-  await page.goto(`./#/scene/${id}`);
-  await expect(page.locator('.lines .ln').first()).toBeVisible();
-  await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
-}
-
-test.describe('dialogue rows', () => {
-  test('the first line fits the 375x640 viewport, between the header and the player', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 640 });
-    await openScene(page, 'd17s1'); // longest first line in the course (98 Hindi characters)
-    const first = page.locator('.ln').first();
-    const bar = (await page.locator('.bar').boundingBox())!;
-    await first.evaluate((el, barH) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -barH); }, bar.height);
-    const box = (await first.boundingBox())!;
-    const player = (await page.locator('.player').boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(375);
-    expect(box.y).toBeGreaterThanOrEqual(bar.height - 1);
-    expect(box.y + box.height).toBeLessThanOrEqual(player.y);
-    // nothing inside the row is clipped
-    const clipped = await first.evaluate((li) => [...li.querySelectorAll('.t-hi, .t-ro, .t-en, .who-l')]
-      .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > li.getBoundingClientRect().right + 1).length);
-    expect(clipped).toBe(0);
+test.describe('sheets and list', () => {
+  for (const [w, h] of [[375, 640], [390, 844]]) test(`the longest line of the course can be read to its end on a phone (${w}x${h})`, async ({ page }) => {
+    await openScene(page, 'd17s1?line=13', { width: w, height: h }); // 175 Hindi characters
+    await atLine(page, 13);
+    await still(page);
+    const top = topSheet(page);
+    await expect(top).toHaveAttribute('data-i', '13');
+    const m = await top.locator('.page-in').evaluate((el) => {
+      const outside = [...el.querySelectorAll('.hw, .rw')].filter((e) => { const r = e.getBoundingClientRect(), b = el.getBoundingClientRect(); return r.left < b.left - 1 || r.right > b.right + 1; }).length;
+      el.scrollTop = 1e4;
+      const en = el.querySelector('.hang-en')!.getBoundingClientRect(), b = el.getBoundingClientRect();
+      return { outside, hi: parseFloat(getComputedStyle(el.querySelector('.hang-line p')!).fontSize), ro: parseFloat(getComputedStyle(el.querySelector('.hang-ro')!).fontSize), seen: en.bottom <= b.bottom + 1, scrolls: el.scrollHeight > el.clientHeight, tab: (el as HTMLElement).tabIndex };
+    });
+    expect(m.outside).toBe(0);
+    expect(m.seen, 'the English at the very end').toBe(true);
+    expect(m.hi).toBeGreaterThanOrEqual(20);
+    expect(m.ro).toBeGreaterThanOrEqual(17);
+    if (m.scrolls) expect(m.tab, 'a sheet that scrolls takes the keyboard').toBe(0);
   });
 
-  test('arriving from Start at 375x640, the first Hindi line is on screen above the player, with no banner', async ({ page }) => {
+  test('a scene of 28 lines on a phone: only the sheets near the top are drawn, and the list reaches the last line', async ({ page }) => {
+    await openScene(page, 'd17s1', { width: 390, height: 844 });
+    await expect(page.locator('.line-page')).toHaveCount(28);
+    expect(await page.locator('.line-page .hang-line').count()).toBeLessThanOrEqual(4);
+    const rows = await allLines(page);
+    await expect(rows).toHaveCount(28);
+    await page.getByRole('button', { name: 'Play from line 27' }).click();
+    await expect(page.locator('#all-lines')).toBeHidden();
+    await atLine(page, 26);
+    await expect(topSheet(page)).toHaveAttribute('data-i', '26');
+    await expect(topSheet(page).locator('.hang-line')).toBeVisible();
+  });
+
+  test('beside the sheet from 1100 px: a tap on a line plays the conversation from there, in all three scripts', async ({ page }) => {
+    await openScene(page, 'd07s13', { width: 1280, height: 800 });
+    const rows = page.locator('.lines .ln');
+    for (const c of ['.t-hi', '.t-ro', '.t-en']) await expect(rows.nth(2).locator(c)).toBeVisible();
+    await rows.nth(2).click();
+    await atLine(page, 2);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await atLine(page, 3); // it goes on, it is not a single line
+    await expect(page.locator('.ln[data-active="true"]')).toHaveCount(1);
+    await expect(page.locator('.ln[data-active="true"]')).toHaveAttribute('data-i', '3');
+  });
+
+  test('arriving from Start at 375x640, the first line and Play are on screen, with no banner', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 640 });
     await page.goto('./');
     await page.getByRole('link', { name: 'Start day 1' }).click();
+    await page.getByRole('button', { name: 'Hand it over' }).click();
+    await page.getByRole('link', { name: 'Go on with the conversation' }).click();
     await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
     await expect(page.locator('#preview-banner')).toBeHidden();
     expect(await page.evaluate(() => scrollY)).toBe(0);
-    const hi = (await page.locator('.ln .t-hi').first().boundingBox())!;
-    expect(hi.y + hi.height).toBeLessThanOrEqual((await page.locator('.player').boundingBox())!.y);
+    const dock = (await page.locator('.dock').boundingBox())!;
+    for (const c of ['.hang-line p', '.hang-ro', '.hang-en']) { const b = (await sheet(page, 0).locator(c).boundingBox())!; expect(b.y + b.height, c).toBeLessThanOrEqual(dock.y); }
+    await expect(page.locator('.tip')).toHaveText('Hold to repeat. Pull down to slow.');
   });
 
-  test('on phones the cast strip, with every AI-voice label, sits in the voice note; from 768 px it is under the title', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await openScene(page, 'd01s1');
-    const cast = page.locator('.cast');
-    await expect(page.locator('.aside .cast')).toBeVisible();
-    for (const v of await cast.locator('.vn').all()) await expect(v).toContainText('AI voice');
-    expect(await cast.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.locator('.scene-head .cast')).toBeVisible();
-    await expect(cast).toHaveCount(1);
-  });
-
-  test('at 1280 the Hindi has at least 440 px, and the first line is above the player', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openScene(page, 'd01s1');
-    const hi = (await page.locator('.ln .t-hi').first().boundingBox())!;
-    expect(hi.width).toBeGreaterThanOrEqual(440);
-    if (await page.locator('#preview-banner').isVisible()) await page.getByRole('button', { name: 'Got it' }).click();
-    const en = (await page.locator('.ln .t-hi').first().boundingBox())!;
-    expect(en.y + en.height).toBeLessThanOrEqual((await page.locator('.player').boundingBox())!.y);
+  test('the speakers stand on opposite sides, the learner on the right, each with an AI-voice label and an own mark', async ({ page }) => {
+    for (const width of [375, 1280]) {
+      await openScene(page, 'd01s1', { width, height: 800 });
+      const tabs = page.locator('.cast .who:visible');
+      await expect(tabs).toHaveCount(2);
+      const [a, b] = [(await tabs.nth(0).boundingBox())!, (await tabs.nth(1).boundingBox())!];
+      expect(a.x + a.width).toBeLessThan(b.x);
+      await expect(tabs.nth(1)).toContainText('You');
+      for (const v of await tabs.locator('.vn').all()) await expect(v).toContainText('AI voice');
+      const shapes = await tabs.locator('.mk').evaluateAll((els) => els.map((e) => e.innerHTML));
+      expect(new Set(shapes).size).toBe(2);
+      for (const m of await tabs.locator('.mk').all()) await expect(m).toHaveAttribute('aria-hidden', 'true');
+    }
   });
 
   for (const [name, w, h] of [['phone', 375, 640], ['wide phone', 412, 915], ['laptop', 1280, 800]] as const) {
     test(`d17s1 has no horizontal overflow (${name}), for both learner variants`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
       for (const variant of ['m', 'f']) {
         await page.addInitScript((v) => localStorage.setItem('bch:settings', JSON.stringify({ variant: v })), variant);
-        await openScene(page, 'd17s1');
-        const over = await page.evaluate(() => ({
-          page: document.documentElement.scrollWidth - innerWidth,
-          rows: [...document.querySelectorAll('.ln')].filter((r) => r.scrollWidth > r.clientWidth + 1).length,
-        }));
+        await openScene(page, 'd17s1', { width: w, height: h });
+        await allLines(page);
+        const over = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth,
+          rows: [...document.querySelectorAll('.ln')].filter((r) => r.scrollWidth > r.clientWidth + 1).length }));
         expect(over.page).toBeLessThanOrEqual(0);
         expect(over.rows).toBe(0);
+        await page.goto('about:blank');
       }
     });
   }
 
-  test('speaker row: mark, name, and visible 44 px play-line and report buttons with the same names', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await openScene(page, 'd01s1');
-    const row = page.locator('.ln').first();
-    await expect(row.locator('.spk .mk')).toHaveAttribute('aria-hidden', 'true');
-    await expect(row.locator('.who-l b')).toHaveText('You (Traveller)');
-    for (const name of ['Play line 1', 'Report a problem with line 1']) {
-      const b = row.getByRole('button', { name });
-      await expect(b).toBeVisible();
-      const box = (await b.boundingBox())!;
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
+  test('their sheets are white, yours have the colour of the part, with ink text in both themes', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await openScene(page, 'd01s1');
+      const look = (sel: string) => page.locator(sel).first().evaluate((el) => { const c = getComputedStyle(el); return [c.backgroundColor, c.color, c.borderLeftWidth]; });
+      const you = await look('.line-page.you'), them = await look('.line-page:not(.you)');
+      expect(you[1]).toBe('rgb(10, 16, 51)'); expect(them[1]).toBe('rgb(10, 16, 51)');
+      expect(you[0]).not.toBe(them[0]);
+      expect([you[2], them[2]]).toEqual(['0px', '0px']); // no coloured side bar
+      if (theme === 'light') { expect(them[0]).toBe('rgb(255, 255, 255)'); expect(you[0]).toBe('rgb(255, 194, 51)'); }
+      await page.goto('about:blank');
     }
-    // two roles never share a mark shape
-    const shapes = await page.locator('.cast .mk').evaluateAll((els) => els.map((e) => e.innerHTML));
-    expect(new Set(shapes).size).toBe(shapes.length);
-    // cast strip keeps the "<voice>, AI voice" label
-    await expect(page.locator('.cast .vn').first()).toContainText('AI voice');
-  });
-
-  test('the active line gets a left bar in the speaker colour', async ({ page }) => {
-    await openScene(page, 'd01s1');
-    await page.locator('.play').click();
-    const active = page.locator('.ln[data-active="true"]');
-    await expect(active).toHaveAttribute('data-i', '0');
-    // Slice 4: the bar is a 3 px ::after layer (it grows by transform in the handoff), no longer an inset box-shadow
-    const bar = () => active.evaluate((el) => {
-      const b = getComputedStyle(el, '::after');
-      const probe = document.createElement('i'); probe.style.color = 'var(--c)'; el.append(probe);
-      const c = getComputedStyle(probe).color; probe.remove();
-      return { w: b.width, left: b.left, full: ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(b.transform), color: b.backgroundColor === c,
-        tall: Math.abs(parseFloat(b.height) - (el.getBoundingClientRect().height - parseFloat(getComputedStyle(el).borderTopWidth))) <= 1 };
-    });
-    await expect.poll(bar).toEqual({ w: '3px', left: '0px', full: true, color: true, tall: true });
   });
 });
 
-test.describe('scene backdrop', () => {
-  test('phones show no picture and never request one; it appears from 768 px', async ({ page }) => {
-    const art: string[] = [];
-    page.on('request', (r) => { if (r.url().includes('/art/') && !r.serviceWorker()) art.push(r.url()); });
-    await page.setViewportSize({ width: 375, height: 640 });
-    await openScene(page, 'd01s1');
-    await expect(page.locator('.backdrop')).toHaveCount(0);
-    expect(art).toEqual([]);
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await expect(page.locator('.scene-head .backdrop img')).toHaveCount(1);
+// Photographs: one per day, shared by its scenes, with a credit; off with "Hide pictures" and with Save-Data.
+test.describe('photographs', () => {
+  const openDay = async (page: Page, id: string) => { await page.goto(`./#/day/${id}`); await expect(page.locator('main h1')).toContainText('Day'); };
+  const drawn = (page: Page, sel: string) => expect.poll(() => page.locator(sel).evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+
+  test('every day and scene has its photograph; the day names what it shows, the scene keeps it decorative', async ({ page }) => {
+    const credits: any[] = await (await page.request.get('data/photos.json')).json();
+    for (const id of ['d01', 'd17']) {
+      await openDay(page, id);
+      await drawn(page, '.day-top .ph img');
+      await expect(page.locator('.day-top .ph img')).toHaveAttribute('alt', credits.find((c) => c.file === `${id}.webp`).subject);
+      await openScene(page, `${id}s1`);
+      await drawn(page, '.scene-photo img');
+      await expect(page.locator('.scene-photo img')).toHaveAttribute('alt', '');
+    }
   });
 
-  test('a mapped scene shows a decorative, lazy, aria-hidden picture; an unmapped one shows none', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openScene(page, 'd01s1');
-    const img = page.locator('.scene-head .backdrop img');
-    await expect(img).toHaveCount(1);
-    await expect(img).toHaveAttribute('aria-hidden', 'true');
-    await expect(img).toHaveAttribute('alt', '');
-    await expect(img).toHaveAttribute('loading', 'lazy');
-    await expect(page.locator('.scene-head .backdrop')).toHaveAttribute('aria-hidden', 'true');
-    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    await openScene(page, 'd17s1'); // not mapped yet in content/scene-settings.json
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+  test('a phone takes the small file where the picture is small', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('./#/course');
+    const img = page.locator('.stop .ph img').nth(1);
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('d02-s.webp');
   });
 
-  test('"Hide pictures" in Settings removes it at once and is remembered', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openScene(page, 'd01s1');
-    await expect(page.locator('.backdrop img')).toHaveCount(1);
+  test('the credit of a day\'s photo opens at that photo, with author, licence, source and changes', async ({ page }) => {
+    await openDay(page, 'd07');
+    await page.locator('main').getByRole('link', { name: 'Photo credit' }).click();
+    await expect(page).toHaveURL(/#\/credits\/d07$/);
+    const c = (await (await page.request.get('data/photos.json')).json()).find((x: any) => x.file === 'd07.webp');
+    const row = page.locator('main li').filter({ hasText: c.subject });
+    await expect(row).toBeInViewport();
+    await expect(row).toContainText(c.author);
+    await expect(row).toContainText(c.changes);
+    await expect(row.getByRole('link', { name: c.licence, exact: true })).toHaveAttribute('href', c.licence_url);
+    await expect(row.getByRole('link', { name: 'source' })).toHaveAttribute('href', c.source);
+  });
+
+  test('"Hide pictures" in Settings removes them at once and is remembered', async ({ page }) => {
+    await openDay(page, 'd01');
+    await expect(page.locator('main .ph img')).not.toHaveCount(0);
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByLabel('Hide pictures').check();
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(page.locator('main .ph img')).toHaveCount(0);
     await expect(page.locator('body')).toHaveAttribute('data-pictures', 'off');
+    const asked: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/photos/')) asked.push(r.url()); });
     await page.reload();
-    await expect(page.locator('.lines .ln').first()).toBeVisible();
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(page.locator('.scene-card').first()).toBeVisible();
+    await expect(page.locator('main .ph img')).toHaveCount(0);
+    expect(asked).toEqual([]);
     await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByLabel('Hide pictures')).toBeChecked();
     await page.getByLabel('Hide pictures').uncheck();
-    await expect(page.locator('.backdrop img')).toHaveCount(1);
+    await expect(page.locator('main .ph img')).not.toHaveCount(0);
   });
 
-  test('Save-Data hides the picture without a setting', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test('Save-Data loads no photograph, without a setting', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
-    await openScene(page, 'd01s1');
-    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await openDay(page, 'd01');
+    await expect(page.locator('.scene-card').first()).toBeVisible();
+    await expect(page.locator('main .ph img')).toHaveCount(0);
   });
 });

@@ -19,20 +19,20 @@
       "hi": "कर्मचारी",
       "en": "Bus station staff",
       "learner": false,
-      "grammar": "neutral",
+      "grammar": "m",
       "voice": {
-        "m": "female_1",
-        "f": "male_1"
+        "m": "male_2",
+        "f": "male_2"
       }
     },
     "conductor": {
       "hi": "परिचालक",
       "en": "Conductor",
       "learner": false,
-      "grammar": "neutral",
+      "grammar": "m",
       "voice": {
-        "m": "female_1",
-        "f": "male_1"
+        "m": "male_2",
+        "f": "male_2"
       }
     }
   },
@@ -156,6 +156,46 @@
       "hi": "खोया-पाया काउंटर",
       "roman": "khoyaa-paayaa counter",
       "en": "lost and found counter"
+    },
+    {
+      "hi": "डिक्की",
+      "roman": "dikkee",
+      "en": "boot, luggage compartment"
+    },
+    {
+      "hi": "अतिरिक्त शुल्क",
+      "roman": "atirikt shulk",
+      "en": "extra charge"
+    },
+    {
+      "hi": "धूप",
+      "roman": "dhoop",
+      "en": "sunshine"
+    },
+    {
+      "hi": "खाली",
+      "roman": "khaalee",
+      "en": "empty, vacant"
+    },
+    {
+      "hi": "वैध",
+      "roman": "vaidh",
+      "en": "valid"
+    },
+    {
+      "hi": "शिकायत",
+      "roman": "shikaayat",
+      "en": "complaint"
+    },
+    {
+      "hi": "तकनीकी खराबी",
+      "roman": "takneekee kharaabee",
+      "en": "technical fault"
+    },
+    {
+      "hi": "अंतिम पड़ाव",
+      "roman": "antim padaav",
+      "en": "final stop"
     }
   ],
   "scenes": [
@@ -191,7 +231,8 @@
           "role": "staff",
           "hi": "साधारण बस या वातानुकूलित (एसी) बस?",
           "roman": "Saadhaaran bus yaa vaataanukoolit (AC) bus?",
-          "en": "Would you like a regular bus or an air-conditioned (AC) bus?"
+          "en": "Would you like a regular bus or an air-conditioned (AC) bus?",
+          "tts": "साधारण बस या वातानुकूलित बस?"
         },
         {
           "role": "passenger",
@@ -229,31 +270,42 @@
       "id": "d04s2",
       "title_hi": "बस का समय पूछना",
       "title_en": "Asking the bus time",
-      "situation": "You ask when the bus to Delhi leaves.",
+      "situation": "You ask when the next bus to Delhi leaves and whether it is on time.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "दिल्ली जाने वाली बस कितने बजे चलेगी?",
-          "roman": "Dillee jaane vaalee bus kitne baje chalegee?",
-          "en": "What time does the bus to Delhi leave?"
+          "hi": "नमस्ते, दिल्ली जाने वाली अगली बस कितने बजे चलेगी?",
+          "roman": "Namaste, Dillee jaane vaalee aglee bus kitne baje chalegee?",
+          "en": "Hello, what time will the next bus to Delhi leave?"
         },
         {
           "role": "staff",
-          "hi": "सुबह 9:30 बजे।",
-          "roman": "Subah saadhe nau baje.",
-          "en": "It leaves at 9:30 a.m."
+          "hi": "नमस्ते। अगली एसी (AC) बस सुबह 9:30 बजे प्लेटफॉर्म नंबर 4 से चलेगी।",
+          "roman": "Namaste. Aglee AC bus subah saadhe nau baje platform number chaar se chalegee.",
+          "en": "Hello. The next AC bus will leave at 9:30 AM from platform number 4.",
+          "tts": "नमस्ते। अगली एसी बस सुबह 9:30 बजे प्लेटफॉर्म नंबर 4 से चलेगी।"
         },
         {
           "role": "passenger",
-          "hi": "क्या बस समय पर है?",
-          "roman": "Kyaa bus samay par hai?",
-          "en": "Is the bus on time?"
+          "hi": "अच्छा, क्या बस समय पर है?",
+          "roman": "Achchhaa, kyaa bus samay par hai?",
+          "en": "Okay, is the bus on time?"
         },
         {
           "role": "staff",
-          "hi": "जी हाँ, समय पर है।",
-          "roman": "Jee haan, samay par hai.",
-          "en": "Yes, it is on time."
+          "hi": "जी हाँ, बिल्कुल समय पर है। बस लग चुकी है, आप टिकट लेकर बैठ सकते हैं।",
+          "roman": "Jee haan, bilkul samay par hai. Bus lag chukee hai, aap ticket lekar baith sakte hain.",
+          "en": "Yes, it is right on time. The bus has arrived at the bay; you can buy a ticket and board.",
+          "f": {
+            "hi": "जी हाँ, बिल्कुल समय पर है। बस लग चुकी है, आप टिकट लेकर बैठ सकती हैं।",
+            "roman": "Jee haan, bilkul samay par hai. Bus lag chukee hai, aap ticket lekar baith saktee hain."
+          }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -265,27 +317,38 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "जयपुर जाने वाली बस किस प्लेटफ़ॉर्म से जाएगी?",
-          "roman": "Jaipur jaane vaalee bus kis platform se jaaegee?",
-          "en": "Which platform does the bus to Jaipur leave from?"
+          "hi": "माफ़ कीजिए, जयपुर जाने वाली बस किस प्लेटफ़ॉर्म से जाएगी?",
+          "roman": "Maaf keejiye, Jaipur jaane vaalee bus kis platform se jaaegee?",
+          "en": "Excuse me, from which platform will the bus to Jaipur depart?"
         },
         {
           "role": "staff",
-          "hi": "प्लेटफ़ॉर्म संख्या 5 से।",
-          "roman": "Platform sankhyaa paanch se.",
-          "en": "Platform Number 5."
+          "hi": "जयपुर वाली बस प्लेटफ़ॉर्म संख्या 5 से जाएगी।",
+          "roman": "Jaipur vaalee bus platform sankhyaa paanch se jaaegee.",
+          "en": "The bus to Jaipur will depart from platform number 5."
         },
         {
           "role": "passenger",
-          "hi": "वहाँ कैसे जाऊँ?",
-          "roman": "Vahaan kaise jaaoon?",
-          "en": "How do I get there?"
+          "hi": "मैं नया हूँ, मुझे रास्ता नहीं पता। वहाँ कैसे जाऊँ?",
+          "roman": "Main nayaa hoon, mujhe raastaa naheen pataa. Vahaan kaise jaaoon?",
+          "en": "I am new here, I don't know the way. How do I get there?",
+          "f": {
+            "hi": "मैं नई हूँ, मुझे रास्ता नहीं पता। वहाँ कैसे जाऊँ?",
+            "roman": "Main naee hoon, mujhe raastaa naheen pataa. Vahaan kaise jaaoon?"
+          }
         },
         {
           "role": "staff",
-          "hi": "सीधे जाइए, फिर बाईं ओर मुड़ जाइए।",
-          "roman": "Seedhe jaaiye, phir baaeen or mud jaaiye.",
-          "en": "Go straight ahead, then turn left."
+          "hi": "यहाँ से सीधे जाइए, फिर टिकट काउंटर के पास से बाईं (Left) ओर मुड़ जाइए। सामने ही 5 नंबर प्लेटफ़ॉर्म है।",
+          "roman": "Yahaan se seedhe jaaiye, phir ticket counter ke paas se baaeen (left) or mud jaaiye. Saamne hee paanch number platform hai.",
+          "en": "Go straight from here, then turn left near the ticket counter. Platform number 5 is right in front.",
+          "tts": "यहाँ से सीधे जाइए, फिर टिकट काउंटर के पास से बाईं ओर मुड़ जाइए। सामने ही 5 नंबर प्लेटफ़ॉर्म है।"
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, बहुत-बहुत धन्यवाद!",
+          "roman": "Theek hai, bahut-bahut dhanyavaad!",
+          "en": "Okay, thank you very much!"
         }
       ]
     },
@@ -293,31 +356,38 @@
       "id": "d04s4",
       "title_hi": "सीट आरक्षित करना",
       "title_en": "Reserving a seat",
-      "situation": "You ask for a window seat on the bus.",
+      "situation": "You ask for a window seat, pay for it and get your ticket.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या मुझे खिड़की वाली सीट मिल सकती है?",
-          "roman": "Kyaa mujhe khidkee vaalee seat mil saktee hai?",
-          "en": "Could I have a window seat, please?"
+          "hi": "नमस्ते, क्या मुझे बस में खिड़की वाली सीट मिल सकती है?",
+          "roman": "Namaste, kyaa mujhe bus mein khidkee vaalee seat mil saktee hai?",
+          "en": "Hello, could I get a window seat on the bus?"
         },
         {
           "role": "staff",
-          "hi": "जी, उपलब्ध है।",
-          "roman": "Jee, uplabdh hai.",
-          "en": "Yes, it is available."
+          "hi": "नमस्ते। जी हाँ, आगे की तरफ एक विंडो सीट उपलब्ध है।",
+          "roman": "Namaste. Jee haan, aage kee taraf ek window seat upalabdh hai.",
+          "en": "Hello. Yes, a window seat is available towards the front."
         },
         {
           "role": "passenger",
-          "hi": "कृपया वही सीट दे दीजिए।",
-          "roman": "Kripyaa vahee seat de deejiye.",
-          "en": "Please book that seat for me."
+          "hi": "बहुत अच्छा, कृपया वही सीट दे दीजिए। कितने पैसे हुए?",
+          "roman": "Bahut achchhaa, kripyaa vahee seat de deejiye. Kitne paise hue?",
+          "en": "Very good, please give me that seat. How much is it?"
         },
         {
           "role": "staff",
-          "hi": "आपका टिकट तैयार है।",
-          "roman": "Aapkaa ticket taiyaar hai.",
-          "en": "Your ticket is ready."
+          "hi": "कुल ₹450 हुए। ………….यह लीजिए, आपका टिकट तैयार है—सीट नंबर 7।",
+          "roman": "Kul chaar sau pachaas rupaye hue. … Yeh leejiye, aapkaa ticket taiyaar hai—seat number saat.",
+          "en": "The total is ₹450. … Here you go, your ticket is ready—seat number 7.",
+          "tts": "कुल ₹450 हुए। यह लीजिए, आपका टिकट तैयार है, सीट नंबर 7।"
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -329,31 +399,39 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या मैं यह बड़ा सूटकेस बस में रख सकता हूँ?",
-          "roman": "Kyaa main yeh badaa suitcase bus mein rakh saktaa hoon?",
-          "en": "Can I keep this large suitcase on the bus?",
+          "hi": "माफ़ कीजिए, क्या मैं यह बड़ा सूटकेस बस में रख सकता हूँ?",
+          "roman": "Maaf keejiye, kyaa main yeh badaa suitcase bus mein rakh saktaa hoon?",
+          "en": "Excuse me, can I keep this big suitcase on the bus?",
           "f": {
-            "hi": "क्या मैं यह बड़ा सूटकेस बस में रख सकती हूँ?",
-            "roman": "Kyaa main yeh badaa suitcase bus mein rakh saktee hoon?"
+            "hi": "माफ़ कीजिए, क्या मैं यह बड़ा सूटकेस बस में रख सकती हूँ?",
+            "roman": "Maaf keejiye, kyaa main yeh badaa suitcase bus mein rakh saktee hoon?"
           }
         },
         {
           "role": "staff",
-          "hi": "जी हाँ, इसे सामान रखने के स्थान पर रख दीजिए।",
-          "roman": "Jee haan, ise saamaan rakhne ke sthaan par rakh deejiye.",
-          "en": "Yes. Please place it in the luggage compartment."
+          "hi": "जी हाँ, बिल्कुल। आप इसे बस के नीचे बने सामान रखने के स्थान (डिक्की) में रख दीजिए।",
+          "roman": "Jee haan, bilkul. Aap ise bus ke neeche bane saamaan rakhne ke sthaan (dikkee) mein rakh deejiye.",
+          "en": "Yes, of course. You can place it in the luggage compartment (boot) underneath the bus.",
+          "tts": "जी हाँ, बिल्कुल। आप इसे बस के नीचे बने सामान रखने के स्थान में रख दीजिए।"
         },
         {
           "role": "passenger",
-          "hi": "क्या इसके लिए कोई अतिरिक्त शुल्क है?",
-          "roman": "Kyaa iske liye koee atirikt shulk hai?",
-          "en": "Is there any extra charge for it?"
+          "hi": "ठीक है, क्या इस बड़े बैग के लिए कोई अतिरिक्त शुल्क (पैसा) लगेगा?",
+          "roman": "Theek hai, kyaa is bade bag ke liye koee atirikt shulk (paisaa) lagegaa?",
+          "en": "Okay, is there any extra charge for this large bag?",
+          "tts": "ठीक है, क्या इस बड़े बैग के लिए कोई अतिरिक्त शुल्क लगेगा?"
         },
         {
           "role": "staff",
-          "hi": "नहीं, इसकी आवश्यकता नहीं है।",
-          "roman": "Naheen, iskee aavashyaktaa naheen hai.",
-          "en": "No, there is no additional charge."
+          "hi": "नहीं, एक बैग के लिए कोई शुल्क नहीं है। बस अपना छोटा कीमती सामान अपने साथ ऊपर रख लीजिए।",
+          "roman": "Naheen, ek bag ke liye koee shulk naheen hai. Bas apnaa chhotaa keematee saamaan apne saath oopar rakh leejiye.",
+          "en": "No, there is no charge for one bag. Just keep your small valuables with you upstairs."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -365,39 +443,50 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या यह बस आगरा जाएगी?",
-          "roman": "Kyaa yeh bus Aagraa jaaegee?",
-          "en": "Does this bus go to Agra?"
+          "hi": "माफ़ कीजिए, क्या यह बस आगरा जाएगी?",
+          "roman": "Maaf keejiye, kyaa yeh bus Aagraa jaaegee?",
+          "en": "Excuse me, will this bus go to Agra?"
         },
         {
           "role": "conductor",
-          "hi": "जी हाँ।",
-          "roman": "Jee haan.",
-          "en": "Yes, it does."
+          "hi": "जी हाँ, यह बस सीधे आगरा ही जा रही है।",
+          "roman": "Jee haan, yeh bus seedhe Aagraa hee jaa rahee hai.",
+          "en": "Yes, this bus is going straight to Agra."
         },
         {
           "role": "passenger",
-          "hi": "मुझे कहाँ उतरना होगा?",
-          "roman": "Mujhe kahaan utarnaa hogaa?",
-          "en": "Where should I get off?"
+          "hi": "अच्छा, मुझे ताजमहल या शहर के केंद्र जाने के लिए कहाँ उतरना होगा?",
+          "roman": "Achchhaa, mujhe Taj Mahal yaa shahar ke kendra jaane ke liye kahaan utarnaa hogaa?",
+          "en": "Okay, where will I have to get off to go to the Taj Mahal or the city center?"
         },
         {
           "role": "conductor",
-          "hi": "मुख्य बस अड्डे पर।",
-          "roman": "Mukhya bus adde par.",
-          "en": "At the main bus station."
+          "hi": "आपको मुख्य बस अड्डे (ईदगाह या आईएसबीटी) पर उतरना होगा। वहाँ से ऑटो आसानी से मिल जाते हैं।",
+          "roman": "Aapko mukhya bus adde (Eedgaah yaa ISBT) par utarnaa hogaa. Vahaan se auto aasaanee se mil jaate hain.",
+          "en": "You will have to get off at the main bus stand (Idgah or ISBT). Autos are easily available from there.",
+          "tts": "आपको मुख्य बस अड्डे, ईदगाह या आईएसबीटी पर उतरना होगा। वहाँ से ऑटो आसानी से मिल जाते हैं।"
         },
         {
           "role": "passenger",
-          "hi": "कृपया वहाँ पहुँचने पर मुझे बता दीजिए।",
-          "roman": "Kripyaa vahaan pahunchne par mujhe bataa deejiye.",
-          "en": "Please let me know when we reach there."
+          "hi": "मैं यहाँ नया हूँ। कृपया आगरा बस अड्डा पहुँचने पर मुझे बता दीजिएगा।",
+          "roman": "Main yahaan nayaa hoon. Kripyaa Aagraa bus addaa pahunchne par mujhe bataa deejiyegaa.",
+          "en": "I am new here. Please let me know when we reach the Agra bus stand.",
+          "f": {
+            "hi": "मैं यहाँ नई हूँ। कृपया आगरा बस अड्डा पहुँचने पर मुझे बता दीजिएगा।",
+            "roman": "Main yahaan naee hoon. Kripyaa Aagraa bus addaa pahunchne par mujhe bataa deejiyegaa."
+          }
         },
         {
           "role": "conductor",
-          "hi": "अवश्य।",
-          "roman": "Avashya.",
-          "en": "Certainly."
+          "hi": "जी अवश्य, आप आराम से बैठिए। बस अड्डा आने पर मैं आपको आवाज़ दे दूँगा।",
+          "roman": "Jee avashya, aap aaraam se baithiye. Bus addaa aane par main aapko aavaaz de doongaa.",
+          "en": "Yes certainly, sit comfortably. I will call out to you when the bus stand arrives."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -405,25 +494,41 @@
       "id": "d04s7",
       "title_hi": "बीच में उतरना",
       "title_en": "A stop on the way",
-      "situation": "You ask the conductor whether the bus stops at Mathura.",
+      "situation": "You ask the conductor whether the bus stops at Mathura and if you can get off for tea.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या यह बस मथुरा में रुकेगी?",
-          "roman": "Kyaa yeh bus Mathuraa mein rukegee?",
-          "en": "Will this bus stop at Mathura?"
+          "hi": "माफ़ कीजिए, क्या यह बस रास्ते में मथुरा में रुकेगी?",
+          "roman": "Maaf keejiye, kyaa yeh bus raaste mein Mathuraa mein rukegee?",
+          "en": "Excuse me, will this bus stop in Mathura on the way?"
         },
         {
           "role": "conductor",
-          "hi": "जी हाँ, पाँच मिनट रुकेगी।",
-          "roman": "Jee haan, paanch minute rukegee.",
-          "en": "Yes, it will stop there for five minutes."
+          "hi": "जी हाँ, मथुरा बाईपास पर लगभग पाँच से दस मिनट के लिए रुकेगी।",
+          "roman": "Jee haan, Mathuraa bypass par lagbhag paanch se das minute ke liye rukegee.",
+          "en": "Yes, it will stop at the Mathura bypass for about five to ten minutes."
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "बहुत अच्छा, क्या मैं वहाँ उतरकर चाय या पानी ले सकता हूँ?",
+          "roman": "Bahut achchhaa, kyaa main vahaan utarkar chaay yaa paanee le saktaa hoon?",
+          "en": "Very good, can I get off there to get some tea or water?",
+          "f": {
+            "hi": "बहुत अच्छा, क्या मैं वहाँ उतरकर चाय या पानी ले सकती हूँ?",
+            "roman": "Bahut achchhaa, kyaa main vahaan utarkar chaay yaa paanee le saktee hoon?"
+          }
+        },
+        {
+          "role": "conductor",
+          "hi": "जी बिल्कुल, लेकिन ज़्यादा दूर मत जाइएगा, बस ठीक पाँच मिनट में चल देगी।",
+          "roman": "Jee bilkul, lekin zyaadaa door mat jaaiyegaa, bus theek paanch minute mein chal degee.",
+          "en": "Yes of course, but don't go too far, the bus will leave in exactly five minutes."
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, जानकारी के लिए धन्यवाद!",
+          "roman": "Theek hai, jaankaaree ke liye dhanyavaad!",
+          "en": "Okay, thank you for the information!"
         },
         {
           "role": "conductor",
@@ -437,39 +542,51 @@
       "id": "d04s8",
       "title_hi": "बस में सीट बदलना",
       "title_en": "Changing seats",
-      "situation": "You ask the conductor if you may move to another seat.",
+      "situation": "The sun is in your seat, so you ask the conductor if you may move to another one.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या मैं दूसरी सीट पर बैठ सकता हूँ?",
-          "roman": "Kyaa main doosree seat par baith saktaa hoon?",
-          "en": "May I move to another seat?",
+          "hi": "माफ़ कीजिए, क्या मैं पीछे वाली दूसरी सीट पर बैठ सकता हूँ? यहाँ धूप आ रही है।",
+          "roman": "Maaf keejiye, kyaa main peechhe vaalee doosree seat par baith saktaa hoon? Yahaan dhoop aa rahee hai.",
+          "en": "Excuse me, can I sit in another seat at the back? The sun is shining directly here.",
           "f": {
-            "hi": "क्या मैं दूसरी सीट पर बैठ सकती हूँ?",
-            "roman": "Kyaa main doosree seat par baith saktee hoon?"
+            "hi": "माफ़ कीजिए, क्या मैं पीछे वाली दूसरी सीट पर बैठ सकती हूँ? यहाँ धूप आ रही है।",
+            "roman": "Maaf keejiye, kyaa main peechhe vaalee doosree seat par baith saktee hoon? Yahaan dhoop aa rahee hai."
           }
         },
         {
           "role": "conductor",
-          "hi": "यदि वह सीट खाली है, तो बैठ सकते हैं।",
-          "roman": "Yadi voh seat khaalee hai, to baith sakte hain.",
-          "en": "Yes, if the seat is vacant.",
+          "hi": "यदि वह सीट खाली है और किसी की रिज़र्व नहीं है, तो आप आराम से बैठ सकते हैं।",
+          "roman": "Yadi voh seat khaalee hai aur kisee kee reserve naheen hai, to aap aaraam se baith sakte hain.",
+          "en": "If that seat is vacant and not reserved for anyone, you can comfortably sit there.",
           "f": {
-            "hi": "यदि वह सीट खाली है, तो बैठ सकती हैं।",
-            "roman": "Yadi voh seat khaalee hai, to baith saktee hain."
+            "hi": "यदि वह सीट खाली है और किसी की रिज़र्व नहीं है, तो आप आराम से बैठ सकती हैं।",
+            "roman": "Yadi voh seat khaalee hai aur kisee kee reserve naheen hai, to aap aaraam se baith saktee hain."
           }
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "जी, मैंने देखा है, वह सीट खाली है।",
+          "roman": "Jee, mainne dekhaa hai, voh seat khaalee hai.",
+          "en": "Yes, I checked, that seat is empty."
+        },
+        {
+          "role": "conductor",
+          "hi": "ठीक है, आप वहाँ जाकर बैठ जाइए।",
+          "roman": "Theek hai, aap vahaan jaakar baith jaaiye.",
+          "en": "Okay, you can go and sit there."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         },
         {
           "role": "conductor",
           "hi": "कोई बात नहीं।",
           "roman": "Koee baat naheen.",
-          "en": "You're welcome."
+          "en": "No problem."
         }
       ]
     },
@@ -477,39 +594,63 @@
       "id": "d04s9",
       "title_hi": "बस छूट जाना",
       "title_en": "Missing the bus",
-      "situation": "You have missed your bus and ask about the next one.",
+      "situation": "You have missed your bus and ask whether your ticket is valid on the next one.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "मेरी बस छूट गई।",
-          "roman": "Meree bus chhoot gaee.",
-          "en": "I missed my bus."
+          "hi": "माफ़ कीजिए, मेरी बस छूट गई। क्या उसी रूट की कोई और बस है?",
+          "roman": "Maaf keejiye, meree bus chhoot gaee. Kyaa usee route kee koee aur bus hai?",
+          "en": "Excuse me, I missed my bus. Is there another bus on the same route?"
         },
         {
           "role": "staff",
-          "hi": "अगली बस एक घंटे बाद है।",
-          "roman": "Aglee bus ek ghante baad hai.",
-          "en": "The next bus will leave in one hour."
+          "hi": "चिंता मत कीजिए, अगली बस ठीक एक घंटे बाद है।",
+          "roman": "Chintaa mat keejiye, aglee bus theek ek ghante baad hai.",
+          "en": "Don't worry, the next bus is in exactly one hour."
         },
         {
           "role": "passenger",
-          "hi": "क्या मैं इसी टिकट से यात्रा कर सकता हूँ?",
-          "roman": "Kyaa main isee ticket se yaatraa kar saktaa hoon?",
-          "en": "Can I travel with the same ticket?",
+          "hi": "क्या मैं इसी पुराने टिकट से अगली बस में यात्रा कर सकता हूँ?",
+          "roman": "Kyaa main isee puraane ticket se aglee bus mein yaatraa kar saktaa hoon?",
+          "en": "Can I travel on the next bus with this same old ticket?",
           "f": {
-            "hi": "क्या मैं इसी टिकट से यात्रा कर सकती हूँ?",
-            "roman": "Kyaa main isee ticket se yaatraa kar saktee hoon?"
+            "hi": "क्या मैं इसी पुराने टिकट से अगली बस में यात्रा कर सकती हूँ?",
+            "roman": "Kyaa main isee puraane ticket se aglee bus mein yaatraa kar saktee hoon?"
           }
         },
         {
           "role": "staff",
-          "hi": "यदि टिकट वैध है, तो कर सकते हैं।",
-          "roman": "Yadi ticket vaidh hai, to kar sakte hain.",
-          "en": "Yes, if your ticket is still valid.",
+          "hi": "ज़रा अपना टिकट दिखाइए। यदि यह सामान्य (जनरल) टिकट है और आज के लिए वैध है, तो आप बिल्कुल यात्रा कर सकते हैं।",
+          "roman": "Zaraa apnaa ticket dikhaaiye. Yadi yeh saamaanya (general) ticket hai aur aaj ke liye vaidh hai, to aap bilkul yaatraa kar sakte hain.",
+          "en": "Please show me your ticket. If it is a general ticket and valid for today, you can certainly travel.",
           "f": {
-            "hi": "यदि टिकट वैध है, तो कर सकती हैं।",
-            "roman": "Yadi ticket vaidh hai, to kar saktee hain."
+            "hi": "ज़रा अपना टिकट दिखाइए। यदि यह सामान्य (जनरल) टिकट है और आज के लिए वैध है, तो आप बिल्कुल यात्रा कर सकती हैं।",
+            "roman": "Zaraa apnaa ticket dikhaaiye. Yadi yeh saamaanya (general) ticket hai aur aaj ke liye vaidh hai, to aap bilkul yaatraa kar saktee hain.",
+            "tts": "ज़रा अपना टिकट दिखाइए। यदि यह सामान्य टिकट है और आज के लिए वैध है, तो आप बिल्कुल यात्रा कर सकती हैं।"
+          },
+          "tts": "ज़रा अपना टिकट दिखाइए। यदि यह सामान्य टिकट है और आज के लिए वैध है, तो आप बिल्कुल यात्रा कर सकते हैं।"
+        },
+        {
+          "role": "passenger",
+          "hi": "यह लीजिए टिकट।",
+          "roman": "Yeh leejiye ticket.",
+          "en": "Here is the ticket."
+        },
+        {
+          "role": "staff",
+          "hi": "हाँ, यह वैध है। आप एक घंटे बाद प्लेटफॉर्म नंबर 3 से अगली बस ले सकते हैं।",
+          "roman": "Haan, yeh vaidh hai. Aap ek ghante baad platform number teen se aglee bus le sakte hain.",
+          "en": "Yes, it is valid. You can take the next bus from platform number 3 in an hour.",
+          "f": {
+            "hi": "हाँ, यह वैध है। आप एक घंटे बाद प्लेटफॉर्म नंबर 3 से अगली बस ले सकती हैं।",
+            "roman": "Haan, yeh vaidh hai. Aap ek ghante baad platform number teen se aglee bus le saktee hain."
           }
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -521,31 +662,52 @@
       "lines": [
         {
           "role": "passenger",
-          "hi": "मैं अपना बैग बस में भूल गया हूँ।",
-          "roman": "Main apnaa bag bus mein bhool gayaa hoon.",
-          "en": "I left my bag on the bus.",
+          "hi": "माफ़ कीजिए, मैं अभी-अभी बस से उतरा हूँ और मेरा बैग सीट के ऊपर ही छूट गया है।",
+          "roman": "Maaf keejiye, main abhee-abhee bus se utraa hoon aur meraa bag seat ke oopar hee chhoot gayaa hai.",
+          "en": "Excuse me, I just got off the bus and left my bag on the overhead rack.",
           "f": {
-            "hi": "मैं अपना बैग बस में भूल गई हूँ।",
-            "roman": "Main apnaa bag bus mein bhool gaee hoon."
+            "hi": "माफ़ कीजिए, मैं अभी-अभी बस से उतरी हूँ और मेरा बैग सीट के ऊपर ही छूट गया है।",
+            "roman": "Maaf keejiye, main abhee-abhee bus se utree hoon aur meraa bag seat ke oopar hee chhoot gayaa hai."
           }
         },
         {
           "role": "staff",
-          "hi": "बस का नंबर क्या था?",
-          "roman": "Bus kaa number kyaa thaa?",
-          "en": "What was the bus number?"
+          "hi": "घबराइए मत। क्या आपको उस बस का नंबर याद है?",
+          "roman": "Ghabraaiye mat. Kyaa aapko us bus kaa number yaad hai?",
+          "en": "Don't worry. Do you remember the bus number?"
         },
         {
           "role": "passenger",
-          "hi": "यूपी-32 एबी 4567।",
-          "roman": "UP battees AB chaar paanch chhah saat.",
-          "en": "UP-32 AB 4567."
+          "hi": "जी हाँ, मेरे पास टिकट है। बस का नंबर यूपी-32 एबी 4567 (UP-32 AB 4567) है।",
+          "roman": "Jee haan, mere paas ticket hai. Bus kaa number UP-battees AB chaar paanch chhah saat (UP-32 AB 4567) hai.",
+          "en": "Yes, I have the ticket. The bus number is UP-32 AB 4567.",
+          "tts": "जी हाँ, मेरे पास टिकट है। बस का नंबर यूपी 32 एबी 4567 है।"
         },
         {
           "role": "staff",
-          "hi": "कृपया खोया-पाया काउंटर पर शिकायत दर्ज कराइए।",
-          "roman": "Kripyaa khoyaa-paayaa counter par shikaayat darj karaaiye.",
-          "en": "Please file a report at the Lost and Found Counter."
+          "hi": "बहुत अच्छा। आप तुरंत सामने बने खोया-पाया (Lost and Found) काउंटर पर जाकर शिकायत दर्ज कराइए, वे अभी ड्राइवर से संपर्क कर लेंगे।",
+          "roman": "Bahut achchhaa. Aap turant saamne bane khoyaa-paayaa (Lost and Found) counter par jaakar shikaayat darj karaaiye, ve abhee driver se sampark kar lenge.",
+          "en": "Very good. Go immediately to the Lost and Found counter right across and file a complaint; they will contact the driver right away.",
+          "tts": "बहुत अच्छा। आप तुरंत सामने बने खोया-पाया काउंटर पर जाकर शिकायत दर्ज कराइए, वे अभी ड्राइवर से संपर्क कर लेंगे।",
+          "gender_ok": true
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, लेकिन जब मेरा बैग मिल जाएगा, तो मुझे उसकी सूचना कैसे मिलेगी?",
+          "roman": "Theek hai, lekin jab meraa bag mil jaaegaa, to mujhe uskee soochnaa kaise milegee?",
+          "en": "Okay, but when my bag is found, how will I be informed about it?"
+        },
+        {
+          "role": "staff",
+          "hi": "शिकायत दर्ज करते समय आप अपना फोन नंबर या ईमेल दे दीजिएगा। सामान मिलते ही काउंटर से आपको कॉल या मैसेज आ जाएगा।",
+          "roman": "Shikaayat darj karte samay aap apnaa phone number yaa email de deejiyegaa. Saamaan milte hee counter se aapko call yaa message aa jaaegaa.",
+          "en": "While filing the complaint, just give them your phone number or email. As soon as the luggage is found, you will get a call or message from the counter."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -553,35 +715,56 @@
       "id": "d04s11",
       "title_hi": "बस रद्द होना",
       "title_en": "Bus cancelled",
-      "situation": "Your bus has been cancelled and you ask what to do.",
+      "situation": "Your bus has been cancelled and you move your ticket to the next one.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या आज की बस चलेगी?",
-          "roman": "Kyaa aaj kee bus chalegee?",
-          "en": "Will today's bus operate?"
+          "hi": "माफ़ कीजिए, सुबह 10 बजे वाली बस चलेगी अभी तक नहीं आई है",
+          "roman": "Maaf keejiye, subah das baje vaalee bus chalegee abhee tak naheen aaee hai",
+          "en": "Excuse me, the 10 AM bus hasn't arrived yet."
         },
         {
           "role": "staff",
-          "hi": "नहीं, यह बस रद्द कर दी गई है।",
-          "roman": "Naheen, yeh bus radd kar dee gaee hai.",
-          "en": "No, it has been cancelled."
+          "hi": "माफ़ कीजिए, तकनीकी खराबी के कारण आज यह बस रद्द (कैंसिल) कर दी गई है।",
+          "roman": "Maaf keejiye, takneekee kharaabee ke kaaran aaj yeh bus radd (cancel) kar dee gaee hai.",
+          "en": "Sorry, due to a technical issue, this bus has been cancelled today.",
+          "tts": "माफ़ कीजिए, तकनीकी खराबी के कारण आज यह बस रद्द कर दी गई है।"
         },
         {
           "role": "passenger",
-          "hi": "अब मुझे क्या करना चाहिए?",
-          "roman": "Ab mujhe kyaa karnaa chaahiye?",
-          "en": "What should I do now?"
+          "hi": "ओह, यह तो परेशानी हो गई। अब मुझे क्या करना चाहिए?",
+          "roman": "Oh, yeh to pareshaanee ho gaee. Ab mujhe kyaa karnaa chaahiye?",
+          "en": "Oh, that's a problem. What should I do now?"
         },
         {
           "role": "staff",
-          "hi": "आप अगली बस का टिकट ले सकते हैं या अपना टिकट रद्द करा सकते हैं।",
-          "roman": "Aap aglee bus kaa ticket le sakte hain yaa apnaa ticket radd karaa sakte hain.",
-          "en": "You may either book a ticket for the next bus or cancel your current ticket.",
+          "hi": "चिंता मत कीजिए, आपके पास दो विकल्प हैं—आप दोपहर 12 बजे वाली अगली बस में जा सकते हैं या अपना टिकट रद्द कराकर पूरा पैसा (रिफंड) वापस ले सकते हैं।",
+          "roman": "Chintaa mat keejiye, aapke paas do vikalp hain—aap dopahar baarah baje vaalee aglee bus mein jaa sakte hain yaa apnaa ticket radd karaakar pooraa paisaa (refund) vaapas le sakte hain.",
+          "en": "Don't worry, you have two options—you can take the next bus at 12 PM, or cancel your ticket and get a full refund.",
           "f": {
-            "hi": "आप अगली बस का टिकट ले सकती हैं या अपना टिकट रद्द करा सकती हैं।",
-            "roman": "Aap aglee bus kaa ticket le saktee hain yaa apnaa ticket radd karaa saktee hain."
-          }
+            "hi": "चिंता मत कीजिए, आपके पास दो विकल्प हैं—आप दोपहर 12 बजे वाली अगली बस में जा सकती हैं या अपना टिकट रद्द कराकर पूरा पैसा (रिफंड) वापस ले सकती हैं।",
+            "roman": "Chintaa mat keejiye, aapke paas do vikalp hain—aap dopahar baarah baje vaalee aglee bus mein jaa saktee hain yaa apnaa ticket radd karaakar pooraa paisaa (refund) vaapas le saktee hain.",
+            "tts": "चिंता मत कीजिए, आपके पास दो विकल्प हैं, आप दोपहर 12 बजे वाली अगली बस में जा सकती हैं या अपना टिकट रद्द कराकर पूरा पैसा वापस ले सकती हैं।"
+          },
+          "tts": "चिंता मत कीजिए, आपके पास दो विकल्प हैं, आप दोपहर 12 बजे वाली अगली बस में जा सकते हैं या अपना टिकट रद्द कराकर पूरा पैसा वापस ले सकते हैं।"
+        },
+        {
+          "role": "passenger",
+          "hi": "ठीक है, कृपया मेरा टिकट अगली बस में बदल दीजिए।",
+          "roman": "Theek hai, kripyaa meraa ticket aglee bus mein badal deejiye.",
+          "en": "Okay, please transfer my ticket to the next bus."
+        },
+        {
+          "role": "staff",
+          "hi": "जी ज़रूर, अपना टिकट दिखाइए, मैं अभी सीट बदल देता हूँ।",
+          "roman": "Jee zaroor, apnaa ticket dikhaaiye, main abhee seat badal detaa hoon.",
+          "en": "Yes, certainly. Please show your ticket, I will change the seat right now."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
         }
       ]
     },
@@ -589,31 +772,44 @@
       "id": "d04s12",
       "title_hi": "यात्रा समाप्त होने पर",
       "title_en": "Arriving in Jaipur",
-      "situation": "At the end of the journey you check that this is Jaipur's main bus station.",
+      "situation": "At the end of the journey you check that this is Jaipur's main bus station and ask about an auto or taxi.",
       "lines": [
         {
           "role": "passenger",
-          "hi": "क्या यही जयपुर का मुख्य बस अड्डा है?",
-          "roman": "Kyaa yahee Jaipur kaa mukhya bus addaa hai?",
-          "en": "Is this the main bus station in Jaipur?"
+          "hi": "माफ़ कीजिए, क्या यही जयपुर का मुख्य बस अड्डा है?",
+          "roman": "Maaf keejiye, kyaa yahee Jaipur kaa mukhya bus addaa hai?",
+          "en": "Excuse me, is this the main bus stand of Jaipur?"
         },
         {
           "role": "conductor",
-          "hi": "जी हाँ, यही अंतिम पड़ाव है।",
-          "roman": "Jee haan, yahee antim padaav hai.",
-          "en": "Yes, this is the final stop."
+          "hi": "जी हाँ, यह सिंधी कैंप (मुख्य बस अड्डा) है और यही इस बस का अंतिम पड़ाव (लास्ट स्टॉप) है।",
+          "roman": "Jee haan, yeh Sindhee Camp (mukhya bus addaa) hai aur yahee is bus kaa antim padaav (last stop) hai.",
+          "en": "Yes, this is Sindhi Camp (the main bus stand) and this is the final stop of this bus.",
+          "tts": "जी हाँ, यह सिंधी कैंप, मुख्य बस अड्डा है और यही इस बस का अंतिम पड़ाव है।"
         },
         {
           "role": "passenger",
-          "hi": "धन्यवाद।",
-          "roman": "Dhanyavaad.",
-          "en": "Thank you."
+          "hi": "अच्छा, क्या मुझे बाहर से होटल जाने के लिए ऑटो या टैक्सी मिल जाएगी?",
+          "roman": "Achchhaa, kyaa mujhe baahar se hotel jaane ke liye auto yaa taxi mil jaaegee?",
+          "en": "Okay, will I get an auto or taxi outside to go to my hotel?"
         },
         {
           "role": "conductor",
-          "hi": "आपकी यात्रा सुखद रही, धन्यवाद।",
-          "roman": "Aapkee yaatraa sukhad rahee, dhanyavaad.",
-          "en": "You're welcome. Have a pleasant stay."
+          "hi": "जी बिल्कुल, मुख्य द्वार के ठीक बाहर ऑटो और टैक्सी स्टैंड है। अपना सामान ध्यान से उतार लीजिएगा।",
+          "roman": "Jee bilkul, mukhya dvaar ke theek baahar auto aur taxi stand hai. Apnaa saamaan dhyaan se utaar leejiyegaa.",
+          "en": "Yes, of course, there is an auto and taxi stand right outside the main gate. Please unload your luggage carefully."
+        },
+        {
+          "role": "passenger",
+          "hi": "बहुत-बहुत धन्यवाद!",
+          "roman": "Bahut-bahut dhanyavaad!",
+          "en": "Thank you very much!"
+        },
+        {
+          "role": "conductor",
+          "hi": "आपका स्वागत है। आशा है आपकी यात्रा सुखद रही, धन्यवाद!",
+          "roman": "Aapkaa svaagat hai. Aashaa hai aapkee yaatraa sukhad rahee, dhanyavaad!",
+          "en": "You're welcome. I hope you had a pleasant journey. Thank you!"
         }
       ]
     }

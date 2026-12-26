@@ -1,0 +1,70 @@
+[
+  {
+    "id": "d05s5",
+    "title_hi": "ट्रेन आने में देर होना",
+    "title_en": "A delayed train",
+    "situation": "Your train is late and you ask a staff member why.",
+    "lines": [
+      {
+        "role": "passenger",
+        "hi": "ट्रेन अभी तक क्यों नहीं आई?",
+        "roman": "Train abhee tak kyon naheen aaee?",
+        "en": "Why hasn't the train arrived yet?"
+      },
+      {
+        "role": "staff",
+        "hi": "तकनीकी कारणों से थोड़ी देर हो गई है।",
+        "roman": "Takneekee kaaranon se thodee der ho gaee hai.",
+        "en": "It has been delayed due to a technical problem."
+      },
+      {
+        "role": "passenger",
+        "hi": "कितनी देर लगेगी?",
+        "roman": "Kitnee der lagegee?",
+        "en": "How long will it take?"
+      },
+      {
+        "role": "staff",
+        "hi": "लगभग पाँच मिनट। असुविधा के लिए हमें खेद है।",
+        "roman": "Lagbhag paanch minute. Asuvidhaa ke liye hamein khed hai.",
+        "en": "About five minutes. We are sorry for the inconvenience."
+      }
+    ]
+  },
+  {
+    "id": "d05s8",
+    "title_hi": "सीट माँगना",
+    "title_en": "Asking for a seat",
+    "situation": "An elderly passenger asks you for your seat.",
+    "lines": [
+      {
+        "role": "senior_citizen",
+        "hi": "बेटा, क्या आप मुझे बैठने के लिए सीट दे सकते हैं?",
+        "roman": "Betaa, kyaa aap mujhe baithne ke liye seat de sakte hain?",
+        "en": "Excuse me, could you please offer me your seat?",
+        "f": {
+          "hi": "बेटा, क्या आप मुझे बैठने के लिए सीट दे सकती हैं?",
+          "roman": "Betaa, kyaa aap mujhe baithne ke liye seat de saktee hain?"
+        }
+      },
+      {
+        "role": "passenger",
+        "hi": "अवश्य। आप यहाँ बैठ जाइए।",
+        "roman": "Avashya. Aap yahaan baith jaaiye.",
+        "en": "Certainly. Please have a seat."
+      },
+      {
+        "role": "senior_citizen",
+        "hi": "आपका बहुत धन्यवाद।",
+        "roman": "Aapkaa bahut dhanyavaad.",
+        "en": "Thank you very much."
+      },
+      {
+        "role": "passenger",
+        "hi": "कोई बात नहीं।",
+        "roman": "Koee baat naheen.",
+        "en": "You're welcome."
+      }
+    ]
+  }
+]
