@@ -6,6 +6,16 @@ const open = async (page: Page, hash = '#/') => { await page.goto('about:blank')
 const playing = (page: Page) => page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused && v.classList.contains('on')).map((v) => v.src.split('/').pop()!.replace(/\.mp4$/, '')));
 const store = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(`bch:${k}`) || 'null'), key);
 
+// Playwright's own lookups count as a user gesture in Chromium. On a slow machine one runs before the lesson has loaded, and the
+// app then starts the sound by itself, as it should after a tap. Only real clicks and keys count here.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    let used = false;
+    for (const type of ['pointerdown', 'keydown']) addEventListener(type, (e) => { used ||= e.isTrusted; }, true);
+    Object.defineProperty(navigator.userActivation, 'hasBeenActive', { get: () => used });
+  });
+});
+
 test('four tabs, the current one marked, hidden inside a conversation', async ({ page }) => {
   await open(page);
   for (const [name, hash] of [['Practise', 'practise'], ['Words', 'words'], ['Progress', 'progress'], ['Learn', '']]) {
@@ -118,14 +128,13 @@ test('3D driver: each line has its own clip, in step with the sound, also when s
   await open(page, '#/scene/d08s2');
   await page.getByRole('button', { name: /^Speed 1 / }).click(); // 0.85
   await page.getByRole('button', { name: 'Next line' }).click();
-  const gap = page.evaluate(async () => { // the sound element is not in the page, so catch it as it plays
+  await page.evaluate(async () => { // the sound element is not in the page, so catch it as it plays
     const cue = (await (await fetch('data/lessons/d08.json')).json()).scenes.find((x: any) => x.id === 'd08s2').variants.m.cues[1];
-    return new Promise<number[]>((ok) => { const out: number[] = [], play = HTMLMediaElement.prototype.play;
+    (window as any).gap = new Promise<number[]>((ok) => { const out: number[] = [], play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () { if (this instanceof HTMLAudioElement) { const t = setInterval(() => { const v = [...document.querySelectorAll('video')].find((x) => x.src.includes('d08s2-m-1') && x.classList.contains('on')); if (v && !v.paused) out.push(Math.abs(v.currentTime - (this.currentTime - cue[0]))); if (out.length >= 15) { clearInterval(t); ok(out); } }, 100); } return play.call(this); }; });
   });
-  await page.waitForTimeout(200);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  const g = (await gap).sort((a, b) => a - b);
+  const g = (await page.evaluate(() => (window as any).gap as Promise<number[]>)).sort((a, b) => a - b);
   expect(g[Math.floor(g.length / 2)]).toBeLessThan(0.1);
   expect(g.at(-1)).toBeLessThan(0.2);
   await expect.poll(() => playing(page), { timeout: 8000 }).toEqual(['auto-listen']);
