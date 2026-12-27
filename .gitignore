@@ -14,5 +14,5 @@ media-kokoro/
 samples/
 .hf-cache/
 
-site/
-test-results*/
+/site/
+/test-results*/
