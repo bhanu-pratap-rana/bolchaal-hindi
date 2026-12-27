@@ -45,9 +45,15 @@ export async function learn({ course, videos }) {
     h('ol.todo', {}, STEPS.map(([m, name, pic], k) => h('li', {}, h('a', { href: link(id, m), 'data-done': done[k] ? 'true' : null, 'aria-current': m === step ? 'step' : null },
       h('span.todo-i', {}, icon(done[k] ? 'check' : pic)), h('b', {}, name), h('small', {}, done[k] ? 'done' : notes[k]))))),
     h('a.btn.main', { href: link(id, step) }, fresh ? 'Start' : `Continue: ${STEPS.find(([m]) => m === step)[1].toLowerCase()}`));
-  return { title: 'Learn', el: h('div.page.learn', {}, h('div.glow', { 'aria-hidden': 'true' }),
+  return { title: 'Learn', el: h('div.page.learn', {},
     h('header.top', {}, h('img', { src: 'img/badge-s.webp', width: 240, height: 240, alt: '' }), h('div', {}, h('h1', { tabindex: '-1' }, 'Bolchaal Hindi'), h('p', {}, fresh ? 'Learn to speak Hindi in 20 days' : `${finished} of ${all.length} lessons finished`))),
-    h('div.home-now', {}, today, L ? warmup(L, id, say[id]?.hi) : null), path({ course, videos, say, id: now.day.id, now: id }), team()) };
+    h('div.cols', {}, beside(h('div.home-now', {}, today, L ? warmup(L, id, say[id]?.hi) : null)), path({ course, videos, say, id: now.day.id, now: id })), team()) };
+}
+
+/** On a wide screen the cards stay beside a long path. They may be taller than the screen, so app.css needs their height. */
+function beside(el) {
+  new ResizeObserver(() => el.style.setProperty('--h', `${el.offsetHeight}px`)).observe(el);
+  return el;
 }
 
 export async function dayPage({ course, videos, id }) {
