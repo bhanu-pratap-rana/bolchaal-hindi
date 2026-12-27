@@ -47,7 +47,7 @@ export async function learn({ course, videos }) {
     h('a.btn.main', { href: link(id, step) }, fresh ? 'Start' : `Continue: ${STEPS.find(([m]) => m === step)[1].toLowerCase()}`));
   return { title: 'Learn', el: h('div.page.learn', {}, h('div.glow', { 'aria-hidden': 'true' }),
     h('header.top', {}, h('img', { src: 'img/badge-s.webp', width: 240, height: 240, alt: '' }), h('div', {}, h('h1', { tabindex: '-1' }, 'Bolchaal Hindi'), h('p', {}, fresh ? 'Learn to speak Hindi in 20 days' : `${finished} of ${all.length} lessons finished`))),
-    h('div.now', {}, today, L ? warmup(L, id, say[id]?.hi) : null), path({ course, videos, say, id: now.day.id, now: id }), team()) };
+    h('div.home-now', {}, today, L ? warmup(L, id, say[id]?.hi) : null), path({ course, videos, say, id: now.day.id, now: id }), team()) };
 }
 
 export async function dayPage({ course, videos, id }) {
