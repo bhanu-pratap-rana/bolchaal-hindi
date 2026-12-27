@@ -59,6 +59,30 @@ for (const [width, height] of [[390, 844], [360, 640], [844, 390], [768, 1024], 
   });
 }
 
+test('word cards: turn, know it or not yet; an unknown word comes back, the list agrees', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // fifty clicks: no waiting for the turn to end
+  await open(page, '#/words');
+  const word = page.locator('.card-word b'), turn = page.getByRole('button', { name: 'Turn the card' });
+  const first = await word.textContent(), total = Number((await page.locator('.card .lead span').textContent())!.split(' of ')[1]);
+  await expect(page.locator('.card-mean')).toBeHidden();
+  await turn.click();
+  await expect(page.locator('.card-mean')).toBeVisible();
+  await page.getByRole('button', { name: 'Not yet' }).click();
+  await expect(word).not.toHaveText(first!);
+  for (let k = 1; k < total; k++) { await turn.click(); await page.getByRole('button', { name: 'I knew it' }).click(); }
+  await expect(word).toHaveText(first!); // the one not known is the last
+  await expect(page.locator('.words-page > .sub')).toHaveText(`${total - 1} of ${total} words known`);
+  await turn.click();
+  await page.getByRole('button', { name: 'I knew it' }).click();
+  await expect(page.getByRole('heading', { name: `${total} of ${total} words known` })).toBeVisible();
+  await page.getByRole('radio', { name: 'List' }).check();
+  await expect(page.locator('.know[aria-pressed=true]')).toHaveCount(total);
+  await page.getByRole('radio', { name: 'Cards' }).check();
+  await page.getByRole('button', { name: 'Turn the card' }).click(); // all known: the whole deck again
+  await page.getByRole('button', { name: 'Not yet' }).click();
+  await expect(page.locator('.words-page > .sub')).toHaveText(`${total - 1} of ${total} words known`);
+});
+
 test('Practise is of use before the first lesson: a line to hear and repeat', async ({ page }) => {
   await open(page, '#/practise');
   await expect(page.locator('.drill .hi')).toBeVisible();
@@ -213,6 +237,13 @@ test('a scene without video shows its photo; every voice is labelled', async ({ 
   await expect(page.locator('.who')).toContainText('AI voice');
   await open(page, '#/scene/d07s13');
   await expect(page.locator('.who')).toContainText('AI voice and video');
+});
+
+test('a low phone shows the whole word card above the tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, '#/words');
+  const button = (await page.getByRole('button', { name: 'Turn the card' }).boundingBox())!, tabs = (await page.locator('#tabs').boundingBox())!;
+  expect(button.y + button.height).toBeLessThanOrEqual(tabs.y);
 });
 
 for (const hash of ['#/', '#/day/d07', '#/scene/d07s13', '#/scene/d07s13?mode=speak', '#/scene/d07s13?mode=check', '#/practise', '#/words', '#/progress', '#/about']) {

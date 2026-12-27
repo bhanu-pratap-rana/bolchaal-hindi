@@ -6,24 +6,28 @@ import { dayProgress, progress, setSetting, setWord, settings, words as known } 
 import { onLeave } from '../js/route.js';
 import { goOn } from './learn.js';
 import { icon } from './icon.js';
+import { wordCards } from './cards.js';
 
 export async function words({ course }) {
-  let day = goOn(course).day.id;
-  const list = h('ul.word-list'), count = h('p.sub');
+  let day = goOn(course).day.id, view = 'cards';
+  const body = h('div'), count = h('p.sub');
   const pick = h('select', { 'aria-label': 'Day', onchange: () => { day = pick.value; draw(); } }, course.days.map((d) => h('option', { value: d.id, selected: d.id === day }, `Day ${d.day}. ${d.title_en}`)));
   const draw = async () => {
     const my = day, L = await loadLesson(day);
     if (my !== day) return;
     const tally = () => { count.textContent = `${L.vocab.filter((w) => known[w.hi] === 'known').length} of ${L.vocab.length} words known`; };
-    list.replaceChildren(...(L.vocab || []).map((w) => {
+    const k = course.days.findIndex((d) => d.id === my), after = course.days[k + 1];
+    if (view === 'cards') body.replaceChildren(wordCards(L.vocab, { changed: tally, next: after ? { label: `Words of day ${after.day}`, go: async () => { day = pick.value = after.id; await draw(); body.querySelector('.card-word')?.focus({ preventScroll: true }); } } : null }));
+    else body.replaceChildren(h('ul.word-list', {}, L.vocab.map((w) => {
       const b = h('button.know', { type: 'button', 'aria-pressed': String(known[w.hi] === 'known'), 'aria-label': `I know ${w.roman}`, onclick: () => { setWord(w.hi, 'known'); b.setAttribute('aria-pressed', String(known[w.hi] === 'known')); tally(); } }, icon('check'));
       return h('li', {}, h('button.word', { type: 'button', disabled: !w.audio, onclick: () => playWord(w.audio) }, icon('ear'), h('span', {}, h('b', { lang: 'hi' }, w.hi), h('small', {}, w.roman)), h('span.mean', {}, w.en)), b);
-    }));
+    })));
     tally();
   };
+  const how = h('div.seg', { role: 'radiogroup', 'aria-label': 'Show words as' }, [['cards', 'Cards'], ['list', 'List']].map(([value, label]) => h('label', {}, h('input', { type: 'radio', name: 'word-view', checked: value === view, onchange: () => { view = value; stopWord(); draw(); announce(label); } }), h('span', {}, label))));
   onLeave(stopWord);
   await draw();
-  return { title: 'Words', el: h('div.page.words-page', {}, h('h1', { tabindex: '-1' }, 'Words'), count, pick, list) };
+  return { title: 'Words', el: h('div.page.words-page', {}, h('h1', { tabindex: '-1' }, 'Words'), count, h('div.words-top', {}, pick, how), body) };
 }
 
 const choice = (name, key, options) => h('fieldset', {}, h('legend', {}, name), h('div.seg', {}, options.map(([value, label]) => h('label', {}, h('input', { type: 'radio', name: key, checked: settings[key] === value, onchange: () => { setSetting(key, value); announce(`${name}: ${label}`); } }), h('span', {}, label)))));
