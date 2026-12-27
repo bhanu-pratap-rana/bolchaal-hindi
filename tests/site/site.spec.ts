@@ -41,7 +41,7 @@ test('a second visit without a connection opens Learn, Words and About', async (
   await expect(page.locator('.team li')).toHaveCount(3);
 });
 
-test('someone who used the earlier site gets the app on the next visits, with their progress', async ({ browser }) => {
+test('someone who used the earlier site is taken to the app on the first visit, with their progress', async ({ browser }) => {
   let root = 'dist';
   const server = createServer(async (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url!, 'http://x').pathname));
@@ -56,7 +56,9 @@ test('someone who used the earlier site gets the app on the next visits, with th
     await expect(page.locator('.day-row')).toHaveCount(0);
     await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d01s1: { heard: true } })); localStorage.setItem('bch:last', JSON.stringify({ day: 'd01', scene: 'd01s1' })); });
     root = 'site';
-    await expect(async () => { await page.goto('about:blank'); await page.goto(url); await expect(page.locator('.day-row button')).toHaveCount(20, { timeout: 2000 }); }).toPass({ timeout: 20000 });
+    await page.goto('about:blank');
+    await page.goto(url);
+    await expect(page.locator('.day-row button')).toHaveCount(20, { timeout: 15000 }); // no reload by hand
     await expect(page.locator('.stop').first()).toContainText('1 of 3 steps done');
   } finally { await context.close(); server.closeAllConnections(); server.close(); }
 });

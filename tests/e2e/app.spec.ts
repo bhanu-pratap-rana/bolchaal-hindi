@@ -40,6 +40,33 @@ test('Learn: the path of a day opens its lessons, and closing one comes back to 
   await expect(page.locator('.way-head h2')).toHaveText('Taxi and auto-rickshaw');
 });
 
+// phone, small phone, phone on its side, tablet both ways, laptops, large screen
+for (const [width, height] of [[390, 844], [360, 640], [844, 390], [768, 1024], [1024, 768], [1180, 820], [1366, 768], [1512, 860], [1920, 1080]]) {
+  test(`Learn at ${width}x${height}: nothing lies on anything else, from top to bottom`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await expect(page.locator('.warm')).toBeVisible();
+    for (const part of [0, 0.5, 1]) {
+      await page.evaluate((k) => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * k), part);
+      await page.waitForTimeout(100);
+      expect(await page.evaluate(() => {
+        const box = [...document.querySelectorAll('.top, .today, .warm, .way, .team')].map((e) => ({ n: e.className, r: e.getBoundingClientRect() }));
+        return box.flatMap((a, i) => box.slice(i + 1).filter((b) => Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1).map((b) => `${a.n} and ${b.n}`));
+      })).toEqual([]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    if (width >= 700) expect(await page.evaluate(() => [...document.querySelectorAll('.day-row button')].filter((b) => { const r = b.getBoundingClientRect(), w = b.closest('.path')!.getBoundingClientRect(); return r.left < w.left - 1 || r.right > w.right + 1; }).length)).toBe(0);
+  });
+}
+
+test('Practise is of use before the first lesson: a line to hear and repeat', async ({ page }) => {
+  await open(page, '#/practise');
+  await expect(page.locator('.drill .hi')).toBeVisible();
+  await expect(page.locator('.lead')).toContainText('1 of 5');
+  await page.getByRole('button', { name: 'Hear it' }).click();
+  await expect(page.getByRole('button', { name: 'Record yourself' })).toBeVisible();
+});
+
 test('Learn: today shows the three steps, what is done and what comes next', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('link', { name: 'Start', exact: true })).toHaveAttribute('href', '#/scene/d01s1');

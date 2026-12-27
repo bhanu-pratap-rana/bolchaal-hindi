@@ -17,13 +17,12 @@ export function pickLines(done, lessons, n = 5, seed = Date.now()) {
 }
 
 export async function practise({ course }) {
-  const days = course.days.filter((d) => d.scenes.some((s) => progress[s.id]?.heard));
+  const heard = course.days.filter((d) => d.scenes.some((s) => progress[s.id]?.heard)), first = !heard.length;
+  // nothing watched yet: lines of the day to begin with, shown at once, to hear and repeat
+  const days = first ? [goOn(course).day] : heard, done = first ? Object.fromEntries(days[0].scenes.map((s) => [s.id, { heard: true }])) : progress;
   const page = h('div.page.practise', {}, h('h1', { tabindex: '-1' }, 'Practise'));
-  if (!days.length) {
-    page.append(h('div.empty', {}, h('span.tick', {}, icon('mic')), h('h2', {}, 'Watch one lesson first'), h('p', {}, 'Your lines from it will come here to say again.'), h('a.btn.main', { href: `#/scene/${goOn(course).scene.id}` }, 'Go to the lesson')));
-    return { title: 'Practise', el: page };
-  }
-  const lines = pickLines(progress, await Promise.all(days.map((d) => loadLesson(d.id))));
+  const lessons = await Promise.all(days.map((d) => loadLesson(d.id))), size = (x) => x.scene.lines[x.line].hi.length;
+  const lines = first ? pickLines(done, lessons, 99).filter((x) => size(x) > 8).sort((a, b) => size(a) - size(b)).slice(0, 5) : pickLines(done, lessons); // short ones to begin with
   const player = new ScenePlayer(), rec = recordSupported ? new Recorder() : null, box = h('div.drill');
   player.setRate(settings.speed);
   onLeave(() => { player.destroy(); rec?.discard(); });
@@ -34,7 +33,7 @@ export async function practise({ course }) {
     if (!x) { box.replaceChildren(h('div.empty', {}, h('span.tick', {}, icon('check')), h('h2', { tabindex: '-1' }, `${lines.length} lines practised`), h('p', {}, 'Come back tomorrow for others.'), h('a.btn.main', { href: '#/' }, 'Back to all days'))); box.querySelector('h2').focus(); return; }
     const t = lineText(x.scene.lines[x.line], settings.variant), snd = x.scene.variants[settings.variant] || x.scene.variants.m;
     player.load(`media/${snd.audio}`, snd.cues, { at: snd.cues[x.line][0] });
-    const answer = h('div.phrase', { 'data-size': t.hi.length > 62 ? 'm' : 'l', hidden: true }, settings.script === 'roman' ? null : h('p.hi', { lang: 'hi' }, t.hi), settings.script === 'hindi' ? null : h('p.ro', {}, t.roman));
+    const answer = h('div.phrase', { 'data-size': t.hi.length > 62 ? 'm' : 'l', hidden: !first }, settings.script === 'roman' ? null : h('p.hi', { lang: 'hi' }, t.hi), settings.script === 'hindi' ? null : h('p.ro', {}, t.roman));
     const hint = h('p.hint', { role: 'status' }), mine = h('button.btn', { type: 'button', hidden: true, onclick: () => { player.pause(); rec.play(); } }, icon('play'), 'Yours');
     const mic = h('button.big.mic', { type: 'button', 'aria-label': 'Record yourself', onclick: async () => {
       if (!rec) { hint.textContent = 'Say it aloud, then hear the model.'; return; }
@@ -48,9 +47,9 @@ export async function practise({ course }) {
     box.replaceChildren(h('div.bar', { 'aria-hidden': 'true' }, h('i', { style: { width: `${((at + 1) / lines.length) * 100}%` } })), h('p.lead', {}, x.scene.title_en, h('span', {}, `${at + 1} of ${lines.length}`)),
       h('h2', { tabindex: '-1' }, t.en), answer, hint, h('div.drill-foot', {}, h('button.btn', { type: 'button', onclick: () => { answer.hidden = false; player.playLine(x.line); } }, icon('ear'), 'Hear it'), mic, mine,
         h('button.btn.main', { type: 'button', onclick: () => { at++; show(); } }, at + 1 < lines.length ? 'Next' : 'Finish')));
-    announce(`Say in Hindi: ${t.en}`);
+    announce(`${first ? 'Hear it and repeat' : 'Say in Hindi'}: ${t.en}`);
   };
   show();
-  page.append(h('p.sub', {}, 'Say it in Hindi, then hear how it should sound.'), box);
+  page.append(h('p.sub', {}, first ? 'Hear a line, then say it yourself.' : 'Say it in Hindi, then hear how it should sound.'), box);
   return { title: 'Practise', el: page };
 }

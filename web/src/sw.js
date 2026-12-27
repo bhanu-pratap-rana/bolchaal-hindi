@@ -37,6 +37,11 @@ self.addEventListener('activate', (e) => {
     }
     await self.clients.claim();
     await tidy();
+    // A page of the earlier site loads the app that has replaced it, once. Not awaited: the page's request waits for this to end.
+    if (SHELL_FILES.includes('app/main.js')) for (const c of await self.clients.matchAll({ type: 'window' })) {
+      const was = tabs[c.id];
+      if (was && !c.url.includes('/classic.html') && !await caches.match('app/main.js', { cacheName: was })) c.navigate('./').catch(() => {});
+    }
   })());
 });
 
