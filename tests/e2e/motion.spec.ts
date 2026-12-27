@@ -85,7 +85,17 @@ test.describe('the sheet passes the turn', () => {
     await openScene(page, SCENE);
     await still(page);
     const b = (await page.locator('.pile').boundingBox())!, y = b.y + b.height * 0.55;
-    const flick = async (x0: number, x1: number) => { await page.mouse.move(x0, y); await page.mouse.down(); await page.mouse.move((x0 + x1) / 2, y, { steps: 3 }); await page.mouse.move(x1, y, { steps: 3 }); await page.mouse.up(); };
+    // The page measures the speed of a throw from the times of the events, and a slow machine sends them too far apart to be a
+    // throw. So each event carries the time it has in a real one: 8 ms after the last.
+    const mouse = await page.context().newCDPSession(page);
+    const flick = async (x0: number, x1: number) => {
+      const t0 = Date.now() / 1000 - 0.06, at = (k: number) => x0 + ((x1 - x0) * k) / 6;
+      const send = (type: 'mouseMoved' | 'mousePressed' | 'mouseReleased', k: number, ms: number, held: boolean) => mouse.send('Input.dispatchMouseEvent', { type, x: at(k), y, button: held || type === 'mouseReleased' ? 'left' : 'none', buttons: held ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1, timestamp: t0 + ms / 1000 });
+      await send('mouseMoved', 0, 0, false);
+      await send('mousePressed', 0, 1, true);
+      for (let k = 1; k <= 6; k++) await send('mouseMoved', k, 1 + k * 8, true);
+      await send('mouseReleased', 6, 52, false);
+    };
     await flick(b.x + b.width - 30, b.x + b.width - 190);
     await page.waitForTimeout(130); // the first sheet is still in the air, the finger lands on the next one
     await flick(b.x + b.width - 30, b.x + b.width - 190);

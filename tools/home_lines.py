@@ -77,3 +77,27 @@ def home_lines(config: dict, lessons: list[dict], manifest: dict) -> tuple[list[
         days[L["id"]] = entry(L, s, i, manifest["lessons"][L["id"]]["scenes"][s["id"]], voices)
     slow = make(config["slow"]["scene"], config["slow"].get("like", ""))
     return covers, {"rails": rails, "slow": slow, "days": days}
+
+
+def _parts(text: str) -> list[str]:
+    return [x for x in re.split(r"(?<=[।?!.])\s+", text.strip()) if x]
+
+
+def say(lesson: dict, scene: dict) -> dict:
+    """One short sentence the learner says in this conversation, for its thumbnail: { hi, roman, f?: { hi, roman } }.
+    A whole sentence as it stands in the lesson, never shortened; a question if there is one, no bare greeting or thanks."""
+    best = None
+    for line in scene["lines"]:
+        if not lesson["roles"][line["role"]].get("learner"):
+            continue
+        hi, ro, f = _parts(line["hi"]), _parts(line["roman"]), line.get("f") or {}
+        fh, fr = _parts(f.get("hi", line["hi"])), _parts(f.get("roman", line["roman"]))
+        if not len(hi) == len(ro) == len(fh) == len(fr):
+            hi, ro, fh, fr = [line["hi"]], [line["roman"]], [f.get("hi", line["hi"])], [f.get("roman", line["roman"])]
+        for k, x in enumerate(hi):
+            n = len(x)
+            filler = re.search(r"धन्यवाद|शुक्रिया|नमस्ते|कोई बात नहीं|अच्छा लगा|बहुत अच्छा|^ठीक है|^जी,|^जी हाँ|रुकिए|रुपये\?$", x)
+            cost = abs(n - 24) + (0 if "?" in x else 14) + (200 if n < 12 else 0) + 3 * max(0, n - 34) + (120 if filler else 0)
+            if best is None or cost < best[0]:
+                best = (cost, {"hi": x, "roman": ro[k], **({"f": {"hi": fh[k], "roman": fr[k]}} if fh[k] != x else {})})
+    return best[1] if best and len(best[1]["hi"]) > 7 else {}  # a bare "yes" says nothing about the lesson

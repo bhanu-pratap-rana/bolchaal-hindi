@@ -13,3 +13,6 @@ __pycache__/
 media-kokoro/
 samples/
 .hf-cache/
+
+/site/
+/test-results*/

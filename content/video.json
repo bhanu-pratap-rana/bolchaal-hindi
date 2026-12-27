@@ -1,0 +1,68 @@
+{
+ "sets": {
+  "waiter": {
+   "still": "video/waiter.webp",
+   "listen": "video/waiter-listen.mp4",
+   "talk": "video/waiter-talk.mp4",
+   "focus": "51% 25%",
+   "label": "AI voice and video",
+   "style": "realistic"
+  },
+  "auto": {
+   "still": "video/auto.webp",
+   "listen": "video/auto-listen.mp4",
+   "focus": "49% 40%",
+   "label": "AI voice, 3D animation",
+   "style": "3D animation"
+  }
+ },
+ "scenes": {
+  "d07s13": {
+   "waiter": "waiter"
+  },
+  "d07s2": {
+   "waiter": "waiter"
+  },
+  "d07s3": {
+   "waiter": "waiter"
+  },
+  "d07s4": {
+   "waiter": "waiter"
+  },
+  "d07s8": {
+   "waiter": "waiter"
+  },
+  "d07s9": {
+   "waiter": "waiter"
+  },
+  "d07s5": {
+   "waiter": "waiter"
+  },
+  "d07s6": {
+   "waiter": "waiter"
+  },
+  "d07s11": {
+   "waiter": "waiter"
+  },
+  "d07s12": {
+   "waiter": "waiter"
+  },
+  "d08s2": {
+   "driver": "auto"
+  }
+ },
+ "lines": {
+  "d08s2-m": {
+   "1": "video/d08s2-m-1.mp4",
+   "3": "video/d08s2-m-3.mp4",
+   "5": "video/d08s2-m-5.mp4",
+   "7": "video/d08s2-m-7.mp4"
+  },
+  "d08s2-f": {
+   "1": "video/d08s2-f-1.mp4",
+   "3": "video/d08s2-f-3.mp4",
+   "5": "video/d08s2-f-5.mp4",
+   "7": "video/d08s2-f-7.mp4"
+  }
+ }
+}

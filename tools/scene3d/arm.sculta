@@ -1,0 +1,16 @@
+# Forearms and the hand that rests on the handlebar grip. The bar runs along y through (42, y, -40).
+_v = 0.35
+_e = sphere(1, segs=40, rings=28)
+_fore = sweep(ellipse2d(3.7, 3.3, segs=28), bezier([(25.0, 0.4, -40.5), (28, -2, -44.2), (33, -7, -42.6), (38.6, -12.4, -40.4)], segs=20), scales=[1.05, 1.1, 0.9, 0.66], cap="round")
+_palm = _e | scale(2.3, 4.3, 3.2) | move(39.4, -13.6, -39.8)
+def fing(y, r, a1) = tube([(42 + 2.75 * cos(a * pi / 180), y, -40 + 2.75 * sin(a * pi / 180)) for a in [175, 150, 125, 100, 75, 50, 25, 0, a1]], r=r)
+_f1 = fing(-17.4, 0.86, -40)
+_f2 = fing(-15.4, 0.96, -48)
+_f3 = fing(-13.4, 0.98, -45)
+_f4 = fing(-11.4, 0.92, -38)
+_th = tube([(39.6, -10.6, -41.6), (40.6, -9.4, -43.0), (42.6, -9.6, -43.2), (44.2, -10.4, -42.4)], r=1.05)
+_hand = _palm | smooth_add(union([_f1, _f3]), 0.5, voxel_size=0.24) | smooth_add(union([_f2, _f4]), 0.5, voxel_size=0.24) | smooth_add(_th, 0.6, voxel_size=0.24)
+forearm = _fore | smooth_add(_hand, 1.4, voxel_size=0.26)
+forearm_l = sweep(ellipse2d(3.6, 3.3, segs=28), bezier([(-23.3, 0.8, -44), (-23.8, -2, -52), (-19, -8, -62), (-12, -12, -70)], segs=16), scales=[1.05, 1.05, 0.9, 0.7], cap="round")
+_wb = pipe(3.05, 2.35, 1.0) | rot(0, 62, -43) | move(37.6, -11.4, -40.8)
+watch = _wb

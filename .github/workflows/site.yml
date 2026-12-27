@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  # Content, unit tests, byte budget, and the published site with its own tests
+  site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,28 +31,60 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s tests/unit
       # Audio is generated locally and committed in media/; CI never runs a TTS engine.
-      - name: Build preview site (all lessons, with preview banner)
+      - name: Build with the earlier site in front (all lessons, with preview banner)
         run: python3 tools/build_web.py --only all
       - name: Byte budget
         run: python3 tools/check_budget.py
+      # What learners get: the app as the front page
+      - name: Build the published site
+        run: python3 tools/build_web.py --only all --front app --out site
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: End-to-end tests (laptop + phone)
-        run: npx playwright test
+      - name: Tests of the published site
+        run: npx playwright test --config playwright.site.config.ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-site
           path: playwright-report/
           retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: site
+
+  # Every end-to-end test, in parts that run side by side
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [laptop, phone]
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: python3 tools/build_web.py --only all
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.part }}/3
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.project }}-${{ matrix.part }}
+          path: playwright-report/
+          retention-days: 7
 
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: test
+    needs: [site, e2e]
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -18,13 +18,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from home_lines import home_lines, opening  # noqa: E402
+from home_lines import home_lines, opening, say  # noqa: E402
 from tts.text import scene_fingerprint  # noqa: E402
 SRC, MEDIA = ROOT / "web/src", ROOT / "media"
 LEVELS = {"published": {"published"}, "review": {"published", "review"}, "all": {"published", "review", "draft"}}
@@ -97,10 +98,30 @@ def pack_bytes(lesson: dict, media: Path, src: Path = SRC) -> dict[str, int]:
             for v in ("m", "f")}
 
 
+def put_app_in_front(out: Path) -> list[str]:
+    """index.html becomes the app and the earlier site moves to classic.html. Returns what the app needs offline."""
+    classic = (out / "index.html").read_text(encoding="utf-8").replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
+    (out / "classic.html").write_text(classic, encoding="utf-8")
+    page = (out / "app.html").read_text(encoding="utf-8")
+    page = page.replace('<html lang="en">', '<html lang="en" data-front="app">', 1).replace('<meta name="robots" content="noindex">\n', "", 1)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    (out / "app.html").unlink()
+    seen, todo = set(), [out / "app/main.js"]
+    while todo:
+        p = todo.pop().resolve()
+        if p not in seen:
+            seen.add(p)
+            todo += [p.parent / m for m in re.findall(r"""from\s+['"](\.[^'"]+)['"]""", p.read_text(encoding="utf-8"))]
+    rest = ["app/app.css", *(str(p.relative_to(out)) for p in sorted((out / "app/fonts").glob("*.woff2"))), "img/badge-s.webp", "favicon.svg",
+            "manifest.webmanifest", "data/course.json", "data/say.json", "data/video.json", "data/photos.json"]
+    return sorted(str(p.relative_to(out.resolve())) for p in seen) + rest
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=LEVELS, default="published")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
+    ap.add_argument("--front", choices=("classic", "app"), default="classic", help="which page is index.html; the published site uses app, and the earlier site is then classic.html")
     ap.add_argument("--skip-missing", action="store_true", help="dev only: leave out lessons without audio")
     ap.add_argument("--report-url", default="https://github.com/bhanu-pratap-rana/bolchaal-hindi/issues/new",
                     help="where 'Report a problem' opens a prefilled issue")
@@ -161,7 +182,7 @@ def main() -> int:
         shutil.copy2(MEDIA / rel, dst)
 
     voices = manifest["voices"]
-    h = hashlib.sha256()
+    h = hashlib.sha256(args.front.encode())
     for p in sorted(out.rglob("*")):
         if p.is_file() and "media" not in p.parts:
             h.update(p.read_bytes())
@@ -182,12 +203,28 @@ def main() -> int:
         (out / "data/home.json").write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")))
     (out / "data/course.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
 
+    # what the learner says in each conversation, for its thumbnail in the app
+    (out / "data/say.json").write_text(json.dumps({s["id"]: say(L, s) for L in keep for s in L["scenes"]}, ensure_ascii=False, separators=(",", ":")))
+
+    # moving pictures of the people in the scenes (app/scene-video.js); like the app prototype they are not in the offline shell
+    video = ROOT / "content/video.json"
+    if video.exists():
+        clips = json.loads(video.read_text(encoding="utf-8"))
+        files = [x[k] for x in clips["sets"].values() for k in ("still", "listen", "talk") if k in x] + [f for x in clips.get("lines", {}).values() for f in x.values()]
+        gone = [f for f in files if not (SRC / f).is_file()]
+        if gone:
+            print(f"ERROR content/video.json names missing files: {gone}", file=sys.stderr)
+            return 1
+        (out / "data/video.json").write_text(json.dumps(clips, ensure_ascii=False, separators=(",", ":")))
+
     (out / "data/photos.json").write_text(json.dumps(credits, ensure_ascii=False, separators=(",", ":")))
 
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
                    and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
-                   and not {"media", "lessons", "photos"} & set(p.relative_to(out).parts)
-                   and p.name not in ("sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
+                   and not {"media", "lessons", "photos", "video", "app"} & set(p.relative_to(out).parts)
+                   and p.name not in ("app.html", "video.json", "say.json", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
+    if args.front == "app":
+        shell = put_app_in_front(out)
     sw = (out / "sw.js").read_text().replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (out / "sw.js").write_text(sw)
     (out / ".nojekyll").write_text("")

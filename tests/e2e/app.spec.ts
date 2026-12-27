@@ -1,368 +1,195 @@
-import { test, expect } from '@playwright/test';
-import { activeIndex, allLines, answer, atLine, closeList, nextQuestion, openScene as open, sheet, stage, topSheet, turnOf } from './scene';
+// The new app (app.html): tabs, Watch, Speak, Check, and the moving picture that follows the sound.
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
-const SCENE = '#/scene/d07s13';
-const openScene = (page: Parameters<typeof open>[0], hash = SCENE) => open(page, hash);
+const open = async (page: Page, hash = '#/') => { await page.goto('about:blank'); await page.goto(`app.html${hash}`); };
+const playing = (page: Page) => page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused && v.classList.contains('on')).map((v) => v.src.split('/').pop()!.replace(/\.mp4$/, '')));
+const store = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(`bch:${k}`) || 'null'), key);
 
-test.describe('course', () => {
-  test('home shows all 20 days and the preview notice', async ({ page }) => {
-    await page.goto('./');
-    await expect(page.locator('.strip .ticket')).toHaveCount(20);
-    // on home the full preview sentence is part of the page instead of the top banner
-    await expect(page.locator('main .preview-note')).toBeVisible();
-    await expect(page.locator('main .preview-note')).toContainText('AI-generated');
-  });
-
-  test('loads nothing from third-party hosts', async ({ page }) => {
-    const foreign: string[] = [];
-    page.on('request', (r) => { if (!r.url().startsWith(`http://localhost:${process.env.E2E_PORT || '8788'}/bolchaal-hindi/`)) foreign.push(r.url()); });
-    await openScene(page);
-    expect(foreign).toEqual([]);
-  });
-
-  test('day page lists scenes and links to words', async ({ page }) => {
-    await page.goto('./#/day/d03');
-    await expect(page.locator('h1')).toContainText('Day 3');
-    expect(await page.locator('.scene-card').count()).toBeGreaterThan(3);
-    await page.getByRole('link', { name: /^All \d+ words$/ }).click();
-    await expect(page.locator('.word').first()).toBeVisible();
+// Playwright's own lookups count as a user gesture in Chromium. On a slow machine one runs before the lesson has loaded, and the
+// app then starts the sound by itself, as it should after a tap. Only real clicks and keys count here.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    let used = false;
+    for (const type of ['pointerdown', 'keydown']) addEventListener(type, (e) => { used ||= e.isTrusted; }, true);
+    Object.defineProperty(navigator.userActivation, 'hasBeenActive', { get: () => used });
   });
 });
 
-test.describe('listening', () => {
-  test('play highlights lines in order; pause resumes in the same line', async ({ page }) => {
-    await openScene(page);
-    await page.locator('.play').click();
-    await atLine(page, 0);
-    await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('1');
-    await page.getByRole('button', { name: 'Pause' }).click();
+test('four tabs, the current one marked, hidden inside a conversation', async ({ page }) => {
+  await open(page);
+  for (const [name, hash] of [['Practise', 'practise'], ['Words', 'words'], ['Progress', 'progress'], ['Learn', '']]) {
+    await page.locator('#tabs').getByRole('link', { name, exact: true }).click();
+    await expect(page.locator('#tabs [aria-current=page]')).toHaveText(name);
+    expect(new URL(page.url()).hash).toBe(`#/${hash}`);
+  }
+  await open(page, '#/scene/d07s13');
+  await expect(page.locator('#tabs')).toBeHidden();
+});
+
+test('Learn: the path of a day opens its lessons, and closing one comes back to that day', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.day-row button')).toHaveCount(20);
+  await expect(page.locator('.stop')).toHaveCount(6);
+  await page.getByRole('button', { name: /^Day 8, / }).click();
+  await expect(page.locator('.stop')).toHaveCount(14);
+  await expect(page.locator('.way-head h2')).toHaveText('Taxi and auto-rickshaw');
+  await page.locator('.stop a', { hasText: 'Asking for the meter' }).click();
+  await expect(page).toHaveURL(/#\/scene\/d08s7$/);
+  await page.getByRole('link', { name: /^Close/ }).click();
+  await expect(page.locator('.way-head h2')).toHaveText('Taxi and auto-rickshaw');
+});
+
+test('Learn: today shows the three steps, what is done and what comes next', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('link', { name: 'Start', exact: true })).toHaveAttribute('href', '#/scene/d01s1');
+  await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })); localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s13' })); });
+  await open(page);
+  await expect(page.locator('.todo a').first()).toHaveText(/Watchdone/);
+  await expect(page.locator('.todo [aria-current=step]')).toContainText('Speak');
+  await expect(page.locator('.stop').first()).toContainText('1 of 3 steps done');
+});
+
+test('the quick question: the sound plays, one answer is right, another question follows', async ({ page }) => {
+  await open(page);
+  const warm = page.locator('.warm');
+  await expect(warm.locator('.option')).toHaveCount(3);
+  const line = await warm.locator('.warm-line b').textContent();
+  await warm.locator('.option').first().click();
+  await expect(warm.locator('.option[data-ok=true]')).toHaveCount(1);
+  await expect(warm.locator('.warm-foot')).toContainText(/Correct|Not quite/);
+  await warm.getByRole('button', { name: 'Another one' }).click();
+  await expect(warm.locator('.warm-line b')).not.toHaveText(line!);
+  await expect(warm.locator('.option:enabled')).toHaveCount(3);
+});
+
+test('the team is named on the first page and on the about page', async ({ page }) => {
+  for (const hash of ['#/', '#/about']) {
+    await open(page, hash);
+    for (const [name, role] of [['Prof. Dhanji Prasad', 'Project Coordinator'], ['Dr. Akash Bhadoria', 'Content Development'], ['Bhanu Pratap Rana', 'Web App Development']]) await expect(page.locator('.team li', { hasText: name })).toContainText(role);
+  }
+});
+
+test('the waiter talks on his lines and listens on yours; the still stays at the end', async ({ page }) => {
+  await open(page, '#/scene/d07s13');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('.talk')).toHaveAttribute('data-you', 'true');
+  await expect.poll(() => playing(page)).toEqual(['waiter-listen']);
+  await expect(page.locator('.talk')).toHaveAttribute('data-you', 'false', { timeout: 9000 });
+  await expect.poll(() => playing(page)).toEqual(['waiter-talk']);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  expect(await page.evaluate(() => [...document.querySelectorAll('video')].every((v) => v.paused))).toBe(true);
+  for (let k = 0; k < 6; k++) await page.getByRole('button', { name: 'Next line' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Now you speak' })).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused || v.classList.contains('on')).length)).toBe(0);
+});
+
+test('ten quick skips end on the right line and picture', async ({ page }) => {
+  await open(page, '#/scene/d07s13');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  for (const n of ['Next line', 'Next line', 'Next line', 'Line before', 'Next line', 'Line before', 'Next line', 'Line before', 'Line before', 'Next line']) await page.getByRole('button', { name: n }).click();
+  await expect(page.locator('.lead span')).toHaveText('3 of 7');
+  await expect.poll(() => playing(page)).toEqual(['waiter-listen']);
+});
+
+test('Speak: the waiter keeps moving during your turn, you record, compare and go on', async ({ page }) => {
+  await open(page, '#/scene/d07s13?mode=speak');
+  await expect(page.locator('.lead')).toContainText('Your turn');
+  await expect.poll(() => playing(page)).toEqual(['waiter-listen']);
+  await page.getByRole('button', { name: 'Record yourself' }).click();
+  await page.waitForTimeout(500);
+  expect(await playing(page)).toEqual(['waiter-listen']);
+  await page.getByRole('button', { name: 'Stop recording' }).click();
+  await expect(page.getByRole('button', { name: 'Yours' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('.lead')).toContainText('Waiter says');
+  await expect(page.locator('.lead')).toContainText('Your turn', { timeout: 12000 });
+  await expect(page.locator('.lead span')).toHaveText('3 of 7');
+});
+
+test('Check: five questions, a result, and it is saved', async ({ page }) => {
+  await open(page, '#/scene/d07s13?mode=check');
+  for (let k = 0; k < 5; k++) {
+    await expect(page.locator('.lead span')).toHaveText(`${k + 1} of 5`);
+    if (await page.locator('.options[data-kind=build]').count()) {
+      const go = page.getByRole('button', { name: 'Check', exact: true }).last();
+      while (await go.isDisabled()) await page.locator('.bank .tile:enabled').first().click();
+      await go.click();
+    } else await page.locator('.option').first().click();
+    await expect(page.locator('.verdict')).toContainText(/Correct|Not quite/);
+    await page.locator('.verdict .btn').click();
+  }
+  await expect(page.getByRole('link', { name: 'Next lesson' })).toBeVisible();
+  expect((await store(page, 'progress')).d07s13.total).toBe(5);
+});
+
+test('3D driver: each line has its own clip, in step with the sound, also when slowed down', async ({ page }) => {
+  await open(page, '#/scene/d08s2');
+  await page.getByRole('button', { name: /^Speed 1 / }).click(); // 0.85
+  await page.getByRole('button', { name: 'Next line' }).click();
+  await page.evaluate(async () => { // the sound element is not in the page, so catch it as it plays
+    const cue = (await (await fetch('data/lessons/d08.json')).json()).scenes.find((x: any) => x.id === 'd08s2').variants.m.cues[1];
+    (window as any).gap = new Promise<number[]>((ok) => { const out: number[] = [], play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { if (this instanceof HTMLAudioElement) { const t = setInterval(() => { const v = [...document.querySelectorAll('video')].find((x) => x.src.includes('d08s2-m-1') && x.classList.contains('on')); if (v && !v.paused) out.push(Math.abs(v.currentTime - (this.currentTime - cue[0]))); if (out.length >= 15) { clearInterval(t); ok(out); } }, 100); } return play.call(this); }; });
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  const g = (await page.evaluate(() => (window as any).gap as Promise<number[]>)).sort((a, b) => a - b);
+  expect(g[Math.floor(g.length / 2)]).toBeLessThan(0.1);
+  expect(g.at(-1)).toBeLessThan(0.2);
+  await expect.poll(() => playing(page), { timeout: 8000 }).toEqual(['auto-listen']);
+  await expect(page.locator('.who')).toContainText('3D animation');
+});
+
+test('progress saved by the published site is kept and read', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })); localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s13' })); });
+  await open(page);
+  await expect(page.getByRole('link', { name: 'Continue: speak' })).toHaveAttribute('href', '#/scene/d07s13?mode=speak');
+  await open(page, '#/practise');
+  await expect(page.locator('.drill')).toBeVisible();
+  await page.getByRole('button', { name: 'Hear it' }).click();
+  await expect(page.locator('.drill .hi')).toBeVisible();
+});
+
+test('reduced motion: the still only, no video is asked for, the sound goes on', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const asked: string[] = [];
+  page.on('request', (r) => { if (r.url().endsWith('.mp4')) asked.push(r.url()); });
+  await open(page, '#/scene/d07s13');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('.lead')).toContainText('Waiter says', { timeout: 9000 });
+  expect(asked).toEqual([]);
+});
+
+test('a video that fails leaves the still and the lesson', async ({ page }) => {
+  await page.route('**/*.mp4', (r) => r.abort());
+  await open(page, '#/scene/d07s13');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('.lead')).toContainText('Waiter says', { timeout: 9000 });
+  await expect(page.locator('.video img')).toBeVisible();
+});
+
+test('a scene without video shows its photo; every voice is labelled', async ({ page }) => {
+  await open(page, '#/scene/d09s1');
+  await expect(page.locator('.picture .ph img')).toBeVisible();
+  await expect(page.locator('.who')).toContainText('AI voice');
+  await open(page, '#/scene/d07s13');
+  await expect(page.locator('.who')).toContainText('AI voice and video');
+});
+
+for (const hash of ['#/', '#/day/d07', '#/scene/d07s13', '#/scene/d07s13?mode=speak', '#/scene/d07s13?mode=check', '#/practise', '#/words', '#/progress', '#/about']) {
+  test(`accessible, no sideways scroll, targets of 44 px: ${hash}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, hash);
+    await page.locator('main h1').first().waitFor({ state: 'attached' });
     await page.waitForTimeout(300);
-    const t1 = await page.evaluate(() => (document.querySelector('.timeline input') as HTMLInputElement).value);
-    const i1 = await activeIndex(page);
-    await page.waitForTimeout(600);
-    expect(await page.evaluate(() => (document.querySelector('.timeline input') as HTMLInputElement).value)).toBe(t1);
-    await page.getByRole('button', { name: 'Play', exact: true }).click();
-    await page.waitForTimeout(300);
-    expect(Number(await activeIndex(page))).toBeGreaterThanOrEqual(Number(i1));
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0].target} ${v.nodes[0].failureSummary}`)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => [...document.querySelectorAll('a, button:not(.w), select, .seg label')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.classList.contains('skip') && (r.height < 43.5 || r.width < 43.5); }).map((e) => `${e.className} ${e.textContent}`))).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
   });
-
-  test('line replay plays one line and stops', async ({ page }) => {
-    await openScene(page);
-    await page.getByRole('button', { name: 'Next line' }).click();
-    await atLine(page, 1);
-    // a tap on the line itself (or R) hears it once
-
-    await page.keyboard.press('r');
-    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible({ timeout: 15_000 });
-    expect(await activeIndex(page)).toBe('1');
-  });
-
-  test('next and previous line move exactly one line', async ({ page }) => {
-    await openScene(page);
-    await page.getByRole('button', { name: 'Next line' }).click();
-    await atLine(page, 1);
-    await page.getByRole('button', { name: 'Next line' }).click();
-    await atLine(page, 2);
-    await page.getByRole('button', { name: 'Previous line' }).click();
-    await atLine(page, 1);
-  });
-
-  test('space toggles play on the scene page', async ({ page }) => {
-    await openScene(page);
-    await page.locator('main h1').click();
-    await page.keyboard.press('Space');
-    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await page.keyboard.press('Space');
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  });
-
-  test('finishing a scene marks it heard', async ({ page }) => {
-    await openScene(page, '#/scene/d08s3');
-    await page.locator('.speed').click(); // 1.2x
-    await page.locator('.play').click();
-    await expect(page.locator('.end-card')).toBeVisible({ timeout: 40_000 });
-    await page.goto('./#/day/d08');
-    await expect(page.locator('a.scene-card[href="#/scene/d08s3"]')).toHaveAttribute('data-done', 'true');
-  });
-
-});
-
-test.describe('regressions', () => {
-  test('skip link moves focus to the content without changing page', async ({ page }) => {
-    await openScene(page);
-    await page.keyboard.press('Tab');
-    await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
-    await expect(sheet(page, 0)).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('This page doesn\'t exist');
-  });
-
-  test('a saved speed is applied to the audio, also after switching learner', async ({ page }) => {
-    await page.goto('./');
-    await page.evaluate(() => localStorage.setItem('bch:settings', JSON.stringify({ speed: 0.6 })));
-    await page.reload();
-    await openScene(page);
-    await page.locator('.play').click();
-    await expect(page.locator('.speed')).toHaveAttribute('data-rate', '0.6');
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('radio', { name: /A woman/ }).check();
-    await page.getByRole('button', { name: 'Close settings' }).click();
-    await page.locator('.play').click({ trial: true });
-    await expect.poll(() => page.locator('.speed').getAttribute('data-rate')).toBe('0.6');
-  });
-
-  test('leaving a scene before it loads does not leave its player behind', async ({ page }) => {
-    await page.route('**/data/lessons/d09.json', async (r) => { await new Promise((res) => setTimeout(res, 1200)); await r.continue(); });
-    await page.goto('./#/scene/d09s1');
-    await page.goto('./#/');
-    await page.waitForTimeout(1600);
-    await expect(page.locator('.strip .ticket')).toHaveCount(20);
-    await expect(page.locator('.player')).toHaveCount(0);
-  });
-});
-
-test.describe('audio failure', () => {
-  // Block the service worker so the route below sees every audio request.
-  test.use({ serviceWorkers: 'block' });
-  test('missing audio shows a clear error with Try again', async ({ page }) => {
-    await page.route('**/media/scenes/**', (r) => r.abort());
-    await page.goto('./' + SCENE);
-    await expect(page.getByRole('alert')).toContainText('didn\'t load');
-    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-  });
-});
-
-test.describe('settings', () => {
-  test('woman learner gets feminine forms and the feminine audio file', async ({ page }) => {
-    await openScene(page, '#/scene/d07s5');
-    const audioSrc = () => page.evaluate(() => [...document.querySelectorAll('audio')].map((a) => a.src).join(' '));
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('radio', { name: /A woman/ }).check();
-    await page.getByRole('button', { name: 'Close settings' }).click();
-    await allLines(page);
-    await expect(page.locator('.ln .fem').first()).toBeVisible();
-    // The learner's own line changes, not only the waiter's words to her.
-    await expect(page.locator('.ln').filter({ has: page.locator('.fem') }).filter({ hasText: 'सकती' })).toHaveCount(1);
-    await page.reload();
-    await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
-    await allLines(page);
-    await expect(page.locator('.ln .fem').first()).toBeVisible();
-  });
-
-  test('Roman only hides every Devanagari line; Hindi only hides Roman', async ({ page }) => {
-    await openScene(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('radio', { name: 'Roman only' }).check();
-    await page.getByRole('button', { name: 'Close settings' }).click();
-    await expect(topSheet(page).locator('.hang-line p')).toHaveAttribute('lang', 'hi-Latn'); // the Roman itself hangs now
-    await allLines(page);
-    const visibleDevanagari = await page.evaluate(() => [...document.querySelectorAll('.lines *, .pile *')]
-      .filter((el) => el.children.length === 0 && /[ऀ-ॿ]/.test(el.textContent || '') && (el as HTMLElement).offsetParent !== null).length);
-    expect(visibleDevanagari).toBe(0);
-    await expect(page.locator('.ln .t-ro').first()).toBeVisible();
-    await closeList(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('radio', { name: 'Hindi only' }).check();
-    await page.getByRole('button', { name: 'Close settings' }).click();
-    await expect(topSheet(page).locator('.hang-ro')).toHaveCount(0);
-    await allLines(page);
-    await expect(page.locator('.ln .t-ro').first()).toBeHidden();
-    await expect(page.locator('.ln .t-hi').first()).toBeVisible();
-  });
-});
-
-test.describe('practice', () => {
-  test('speak mode stops before the learner line and continues after', async ({ page }) => {
-    await openScene(page, SCENE + '?mode=speak');
-    await page.locator('.play').click();
-    const turn = page.getByRole('group', { name: 'Your turn' });
-    await expect(turn).toBeVisible({ timeout: 15_000 });
-    await turn.getByRole('button', { name: 'Show the words' }).click();
-    await turn.getByRole('button', { name: 'Next line' }).click();
-    await expect(turn).toHaveCount(0);
-  });
-
-  test('record and compare never uploads the recording', async ({ page, browserName }) => {
-    const posts: string[] = [];
-    page.on('request', (r) => { if (r.method() !== 'GET') posts.push(r.url()); });
-    await openScene(page, SCENE + '?mode=speak');
-    await page.locator('.play').click();
-    const turn = page.getByRole('group', { name: 'Your turn' });
-    await expect(turn).toBeVisible({ timeout: 15_000 });
-    await turn.getByRole('button', { name: 'Record myself' }).click();
-    await expect(turn.getByRole('button', { name: /Stop recording/ })).toBeVisible();
-    await page.waitForTimeout(700);
-    await turn.getByRole('button', { name: /Stop recording/ }).click();
-    await expect(turn.getByRole('button', { name: 'Play mine, then the AI voice' })).toBeVisible();
-    expect(posts).toEqual([]);
-  });
-
-  test('check mode asks questions, scores and saves the best score', async ({ page }) => {
-    await openScene(page, SCENE + '?mode=check');
-    const quiz = page.locator('.quiz');
-    await expect(quiz).toContainText('Question 1 of');
-    for (let i = 0; i < 6; i++) {
-      if (await quiz.getByRole('heading', { name: /You got/ }).count()) break;
-      await answer(page);
-      await nextQuestion(page);
-    }
-    await expect(quiz.getByRole('heading', { name: /You got \d of \d/ })).toBeVisible();
-    await page.goto('./#/day/d07');
-    await expect(page.locator('a.scene-card[href="#/scene/d07s13"]')).toContainText('best check');
-  });
-
-  test('tapping a word opens its meaning and marks it known', async ({ page }) => {
-    await openScene(page, '#/scene/d07s3');
-    const word = page.locator('.line-page button.hw').first();
-    const i = Number(await word.evaluate((e) => e.closest('.line-page')!.getAttribute('data-i')));
-    for (let k = 0; k < i; k++) await page.keyboard.press('l');
-    await word.click();
-    const dlg = page.locator('#gloss');
-    await expect(dlg).toBeVisible();
-    await dlg.getByRole('button', { name: 'I know it' }).click();
-    await expect(dlg.getByRole('button', { name: 'I know it' })).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('report sheet collects the problem without needing an account', async ({ page }) => {
-    await openScene(page);
-    await page.getByRole('button', { name: 'Report a problem with line 1' }).click();
-    const dlg = page.getByRole('dialog', { name: 'Report a problem with line 1' });
-    await expect(dlg).toBeVisible();
-    await dlg.getByRole('radio', { name: 'The voice says it wrong' }).check();
-    await expect(dlg.getByRole('button', { name: 'Copy the report' })).toBeVisible();
-    await expect(dlg.getByRole('link', { name: 'Open a GitHub issue' })).toHaveCount(0); // GitHub only for reviewers
-  });
-
-  test('phrase search finds a line and opens it', async ({ page }) => {
-    await page.goto('./');
-    await page.getByRole('searchbox').fill('how much');
-    await page.getByRole('button', { name: 'Find' }).click();
-    const first = page.locator('a.phrase').first();
-    await expect(first).toBeVisible();
-    await first.click();
-    await expect(page.locator('.line-page.found')).toBeVisible();
-  });
-
-  test('first visit asks how to learn and starts day 1', async ({ page }) => {
-    await page.goto('./');
-    const start = page.getByRole('region', { name: /Spoken Hindi for real/ });
-    await start.getByRole('button', { name: 'A woman' }).click();
-    await start.getByRole('link', { name: 'Start day 1' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'At the immigration desk' })).toBeVisible();
-    await page.getByRole('link', { name: 'Skip this' }).click();
-    await expect(sheet(page, 0)).toBeVisible();
-    // the script question is not in the first-run form: it stands above the list of lines
-    await allLines(page);
-    await page.getByRole('group', { name: 'Show the Hindi as' }).getByRole('button', { name: 'Roman only' }).click();
-    await expect(page.locator('.ln .t-hi').first()).toBeHidden();
-  });
-
-  test('speak turn shows the English cue but hides the answer', async ({ page }) => {
-    await openScene(page, SCENE + '?mode=speak');
-    await page.locator('.play').click();
-    const turn = page.getByRole('group', { name: 'Your turn' });
-    await expect(turn).toBeVisible({ timeout: 15_000 });
-    const line = topSheet(page);
-    await expect(line).toHaveAttribute('data-hidden', 'turn');
-    await expect(line.locator('.hang-en')).toBeVisible();
-    // the empty headline: no word can be read, by eye or by a screen reader
-    expect(await line.locator('.hw').evaluateAll((els) => els.every((e) => getComputedStyle(e).color === 'rgba(0, 0, 0, 0)'))).toBe(true);
-    const i = await line.getAttribute('data-i');
-    const said = (await (await page.request.get('data/lessons/d07.json')).json()).scenes[0].lines[Number(i)];
-    expect(await page.locator('main').ariaSnapshot()).not.toContain(said.roman.slice(0, 12));
-    await expect(turn).toContainText('Say it in Hindi');
-  });
-});
-
-test.describe('reviewers and offline', () => {
-  test('reviewer marks persist and export as CSV', async ({ page }) => {
-    await page.goto('./?review=1' + SCENE);
-    await expect(page.locator('#review-banner')).toBeVisible();
-    await page.getByRole('group', { name: 'Review line 1' }).getByRole('button', { name: 'OK' }).click();
-    await page.getByRole('textbox', { name: 'Note for line 2' }).fill('Pause too short');
-    await page.getByRole('textbox', { name: 'Note for line 2' }).press('Tab');
-    await page.reload();
-    await expect(page.getByRole('group', { name: 'Review line 1' }).getByRole('button', { name: 'OK' })).toHaveAttribute('aria-pressed', 'true');
-    await page.goto('./#/day/d07');
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export review CSV' }).click()]);
-    const csv = await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'));
-    expect(csv).toContain('"d07s13","1","m"');
-    expect(csv).toContain('"OK"');
-    expect(csv).toContain('Pause too short');
-  });
-
-  test('a saved day plays offline', async ({ page, context }) => {
-    await page.goto('./#/day/d08');
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.getByRole('button', { name: 'Save for offline' }).click();
-    await expect(page.getByText('Saved on this device.')).toBeVisible({ timeout: 30_000 });
-    await page.reload();
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await context.setOffline(true);
-    await page.goto('./#/scene/d08s1');
-    await expect(page.locator('.play')).toBeEnabled({ timeout: 15_000 });
-    await page.locator('.play').click();
-    await expect.poll(() => activeIndex(page), { timeout: 15_000 }).toBe('1');
-    await context.setOffline(false);
-  });
-});
-
-test.describe('settings', () => {
-  test('a real line in the sheet follows the choices and is gone when the sheet closes; a scene has none', async ({ page }) => {
-    await page.goto('./#/course');
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const box = page.locator('#settings-try');
-    const ai = await box.locator('.ai').textContent();
-    expect(ai).toContain('AI voice');
-    await page.getByRole('radio', { name: 'Roman only' }).check({ force: true });
-    await expect(box.locator('.hang-line p')).toHaveAttribute('lang', 'hi-Latn');
-    await page.getByRole('checkbox', { name: 'Show English' }).uncheck({ force: true });
-    await expect(box.locator('.hang-en')).toBeHidden();
-    await page.getByRole('radio', { name: /^A woman/ }).check({ force: true });
-    await expect(box.locator('.ai')).not.toHaveText(ai!);
-    await page.keyboard.press('Escape');
-    await expect(box).toBeHidden();
-    await openScene(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
-    await page.waitForTimeout(400);
-    await expect(box).toBeHidden();
-  });
-
-  test('a full stop does not hang from the string, where it would read as ा', async ({ page }) => {
-    await page.goto('./#/start');
-    const box = page.locator('.desk-page .hang-line').first();
-    await expect(box).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(2500); // the first wave has passed
-    const joined = await box.evaluate((b) => {
-      const words = [...b.querySelectorAll<HTMLElement>('.hw')].filter((e) => /।$/.test(e.textContent!));
-      if (!words.length) return 'no full stop in this line';
-      return words.some((w) => {
-        const r = document.createRange(), t = w.firstChild!; r.setStart(t, t.textContent!.length - 1); r.setEnd(t, t.textContent!.length);
-        const stop = r.getBoundingClientRect(), o = b.querySelector('.wire')!.getBoundingClientRect();
-        return [...b.querySelectorAll<SVGPathElement>('.wire path')].some((p) => { for (let y = stop.top; y < stop.top + stop.height * 0.6; y += 2) if (p.isPointInStroke(new DOMPoint(stop.left + stop.width / 2 - o.left, y - o.top))) return true; return false; });
-      });
-    });
-    expect(joined).toBe(false);
-  });
-
-  // भ, ध and थ have an opening in the headline; a string drawn across it turns them into म, घ and य
-  test('the string leaves the opening of भ, ध and थ open', async ({ page }) => {
-    await page.goto('./#/day/d17');
-    const words = page.locator('.day-t .hw, .day-t .hang-line .hw');
-    await expect(words.first()).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    const covered = await page.locator('.day-t .hang-line').evaluate((box) => {
-      const w = [...box.querySelectorAll<HTMLElement>('.hw')].find((e) => /[थधभ]/.test(e.textContent!))!;
-      const p = w.parentElement!, l = p.offsetLeft + w.offsetLeft, r = l + w.offsetWidth;
-      return [...box.querySelectorAll<SVGPathElement>('.wire path')].some((path) => {
-        const y = path.getBBox().y + path.getBBox().height / 2, at = w.offsetTop + p.offsetTop;
-        if (y < at || y > at + w.offsetHeight) return false;
-        const pt = new DOMPoint(l + (r - l) / 2, y);
-        return path.isPointInStroke(pt);
-      });
-    });
-    expect(covered).toBe(false);
-  });
-});
+}
