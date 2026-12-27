@@ -51,6 +51,7 @@ self.addEventListener('fetch', (e) => {
   if (path.includes('/media/')) { e.respondWith(media(e, url.origin + path)); return; }
   if (path.includes('/data/')) { e.respondWith(networkFirst(e)); return; }
   if (path.includes('/photos/')) { e.respondWith(photo(e)); return; }
+  if (req.mode === 'navigate' && path.endsWith('/classic.html')) return; // the earlier site, kept for reviewers, is not stored
   if (req.mode === 'navigate') { fresh.add(e.resultingClientId); e.respondWith(caches.match('./', { cacheName: SHELL }).then((r) => r || fetch(req))); return; }
   e.respondWith((async () => {
     const shell = !fresh.has(e.clientId) && (await oldTabs())[e.clientId];

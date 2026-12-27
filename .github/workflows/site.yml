@@ -38,6 +38,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: End-to-end tests (laptop + phone)
         run: npx playwright test
+      # What learners get: the app as the front page. The tests above check the same files with both pages.
+      - name: Build the published site
+        run: python3 tools/build_web.py --only all --front app --out site
+      - name: Tests of the published site
+        run: npx playwright test --config playwright.site.config.ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -47,7 +52,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: site
 
   deploy:
     if: github.ref == 'refs/heads/main'

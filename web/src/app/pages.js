@@ -35,5 +35,5 @@ export function progressPage({ course }) {
     h('h2', {}, 'Your stamps'), h('ol.stamps', {}, course.days.map((d) => { const p = dayProgress(d); return h('li', {}, h('a', { href: `#/day/${d.id}`, 'data-state': p.state, 'aria-label': `Day ${d.day}, ${d.title_en}, ${p.state === 'done' ? 'done' : `${p.heard} of ${p.total} watched`}` }, p.state === 'done' ? icon('check') : d.day)); })),
     h('h2', {}, 'Settings'), h('div.settings', {}, choice('I am learning as', 'variant', [['m', 'A man'], ['f', 'A woman']]), choice('Show Hindi as', 'script', [['both', 'Hindi and Roman'], ['roman', 'Roman only'], ['hindi', 'Hindi only']]),
       choice('English', 'english', [[true, 'Shown'], [false, 'Hidden']]), choice('Pictures and video', 'hidePictures', [[false, 'Shown'], [true, 'Hidden']])),
-    h('p.about', {}, 'All voices and videos are made with AI. The people and places in the videos are not real.')) };
+    h('a.btn.about-link', { href: '#/about' }, 'About the course and the team')) };
 }

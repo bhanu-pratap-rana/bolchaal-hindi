@@ -17,29 +17,47 @@ test('four tabs, the current one marked, hidden inside a conversation', async ({
   await expect(page.locator('#tabs')).toBeHidden();
 });
 
-test('Learn: topics change the sets, and a thumbnail says your line and opens that lesson', async ({ page }) => {
+test('Learn: the path of a day opens its lessons, and closing one comes back to that day', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.chip[aria-pressed=true]')).toHaveText('On the move');
-  await expect(page.locator('.set')).toHaveCount(5);
-  await page.getByRole('button', { name: 'Eat, sleep, shop' }).click();
-  await expect(page.locator('.set')).toHaveCount(4);
-  const thumb = page.locator('.set', { hasText: 'Taxi and auto-rickshaw' }).locator('.lesson', { hasText: 'Asking for the meter' });
-  await expect(thumb.locator('.bubble')).toContainText('क्या आप मीटर से चलेंगे?');
-  await thumb.click();
+  await expect(page.locator('.day-row button')).toHaveCount(20);
+  await expect(page.locator('.stop')).toHaveCount(6);
+  await page.getByRole('button', { name: /^Day 8, / }).click();
+  await expect(page.locator('.stop')).toHaveCount(14);
+  await expect(page.locator('.way-head h2')).toHaveText('Taxi and auto-rickshaw');
+  await page.locator('.stop a', { hasText: 'Asking for the meter' }).click();
   await expect(page).toHaveURL(/#\/scene\/d08s7$/);
   await page.getByRole('link', { name: /^Close/ }).click();
-  await expect(page.locator('.talks .lesson')).toHaveCount(14);
-  await page.goBack(); await page.goBack();
-  await expect(page.locator('.chip[aria-pressed=true]')).toHaveText('Eat, sleep, shop');
+  await expect(page.locator('.way-head h2')).toHaveText('Taxi and auto-rickshaw');
 });
 
-test('a thumbnail shows what is done and goes on with the next step', async ({ page }) => {
+test('Learn: today shows the three steps, what is done and what comes next', async ({ page }) => {
   await open(page);
-  await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })); });
-  await open(page, '#/day/d07');
-  const first = page.locator('.talks .lesson').first();
-  await expect(first).toHaveAttribute('href', '#/scene/d07s13?mode=speak');
-  await expect(first.locator('.trio')).toContainText('1 of 3 steps done');
+  await expect(page.getByRole('link', { name: 'Start', exact: true })).toHaveAttribute('href', '#/scene/d01s1');
+  await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })); localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s13' })); });
+  await open(page);
+  await expect(page.locator('.todo a').first()).toHaveText(/Watchdone/);
+  await expect(page.locator('.todo [aria-current=step]')).toContainText('Speak');
+  await expect(page.locator('.stop').first()).toContainText('1 of 3 steps done');
+});
+
+test('the quick question: the sound plays, one answer is right, another question follows', async ({ page }) => {
+  await open(page);
+  const warm = page.locator('.warm');
+  await expect(warm.locator('.option')).toHaveCount(3);
+  const line = await warm.locator('.warm-line b').textContent();
+  await warm.locator('.option').first().click();
+  await expect(warm.locator('.option[data-ok=true]')).toHaveCount(1);
+  await expect(warm.locator('.warm-foot')).toContainText(/Correct|Not quite/);
+  await warm.getByRole('button', { name: 'Another one' }).click();
+  await expect(warm.locator('.warm-line b')).not.toHaveText(line!);
+  await expect(warm.locator('.option:enabled')).toHaveCount(3);
+});
+
+test('the team is named on the first page and on the about page', async ({ page }) => {
+  for (const hash of ['#/', '#/about']) {
+    await open(page, hash);
+    for (const [name, role] of [['Prof. Dhanji Prasad', 'Project Coordinator'], ['Dr. Akash Bhadoria', 'Content Development'], ['Bhanu Pratap Rana', 'Web App Development']]) await expect(page.locator('.team li', { hasText: name })).toContainText(role);
+  }
 });
 
 test('the waiter talks on his lines and listens on yours; the still stays at the end', async ({ page }) => {
@@ -151,7 +169,7 @@ test('a scene without video shows its photo; every voice is labelled', async ({ 
   await expect(page.locator('.who')).toContainText('AI voice and video');
 });
 
-for (const hash of ['#/', '#/day/d07', '#/scene/d07s13', '#/scene/d07s13?mode=speak', '#/scene/d07s13?mode=check', '#/practise', '#/words', '#/progress']) {
+for (const hash of ['#/', '#/day/d07', '#/scene/d07s13', '#/scene/d07s13?mode=speak', '#/scene/d07s13?mode=check', '#/practise', '#/words', '#/progress', '#/about']) {
   test(`accessible, no sideways scroll, targets of 44 px: ${hash}`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
