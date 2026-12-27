@@ -1,0 +1,15 @@
+# Short side-parted hair, same space as head.sculta
+_v = 0.28
+_e = sphere(1, segs=64, rings=40)
+_cap = _e | scale(8.85, 9.7, 9.4) | move(0, 1.5, 3.9)
+_quiff = _e | scale(5.6, 4.3, 2.3) | rot(-18, 9, 6) | move(1.0, -4.3, 11.2)
+_side = _e | scale(2.8, 4.2, 1.9) | rot(0, -28, 0) | move(-6.0, -1.8, 9.6)
+_wave = _e | scale(5.4, 2.6, 1.9) | rot(-8, 12, 10) | move(1.8, -7.0, 10.4)
+_hair = _cap | smooth_add(union([_quiff, _side]), 1.6, voxel_size=_v) | smooth_add(_wave, 1.1, voxel_size=_v)
+_part = _e | scale(0.25, 6.0, 0.6) | rot(-14, 0, 6) | move(-3.7, -4.0, 13.0)
+_hair = _hair | smooth_cut(_part, 0.5, voxel_size=_v)
+_facecut = _e | scale(7.7, 9.0, 10.4) | move(0, -9.4, -2.6)
+_below = box(40, 40, 30) | move(0, 0, -20.4)
+_front = box(40, 14, 20) | rot(18, 0, 0) | move(0, -10.8, -8.5)
+_earc = _e | scale(4.0, 2.6, 3.9)
+hair = _hair | smooth_cut(_facecut, 0.6, voxel_size=_v) | cut(_below) | smooth_cut(union([_earc | move(-9.8, 0.9, -1.2), _earc | move(9.8, 0.9, -1.2), _front]), 0.5, voxel_size=0.24) | mat("hair", color=(0.03, 0.022, 0.018), roughness=0.5)

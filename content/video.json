@@ -7,6 +7,13 @@
    "focus": "44% 30%",
    "label": "AI voice and video",
    "style": "realistic"
+  },
+  "auto": {
+   "still": "video/auto.webp",
+   "listen": "video/auto-listen.mp4",
+   "focus": "49% 40%",
+   "label": "AI voice, 3D animation",
+   "style": "3D animation"
   }
  },
  "scenes": {
@@ -39,7 +46,23 @@
   },
   "d07s12": {
    "waiter": "waiter"
+  },
+  "d08s2": {
+   "driver": "auto"
   }
  },
- "lines": {}
+ "lines": {
+  "d08s2-m": {
+   "1": "video/d08s2-m-1.mp4",
+   "3": "video/d08s2-m-3.mp4",
+   "5": "video/d08s2-m-5.mp4",
+   "7": "video/d08s2-m-7.mp4"
+  },
+  "d08s2-f": {
+   "1": "video/d08s2-f-1.mp4",
+   "3": "video/d08s2-f-3.mp4",
+   "5": "video/d08s2-f-5.mp4",
+   "7": "video/d08s2-f-7.mp4"
+  }
+ }
 }

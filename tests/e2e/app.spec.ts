@@ -71,6 +71,24 @@ test('Check: five questions, a result, and it is saved', async ({ page }) => {
   expect((await store(page, 'progress')).d07s13.total).toBe(5);
 });
 
+test('3D driver: each line has its own clip, in step with the sound, also when slowed down', async ({ page }) => {
+  await open(page, '#/scene/d08s2');
+  await page.getByRole('button', { name: /^Speed 1 / }).click(); // 0.85
+  await page.getByRole('button', { name: 'Next line' }).click();
+  const gap = page.evaluate(async () => { // the sound element is not in the page, so catch it as it plays
+    const cue = (await (await fetch('data/lessons/d08.json')).json()).scenes.find((x: any) => x.id === 'd08s2').variants.m.cues[1];
+    return new Promise<number[]>((ok) => { const out: number[] = [], play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { if (this instanceof HTMLAudioElement) { const t = setInterval(() => { const v = [...document.querySelectorAll('video')].find((x) => x.src.includes('d08s2-m-1') && x.classList.contains('on')); if (v && !v.paused) out.push(Math.abs(v.currentTime - (this.currentTime - cue[0]))); if (out.length >= 15) { clearInterval(t); ok(out); } }, 100); } return play.call(this); }; });
+  });
+  await page.waitForTimeout(200);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  const g = (await gap).sort((a, b) => a - b);
+  expect(g[Math.floor(g.length / 2)]).toBeLessThan(0.1);
+  expect(g.at(-1)).toBeLessThan(0.2);
+  await expect.poll(() => playing(page), { timeout: 8000 }).toEqual(['auto-listen']);
+  await expect(page.locator('.who')).toContainText('3D animation');
+});
+
 test('progress saved by the published site is kept and read', async ({ page }) => {
   await open(page);
   await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })); localStorage.setItem('bch:last', JSON.stringify({ day: 'd07', scene: 'd07s13' })); });
