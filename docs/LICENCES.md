@@ -25,6 +25,10 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 | python-docx | Build-time DOCX extraction | MIT | Yes | No | pypi.org/project/python-docx |
 | Playwright | Tests | Apache-2.0 | Yes | No | playwright.dev |
 | Course text (बोलचाल की हिंदी: संवादात्मक पाठ) | Lesson content | Kendriya Hindi Sansthan course material | **Get written permission before a public launch** | Yes | Course DOCX (not committed) |
+| Z-Image-Turbo (Tongyi-MAI), GGUF version by unsloth | Still picture of the fictional waiter | Apache-2.0 (licence tag on both model pages, read 2026-12-27) | Yes | Only the generated picture | huggingface.co/Tongyi-MAI/Z-Image-Turbo, huggingface.co/unsloth/Z-Image-Turbo-GGUF |
+| Wan 2.2 I2V A14B (Wan-AI), GGUF version by QuantStack, with Wan2.2-Lightning (lightx2v) | Waiter video loops | Apache-2.0 (licence tag on all three model pages, read 2026-12-27) | Yes | Only the generated video | huggingface.co/Wan-AI/Wan2.2-I2V-A14B-Diffusers, huggingface.co/QuantStack/Wan2.2-I2V-A14B-GGUF, huggingface.co/lightx2v/Wan2.2-Lightning |
+| Sculta 0.5.1 | Turns the project's own model files into 3D meshes | GPL-3.0-or-later (build tool only) | Build tool only; not copied into the app or the repository | No | npmjs.com/package/sculta-3d |
+| Auto-rickshaw scene, models, movement and renderer (`tools/scene3d/`) | 3D driver video | Project work | Yes | Only the rendered video | Made for this project |
 
 The course audio is built with the `launch-maya` profile (`content/voices.json`; Maya 2 Native via `tools/tts/maya_tts.py`); `profile` in `media/manifest.json` says which one made the files now in `media/`. The Parler, Piper and Kokoro rows apply only while audio from those profiles is in `media/`.
 
