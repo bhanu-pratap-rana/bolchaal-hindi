@@ -56,8 +56,8 @@ class Conversation {
     this.picture = h('div.picture');
     this.whoName = h('b'); this.whoNote = h('span');
     this.steps = STEPS.map(([m, name]) => h('button.step', { type: 'button', 'data-step': m, onclick: () => this.go(m) }, h('i', { 'aria-hidden': 'true' }), name));
-    this.panel = h('div.panel');
-    this.el = h('section.talk', { 'data-mode': this.mode },
+    this.panel = h('div.panel'); this.ambient = h('div.ambient', { 'aria-hidden': 'true' });
+    this.el = h('section.talk', { 'data-mode': this.mode }, this.ambient,
       h('div.view', {}, this.picture,
         h('div.view-top', {}, h('a.round', { href: `#/day/${lesson.id}`, 'aria-label': `Close, back to day ${lesson.day}` }, icon('cross')), h('div.steps', { role: 'group', 'aria-label': 'Steps' }, this.steps)),
         h('p.who', {}, this.whoName, this.whoNote)),
@@ -77,6 +77,9 @@ class Conversation {
     for (const x of this.sets.values()) if (x && x !== this.sets.get(role)) x.rest();
     this.video = this.sets.get(role);
     this.picture.replaceChildren(this.video ? this.video.el : photo(this.scene.id, { eager: true, sizes: '(min-width: 900px) 60vw, 100vw' }));
+    // the light of the picture falls on the room around it (laptop)
+    const src = this.video ? this.video.set.still : this.picture.querySelector('img')?.src;
+    this.ambient.replaceChildren(...(src ? [h('img', { src, alt: '' })] : []));
     this.whoName.textContent = this.lesson.roles[role].en;
     this.whoNote.textContent = this.video?.set.label || 'AI voice';
   }

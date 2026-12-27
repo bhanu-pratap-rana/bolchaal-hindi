@@ -10,6 +10,7 @@ import { learn, dayPage } from './learn.js';
 import { practise } from './practise.js';
 import { words, progressPage } from './pages.js';
 import { conversation } from './scene.js';
+import { followPointer } from './light.js';
 
 const TABS = [['', 'Learn', 'route'], ['practise', 'Practise', 'mic'], ['words', 'Words', 'word'], ['progress', 'Progress', 'bars']];
 const main = $('#main'), tabs = $('#tabs');
@@ -49,6 +50,7 @@ async function route() {
 }
 
 applySettings();
+followPointer();
 addEventListener('hashchange', route);
 $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
 route();

@@ -31,7 +31,7 @@ export async function practise({ course }) {
   const show = () => {
     rec?.discard(); player.pause();
     const x = lines[at];
-    if (!x) { box.replaceChildren(h('div.empty', {}, h('span.tick', {}, icon('check')), h('h2', { tabindex: '-1' }, `${lines.length} lines practised`), h('p', {}, 'Come back tomorrow for others.'), h('a.btn.main', { href: '#/' }, 'Back to your journey'))); box.querySelector('h2').focus(); return; }
+    if (!x) { box.replaceChildren(h('div.empty', {}, h('span.tick', {}, icon('check')), h('h2', { tabindex: '-1' }, `${lines.length} lines practised`), h('p', {}, 'Come back tomorrow for others.'), h('a.btn.main', { href: '#/' }, 'Back to all days'))); box.querySelector('h2').focus(); return; }
     const t = lineText(x.scene.lines[x.line], settings.variant), snd = x.scene.variants[settings.variant] || x.scene.variants.m;
     player.load(`media/${snd.audio}`, snd.cues, { at: snd.cues[x.line][0] });
     const answer = h('div.phrase', { 'data-size': t.hi.length > 62 ? 'm' : 'l', hidden: true }, settings.script === 'roman' ? null : h('p.hi', { lang: 'hi' }, t.hi), settings.script === 'hindi' ? null : h('p.ro', {}, t.roman));

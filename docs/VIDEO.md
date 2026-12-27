@@ -16,7 +16,9 @@ Prototype with two lessons, in two styles. Every video is made before publishing
 - Changing a line's audio means making its 3D clip again. The waiter loops do not depend on the audio.
 
 ## Making the realistic loops
-Run `tools/colab_living_scenes_t4.ipynb` on a free Colab T4. Measured on 27 December 2026: about 12 minutes per clip once the models are loaded, 48 minutes for the first pair including downloads, at 832 × 480. Pictures: Z-Image-Turbo. Video: Wan 2.2 with the Lightning 4-step add-on.
+Run `tools/colab_living_scenes_t4.ipynb` on a free Colab T4. Measured on 27 December 2026: about 12 minutes per clip once the models are loaded, 48 minutes for the first pair including downloads, 34.5 minutes for the second pair, at 832 × 480. Pictures: Z-Image-Turbo. Video: Wan 2.2 with the Lightning 4-step add-on.
+
+The raw loops then get two steps on the Mac: the last ten frames are blended into the first frame so the loop has no jump, and a light colour grade (brighter midtones, slightly warmer) brings them close to the 3D scene.
 
 ## Making the 3D scene
 `tools/scene3d/` holds the models (`*.sculta`), lip shapes from the audio (`lips.py`), movement (`motion.js`) and the renderer (`renderer.js`, run by `render.mjs`). `build.sh` turns the models into meshes with the Sculta command-line tool. Rendering takes about 8 seconds for each second of video on the project Mac.

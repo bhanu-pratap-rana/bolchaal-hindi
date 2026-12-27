@@ -5,6 +5,7 @@ Rule (CLAUDE.md): never copy code from AGPL or GPL projects into the app, and ne
 | Asset | Used for | Licence | Commercial use | Ships to learners? | Source |
 | --- | --- | --- | --- | --- | --- |
 | Anek Devanagari and its Latin (Ek Type), subset and cut to the widths and weights in use | Every text in the app | SIL Open Font License 1.1 (`web/src/fonts/OFL-Anek-Devanagari.txt`) | Yes | Yes (self-hosted woff2) | github.com/EkType/Anek |
+| Google Sans, Latin and Devanagari (`web/src/app/fonts/`) | Every text in the new app (`app.html`) | SIL Open Font License 1.1 (`web/src/app/fonts/OFL-Google-Sans.txt`) | Yes | Yes (self-hosted woff2) | github.com/googlefonts/googlesans |
 | Course badge (`web/src/img/badge*.webp`, and the app icons cut from it) | Logo | Supplied by the project owner; not redrawn. Rights stay with the owner | Owner to confirm | Yes | Owner's artwork |
 | Paper grain (`web/src/img/grain.png`) | Faint print texture | Project work (generated noise) | Yes | Yes | Made for this project |
 | Piper voice `hi_IN-pratham-medium` | Demo voice male_1 | CC BY-NC-SA 4.0 (trained on AI4Bharat data) | **No** | No (earlier preview only) | huggingface.co/rhasspy/piper-voices |
