@@ -85,6 +85,16 @@ test('the waiter talks on his lines and listens on yours; the still stays at the
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused || v.classList.contains('on')).length)).toBe(0);
 });
 
+test('the word being said is coloured where it stands: the text does not move', async ({ page }) => {
+  await open(page, '#/scene/d07s13');
+  await page.getByRole('button', { name: 'Next line' }).click();
+  const hi = page.locator('.phrase .hi'), box = () => hi.evaluate((el) => [...el.querySelectorAll('.w')].map((w) => { const r = w.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }));
+  const still = await box();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(hi.locator('.w.now')).toHaveCount(1);
+  expect(await box()).toEqual(still);
+});
+
 test('ten quick skips end on the right line and picture', async ({ page }) => {
   await open(page, '#/scene/d07s13');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
