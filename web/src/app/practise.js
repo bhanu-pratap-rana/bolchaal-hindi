@@ -20,7 +20,7 @@ export async function practise({ course }) {
   const days = course.days.filter((d) => d.scenes.some((s) => progress[s.id]?.heard));
   const page = h('div.page.practise', {}, h('h1', { tabindex: '-1' }, 'Practise'));
   if (!days.length) {
-    page.append(h('div.empty', {}, h('span.tick', {}, icon('mic')), h('h2', {}, 'Watch one conversation first'), h('p', {}, 'Your lines from it will come here to say again.'), h('a.btn.main', { href: `#/scene/${goOn(course).scene.id}` }, 'Go to the conversation')));
+    page.append(h('div.empty', {}, h('span.tick', {}, icon('mic')), h('h2', {}, 'Watch one lesson first'), h('p', {}, 'Your lines from it will come here to say again.'), h('a.btn.main', { href: `#/scene/${goOn(course).scene.id}` }, 'Go to the lesson')));
     return { title: 'Practise', el: page };
   }
   const lines = pickLines(progress, await Promise.all(days.map((d) => loadLesson(d.id))));

@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from home_lines import home_lines, opening  # noqa: E402
+from home_lines import home_lines, opening, say  # noqa: E402
 from tts.text import scene_fingerprint  # noqa: E402
 SRC, MEDIA = ROOT / "web/src", ROOT / "media"
 LEVELS = {"published": {"published"}, "review": {"published", "review"}, "all": {"published", "review", "draft"}}
@@ -182,6 +182,9 @@ def main() -> int:
         (out / "data/home.json").write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")))
     (out / "data/course.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
 
+    # what the learner says in each conversation, for its thumbnail in the app
+    (out / "data/say.json").write_text(json.dumps({s["id"]: say(L, s) for L in keep for s in L["scenes"]}, ensure_ascii=False, separators=(",", ":")))
+
     # moving pictures of the people in the scenes (app/scene-video.js); like the app prototype they are not in the offline shell
     video = ROOT / "content/video.json"
     if video.exists():
@@ -198,7 +201,7 @@ def main() -> int:
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
                    and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
                    and not {"media", "lessons", "photos", "video", "app"} & set(p.relative_to(out).parts)
-                   and p.name not in ("app.html", "video.json", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
+                   and p.name not in ("app.html", "video.json", "say.json", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
     sw = (out / "sw.js").read_text().replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (out / "sw.js").write_text(sw)
     (out / ".nojekyll").write_text("")

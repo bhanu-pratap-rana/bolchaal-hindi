@@ -17,6 +17,31 @@ test('four tabs, the current one marked, hidden inside a conversation', async ({
   await expect(page.locator('#tabs')).toBeHidden();
 });
 
+test('Learn: topics change the sets, and a thumbnail says your line and opens that lesson', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.chip[aria-pressed=true]')).toHaveText('On the move');
+  await expect(page.locator('.set')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Eat, sleep, shop' }).click();
+  await expect(page.locator('.set')).toHaveCount(4);
+  const thumb = page.locator('.set', { hasText: 'Taxi and auto-rickshaw' }).locator('.lesson', { hasText: 'Asking for the meter' });
+  await expect(thumb.locator('.bubble')).toContainText('क्या आप मीटर से चलेंगे?');
+  await thumb.click();
+  await expect(page).toHaveURL(/#\/scene\/d08s7$/);
+  await page.getByRole('link', { name: /^Close/ }).click();
+  await expect(page.locator('.talks .lesson')).toHaveCount(14);
+  await page.goBack(); await page.goBack();
+  await expect(page.locator('.chip[aria-pressed=true]')).toHaveText('Eat, sleep, shop');
+});
+
+test('a thumbnail shows what is done and goes on with the next step', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { localStorage.setItem('bch:progress', JSON.stringify({ d07s13: { heard: true } })); });
+  await open(page, '#/day/d07');
+  const first = page.locator('.talks .lesson').first();
+  await expect(first).toHaveAttribute('href', '#/scene/d07s13?mode=speak');
+  await expect(first.locator('.trio')).toContainText('1 of 3 steps done');
+});
+
 test('the waiter talks on his lines and listens on yours; the still stays at the end', async ({ page }) => {
   await open(page, '#/scene/d07s13');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -67,7 +92,7 @@ test('Check: five questions, a result, and it is saved', async ({ page }) => {
     await expect(page.locator('.verdict')).toContainText(/Correct|Not quite/);
     await page.locator('.verdict .btn').click();
   }
-  await expect(page.getByRole('link', { name: 'Next conversation' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Next lesson' })).toBeVisible();
   expect((await store(page, 'progress')).d07s13.total).toBe(5);
 });
 

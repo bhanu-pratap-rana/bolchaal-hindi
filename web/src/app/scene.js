@@ -274,7 +274,7 @@ class Conversation {
   }
 
   // ---------- the end of a step ----------
-  onward() { return h('a.btn.main', { href: this.next ? `#/scene/${this.next.id}` : `#/day/${this.lesson.id}` }, this.next ? 'Next conversation' : `Finish day ${this.lesson.day}`); }
+  onward() { return h('a.btn.main', { href: this.next ? `#/scene/${this.next.id}` : `#/day/${this.lesson.id}` }, this.next ? 'Next lesson' : `Finish day ${this.lesson.day}`); }
   end() {
     const again = (m) => h('button.btn', { type: 'button', onclick: () => { this.over = true; this.go(m); } }, m === 'listen' ? 'Watch again' : 'Speak again');
     if (this.mode === 'listen') {
