@@ -1,0 +1,45 @@
+{
+ "sets": {
+  "waiter": {
+   "still": "video/waiter.webp",
+   "listen": "video/waiter-listen.mp4",
+   "talk": "video/waiter-talk.mp4",
+   "focus": "44% 30%",
+   "label": "AI voice and video",
+   "style": "realistic"
+  }
+ },
+ "scenes": {
+  "d07s13": {
+   "waiter": "waiter"
+  },
+  "d07s2": {
+   "waiter": "waiter"
+  },
+  "d07s3": {
+   "waiter": "waiter"
+  },
+  "d07s4": {
+   "waiter": "waiter"
+  },
+  "d07s8": {
+   "waiter": "waiter"
+  },
+  "d07s9": {
+   "waiter": "waiter"
+  },
+  "d07s5": {
+   "waiter": "waiter"
+  },
+  "d07s6": {
+   "waiter": "waiter"
+  },
+  "d07s11": {
+   "waiter": "waiter"
+  },
+  "d07s12": {
+   "waiter": "waiter"
+  }
+ },
+ "lines": {}
+}

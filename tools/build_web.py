@@ -182,12 +182,23 @@ def main() -> int:
         (out / "data/home.json").write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")))
     (out / "data/course.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
 
+    # moving pictures of the people in the scenes (app/scene-video.js); like the app prototype they are not in the offline shell
+    video = ROOT / "content/video.json"
+    if video.exists():
+        clips = json.loads(video.read_text(encoding="utf-8"))
+        files = [x[k] for x in clips["sets"].values() for k in ("still", "listen", "talk") if k in x] + [f for x in clips.get("lines", {}).values() for f in x.values()]
+        gone = [f for f in files if not (SRC / f).is_file()]
+        if gone:
+            print(f"ERROR content/video.json names missing files: {gone}", file=sys.stderr)
+            return 1
+        (out / "data/video.json").write_text(json.dumps(clips, ensure_ascii=False, separators=(",", ":")))
+
     (out / "data/photos.json").write_text(json.dumps(credits, ensure_ascii=False, separators=(",", ":")))
 
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
                    and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
-                   and not {"media", "lessons", "photos"} & set(p.relative_to(out).parts)
-                   and p.name not in ("sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
+                   and not {"media", "lessons", "photos", "video", "app"} & set(p.relative_to(out).parts)
+                   and p.name not in ("app.html", "video.json", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
     sw = (out / "sw.js").read_text().replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (out / "sw.js").write_text(sw)
     (out / ".nojekyll").write_text("")
