@@ -117,7 +117,10 @@ test('the quick question: the sound plays, one answer is right, another question
 test('the team is named on the first page and on the about page', async ({ page }) => {
   for (const hash of ['#/', '#/about']) {
     await open(page, hash);
-    for (const [name, role] of [['Prof. Dhanji Prasad', 'Project Coordinator'], ['Dr. Akash Bhadoria', 'Content Development'], ['Bhanu Pratap Rana', 'Web App Development']]) await expect(page.locator('.team li', { hasText: name })).toContainText(role);
+    for (const [name, role] of [['Prof. Dhanji Prasad', 'Project Coordinator'], ['Dr. Akash Bhadauria', 'Content Development'], ['Bhanu Pratap Rana', 'Web App Development']]) await expect(page.locator('.team li', { hasText: name })).toContainText(role);
+    const faces = page.locator('.team li img');
+    await expect(faces).toHaveCount(3);
+    await expect.poll(() => faces.evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth === 288))).toBe(true);
   }
 });
 

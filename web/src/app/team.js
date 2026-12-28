@@ -1,15 +1,15 @@
-// The people behind the course. No photographs yet: each person has a coin with their initials.
+// The people behind the course. The photographs were given by the team (see docs/LICENCES.md).
 import { h } from '../js/util.js';
 import { creditLine, loadCredits } from '../js/photo.js';
 import { icon } from './icon.js';
 
 const TEAM = [
-  { name: 'Prof. Dhanji Prasad', mark: 'DP', role: 'Project Coordinator', did: 'The idea and direction of Bolchaal Hindi' },
-  { name: 'Dr. Akash Bhadoria', mark: 'AB', role: 'Content Development', did: 'The conversations and words of the lessons' },
-  { name: 'Bhanu Pratap Rana', mark: 'BR', role: 'Web App Development', did: 'The design and making of this web app' },
+  { name: 'Prof. Dhanji Prasad', photo: 'dhanji', hue: 0, role: 'Project Coordinator', did: 'The idea and direction of Bolchaal Hindi' },
+  { name: 'Dr. Akash Bhadauria', photo: 'akash', hue: 2, role: 'Content Development', did: 'The conversations and words of the lessons' },
+  { name: 'Bhanu Pratap Rana', photo: 'bhanu', hue: 1, role: 'Web App Development', did: 'The design and making of this web app' },
 ];
 export const team = () => h('section.team', { 'aria-labelledby': 'team' }, h('h2#team', {}, 'The team'), h('p.sub', {}, 'The people who made Bolchaal Hindi'),
-  h('ul', {}, TEAM.map((p, k) => h('li', { 'data-lit': true, 'data-hue': k }, h('span.mark', { 'aria-hidden': 'true' }, p.mark), h('b', {}, p.name), h('span.role', {}, p.role), h('p', {}, p.did)))));
+  h('ul', {}, TEAM.map((p) => h('li', { 'data-lit': true, 'data-hue': p.hue }, h('img.mark', { src: `img/team/${p.photo}.webp`, alt: '', width: 96, height: 96, decoding: 'async' }), h('b', {}, p.name), h('span.role', {}, p.role), h('p', {}, p.did)))));
 
 const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 const fold = (name, ...kids) => h('details.credits', {}, h('summary', {}, name, icon('next')), ...kids);
