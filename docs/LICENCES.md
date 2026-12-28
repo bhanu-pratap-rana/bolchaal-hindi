@@ -68,3 +68,7 @@ The day 1 photo is from Flickr; all the others are from Wikimedia Commons. The s
 | `hero-1.webp`, `hero-1-s.webp` | Flower market seen from above, Bengaluru | Nishanth Jois | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Flower_market,_Bengaluru_(5407330828).jpg) |
 | `hero-2.webp`, `hero-2-s.webp` | Travellers crossing the footbridge at sunrise, New Delhi railway station | Sai Subhang Boorlagadda | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:New_delhi_railway_station.jpg) |
 | `hero-3.webp`, `hero-3-s.webp` | Birds over Albert Hall Museum, Jaipur | chetan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Albert_Hall_(Museum).JPG) |
+
+## Team portraits
+
+`web/src/img/team/dhanji.webp`, `akash.webp` and `bhanu.webp` were supplied by the project team for the team section. They are not under an open licence: do not reuse them elsewhere. The backgrounds of the first two were replaced and all three were cropped; the faces are unchanged.

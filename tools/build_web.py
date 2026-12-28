@@ -113,6 +113,7 @@ def put_app_in_front(out: Path) -> list[str]:
             seen.add(p)
             todo += [p.parent / m for m in re.findall(r"""from\s+['"](\.[^'"]+)['"]""", p.read_text(encoding="utf-8"))]
     rest = ["app/app.css", *(str(p.relative_to(out)) for p in sorted((out / "app/fonts").glob("*.woff2"))), "img/badge-s.webp", "favicon.svg",
+            *(str(p.relative_to(out)) for p in sorted((out / "img/team").glob("*.webp"))),
             "manifest.webmanifest", "data/course.json", "data/say.json", "data/video.json", "data/photos.json"]
     return sorted(str(p.relative_to(out.resolve())) for p in seen) + rest
 
@@ -221,7 +222,7 @@ def main() -> int:
 
     shell = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
                    and p.suffix in (".html", ".css", ".js", ".woff2", ".svg", ".png", ".webmanifest", ".json", ".webp")
-                   and not {"media", "lessons", "photos", "video", "app"} & set(p.relative_to(out).parts)
+                   and not {"media", "lessons", "photos", "video", "app", "team"} & set(p.relative_to(out).parts)
                    and p.name not in ("app.html", "video.json", "say.json", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"))  # icons for the system, not the page
     if args.front == "app":
         shell = put_app_in_front(out)
